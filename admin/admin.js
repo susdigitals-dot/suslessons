@@ -1,8 +1,8 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202611281642";
-import { SEED } from "../assets/js/seed.js?v=202611281642";
-import { live, sb } from "../assets/js/data.js?v=202611281642";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202611281642";
+import { CONFIG } from "../assets/js/config.js?v=202611281721";
+import { SEED } from "../assets/js/seed.js?v=202611281721";
+import { live, sb } from "../assets/js/data.js?v=202611281721";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202611281721";
 
 const app = $("#app");
 let user = null;
@@ -244,10 +244,10 @@ function row(x, kind) {
       <div>
         <h3>${esc((x.title || "").replace(/==|\*\*/g, ""))}</h3>
         <div class="sub">
-          ${kind === "story" && pub && x.published_at && String(x.published_at).slice(0, 10) > new Date().toLocaleDateString("en-CA")
-            ? `<span class="status off">নির্ধারিত · ${esc(x.published_at)}</span>`
+          ${kind === "story" && pub && x.published_at && pubDate(x.published_at) > new Date()
+            ? `<span class="status off">নির্ধারিত · ${esc(showWhen(x.published_at))}</span>`
             : `<span class="status ${pub ? "on" : "off"}">${pub ? "প্রকাশিত" : "খসড়া"}</span>`}
-          ${kind === "story" ? `${x.type === "slides" ? `<span class="status off">স্লাইড — সাইটে দেখায় না</span>` : ""}<span>${esc(x.published_at || "")}</span>`
+          ${kind === "story" ? `${x.type === "slides" ? `<span class="status off">স্লাইড — সাইটে দেখায় না</span>` : ""}<span>${esc(showWhen(x.published_at))}</span>`
             : kind === "product" ? `<span>${esc(KINDS[x.kind] || "")}</span><span>${x.kind === "affiliate" && !x.price ? "affiliate" : price(x.price)}</span>${x.buy_url ? "" : `<span class="status off">কেনার লিংক নেই</span>`}`
             : `<span>${esc(x.author || "")}</span>`}
           <span>/${esc(x.slug)}</span>
@@ -315,7 +315,7 @@ async function storyForm(s = {}) {
 
 
       <div class="grid2">
-        <label class="field"><span>প্রকাশের তারিখ</span><input type="date" name="published_at" value="${esc(s.published_at || new Date().toISOString().slice(0, 10))}"></label>
+        <label class="field"><span>প্রকাশের তারিখ ও সময়</span><input type="datetime-local" name="published_at" value="${esc(localInput(s.published_at || new Date().toISOString()))}"></label>
         <label class="check" style="align-self:end;padding-bottom:12px"><input type="checkbox" name="published" ${s.published ? "checked" : ""}> প্রকাশ করো (না দিলে খসড়া)</label>
       </div>
       <div class="savebar">
@@ -344,7 +344,7 @@ async function storyForm(s = {}) {
       body: v.body || "",
       slides: [],
       published: !!v.published,
-      published_at: v.published_at || null,
+      published_at: v.published_at ? new Date(v.published_at).toISOString() : null,
     };
     await save("stories", s.id, rec, (saved) => storyForm(saved));
   };
@@ -755,6 +755,23 @@ function fail(error, page = false) {
   toast(/duplicate key/.test(m) ? "এই slug আগে থেকেই আছে — অন্য slug দাও" : "সমস্যা: " + m);
 }
 
+// published_at: পুরোনো গল্পে শুধু তারিখ ("2026-11-05"), নতুনগুলোয় তারিখ+সময়
+function pubDate(v) {
+  return new Date(/T/.test(v) ? v : `${v}T00:00:00+05:30`);
+}
+function showWhen(v) {
+  if (!v) return "";
+  if (!/T/.test(v)) return v;
+  const d = pubDate(v);
+  return `${d.toLocaleDateString("en-CA")} ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+}
+// <input type="datetime-local"> চায় স্থানীয় সময় "YYYY-MM-DDTHH:MM"
+function localInput(v) {
+  const d = pubDate(v);
+  if (isNaN(d)) return "";
+  return `${d.toLocaleDateString("en-CA")}T${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
 // JSON ফাইল (গল্পের তালিকা) থেকে ড্রাফট আনো — সব অপ্রকাশিত; একই slug থাকলে সেটা বাদ যায়, ওভাররাইট হয় না
 async function importDrafts(e) {
   const file = e.target.files?.[0];
@@ -778,7 +795,7 @@ async function importDrafts(e) {
   const fresh = rows.filter((r) => !taken.has(r.slug));
   if (!fresh.length) return toast("সব গল্প আগে থেকেই আছে — কিছু যোগ হয়নি");
   const sched = fresh.filter((r) => r.published);
-  const dates = sched.map((r) => r.published_at).filter(Boolean).sort();
+  const dates = sched.map((r) => showWhen(r.published_at)).filter(Boolean).sort();
   const what = sched.length
     ? `${sched.length}টা গল্প নির্ধারিত তারিখে প্রকাশ হবে (${dates[0]} থেকে ${dates[dates.length - 1]})${fresh.length > sched.length ? `, ${fresh.length - sched.length}টা খসড়া` : ""}`
     : `${fresh.length}টা গল্প অপ্রকাশিত খসড়া হিসেবে`;

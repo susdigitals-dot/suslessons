@@ -33,7 +33,17 @@ URL = re.search(r'supabaseUrl:\s*"([^"]+)"', cfg).group(1)
 KEY = re.search(r'supabaseAnonKey:\s*"([^"]+)"', cfg).group(1)
 # bump.py যে ভার্সন বসিয়েছে, নতুন পাতাতেও সেটাই
 VER = re.search(r"site\.css\?v=(\w+)", (ROOT / "index.html").read_text(encoding="utf-8")).group(1)
-TODAY = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).date().isoformat()
+IST = timezone(timedelta(hours=5, minutes=30))
+NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")  # এর পরের সময়ের গল্প এখনো "নির্ধারিত"
+TODAY = datetime.now(IST).date().isoformat()
+
+
+def ist_day(v):
+    """published_at (শুধু তারিখ, বা তারিখ+সময়) → ভারতের সময়ে YYYY-MM-DD"""
+    v = str(v or "")
+    if "T" not in v:
+        return v[:10]
+    return datetime.fromisoformat(v.replace("Z", "+00:00")).astimezone(IST).date().isoformat()
 
 
 def rows(table, query):
@@ -116,7 +126,7 @@ MONTHS = "জানুয়ারি ফেব্রুয়ারি মা�
 def fmt_date(d):
     if not d:
         return ""
-    y, m, day = str(d)[:10].split("-")
+    y, m, day = ist_day(d).split("-")
     return f"{int(day)} {MONTHS[int(m) - 1]} {y}".translate(BN)
 
 
@@ -286,7 +296,7 @@ def page(*, path, title, desc, main, settings, index=True, image="", ld=None, og
 row = rows("settings", "select=value&key=eq.site")
 settings = (row[0]["value"] if row else {}) or {}
 settings.setdefault("tagline", "গল্পের ==শেষ লাইনেই== আসল শিক্ষা")
-stories = rows("stories", f"select=*&published=eq.true&type=eq.blog&published_at=lte.{TODAY}&order=published_at.desc")
+stories = rows("stories", f"select=*&published=eq.true&type=eq.blog&published_at=lte.{NOW}&order=published_at.desc")
 books = rows("books", "select=*&published=eq.true&order=sort.asc")
 book_by = {b["slug"]: b for b in books}
 by_book = {}
@@ -332,7 +342,7 @@ for i, s in enumerate(stories):
       <div class="sc-meta">{law_tag(s.get("law"))}{tags}</div>
       <h1>{inline(s["title"])}</h1>
       {f'<p class="lede">{inline(s["excerpt"])}</p>' if s.get("excerpt") else ""}
-      <div class="byline">{avatar(30)}<span>sus.lessons · <time datetime="{esc(str(s.get("published_at"))[:10])}">{fmt_date(s.get("published_at"))}</time></span></div>
+      <div class="byline">{avatar(30)}<span>sus.lessons · <time datetime="{esc(ist_day(s.get("published_at")))}">{fmt_date(s.get("published_at"))}</time></span></div>
     </header>
     {cover}
     <article class="prose">
@@ -354,8 +364,8 @@ for i, s in enumerate(stories):
         "headline": plain(s["title"]),
         "description": plain(s.get("excerpt")),
         "inLanguage": "bn",
-        "datePublished": str(s.get("published_at"))[:10],
-        "dateModified": str(s.get("updated_at") or s.get("published_at"))[:10],
+        "datePublished": ist_day(s.get("published_at")),
+        "dateModified": ist_day(s.get("updated_at") or s.get("published_at")),
         "author": ORG,
         "publisher": ORG,
         "mainEntityOfPage": f"{SITE}/story/{s['slug']}",
@@ -444,7 +454,7 @@ fill("stories.html", {"list": "".join(story_card(s) for s in stories)})
 fill("books.html", {"shelf": "".join(book_card(b, len(by_book.get(b["slug"], []))) for b in books)})
 
 # ── sitemap.xml ───────────────────────────
-latest = max((str(s.get("updated_at") or s.get("published_at"))[:10] for s in stories), default=TODAY)
+latest = max((ist_day(s.get("updated_at") or s.get("published_at")) for s in stories), default=TODAY)
 urls = [
     ("/", latest, "daily", "1.0"),
     ("/stories.html", latest, "daily", "0.9"),
@@ -457,7 +467,7 @@ urls = [
     ("/terms.html", "", "yearly", "0.2"),
     ("/disclosure.html", "", "yearly", "0.2"),
 ]
-urls += [(f"/story/{s['slug']}", str(s.get("updated_at") or s.get("published_at"))[:10], "monthly", "0.8") for s in stories if good(s)]
+urls += [(f"/story/{s['slug']}", ist_day(s.get("updated_at") or s.get("published_at")), "monthly", "0.8") for s in stories if good(s)]
 urls += [(f"/book/{b['slug']}", str(b.get("updated_at"))[:10], "monthly", "0.6") for b in books if by_book.get(b["slug"])]
 body = "\n".join(
     f"  <url><loc>{SITE}{esc(u)}</loc>{f'<lastmod>{m}</lastmod>' if m else ''}<changefreq>{f}</changefreq><priority>{pr}</priority></url>"

@@ -50,7 +50,7 @@ create table if not exists public.stories (
   body text default '',
   slides jsonb not null default '[]',      -- [{image, speaker, text}]
   published boolean not null default false,
-  published_at date default current_date,
+  published_at timestamptz default now(),   -- তারিখ+সময়; এর আগে গল্প সাইটে দেখায় না
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

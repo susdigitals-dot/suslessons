@@ -1,10 +1,11 @@
-# প্রতিদিন রাত ১২:১০ (ভারতের সময়) tools/build.py চালায় — গল্প/বইয়ের HTML পাতা আর sitemap.xml নতুন করে বানায়,
-# যাতে নির্ধারিত গল্প সেদিন প্রকাশ হলেই Google পুরো লেখাটা পায়। Actions ট্যাব থেকে হাতেও চালানো যায়।
-name: Daily build
+# প্রতি ঘণ্টায় tools/build.py চালায় — গল্প/বইয়ের HTML পাতা আর sitemap.xml নতুন করে বানায়,
+# যাতে নির্ধারিত গল্প তার সময়ে প্রকাশ হলেই Google পুরো লেখাটা পায়। কিছু না বদলালে কমিট হয় না।
+# Actions ট্যাব থেকে হাতেও চালানো যায়।
+name: Hourly build
 
 on:
   schedule:
-    - cron: "40 18 * * *"   # 18:40 UTC = 00:10 IST
+    - cron: "7 * * * *"   # প্রতি ঘণ্টার ৭ মিনিটে
   workflow_dispatch:
 
 permissions:
@@ -25,5 +26,5 @@ jobs:
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git commit -m "build: daily refresh of story/book pages and sitemap"
+          git commit -m "build: publish scheduled stories"
           git push

@@ -1,6 +1,6 @@
 // Free e-Books / PDFs — দাম ঠিক করার চাকা (চাকা সবসময় "Free"-তে থামে), ভাসমান বোতাম, বই বাছার তালিকা
-import { $, bn, esc, wordmark } from "./ui.js?v=202611281642";
-import { isIndia } from "./geo.js?v=202611281642";
+import { $, bn, esc, wordmark } from "./ui.js?v=202611281721";
+import { isIndia } from "./geo.js?v=202611281721";
 
 // চাকা যে বইয়ের জন্য ঘোরে — free.js-এর প্রতিটা বই openWheel-এ নিজের {title, pdf, spun} দেয়
 export const BOOK = {
