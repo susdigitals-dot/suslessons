@@ -1,8 +1,8 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202611281721";
-import { SEED } from "../assets/js/seed.js?v=202611281721";
-import { live, sb } from "../assets/js/data.js?v=202611281721";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202611281721";
+import { CONFIG } from "../assets/js/config.js?v=202611281758";
+import { SEED } from "../assets/js/seed.js?v=202611281758";
+import { live, sb } from "../assets/js/data.js?v=202611281758";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202611281758";
 
 const app = $("#app");
 let user = null;
@@ -223,14 +223,36 @@ async function storiesList() {
       <h1>গল্প</h1>
       <div class="acts">
         <label class="btn btn-gold btn-sm" title="JSON ফাইল থেকে গল্প আনো — সব অপ্রকাশিত অবস্থায় আসবে">ড্রাফট ইমপোর্ট<input type="file" id="importDrafts" accept=".json,application/json" hidden></label>
+        <button class="btn btn-ghost btn-sm" id="pasteToggle" title="ফাইল বাছা না গেলে (যেমন অ্যাপের ভেতরের ব্রাউজারে) JSON পেস্ট করে আনো">পেস্ট ইমপোর্ট</button>
         <button class="btn btn-maroon btn-sm" data-new>+ নতুন গল্প</button>
       </div>
+    </div>
+    <div class="form" id="pasteBox" style="display:none">
+      <label class="field"><span>drafts.py-র বানানো JSON পেস্ট করো — অথবা তার পাথ, যেমন /_drafts/batch2.json (লোকাল সার্ভারে)</span><textarea id="pasteJson" rows="6" placeholder="[ { &quot;slug&quot;: …, &quot;title&quot;: …, &quot;body&quot;: … } ]"></textarea></label>
+      <div class="savebar"><button class="btn btn-gold" type="button" id="pasteGo">ইমপোর্ট করো</button></div>
     </div>
     ${data.length ? "" : `<div class="mode-banner">এখনো কোনো গল্প নেই। <button class="btn btn-gold btn-sm" id="importSeed">নমুনা গল্প আর বই ইমপোর্ট করো</button></div>`}
     <div class="table">${data.map((s) => row(s, "story")).join("") || `<p class="empty">খালি</p>`}</div>`;
   $$("[data-new]").forEach((b) => (b.onclick = () => storyForm({})));
   $("#importSeed")?.addEventListener("click", importSeed);
   $("#importDrafts")?.addEventListener("change", importDrafts);
+  $("#pasteToggle").onclick = () => ($("#pasteBox").style.display = $("#pasteBox").style.display ? "" : "none");
+  $("#pasteGo").onclick = async () => {
+    // JSON, নয়তো একটা পাথ/লিংক (যেমন লোকাল সার্ভারে /_drafts/batch2.json)
+    let text = $("#pasteJson").value.trim();
+    if (/^(\/|https?:)/.test(text)) {
+      try {
+        const r = await fetch(text, { cache: "no-store" });
+        if (!r.ok) throw new Error(r.status);
+        text = await r.text();
+      } catch (err) {
+        return toast("ফাইলটা আনা গেল না: " + err.message);
+      }
+    }
+    const list = parseList(text);
+    // পেস্ট করাটাই সম্মতি — আলাদা confirm নেই
+    if (list) importList(list, { ask: false });
+  };
   bindRows("stories", storyForm);
 }
 
@@ -777,14 +799,23 @@ async function importDrafts(e) {
   const file = e.target.files?.[0];
   e.target.value = "";
   if (!file) return;
-  let list;
+  const list = parseList(await file.text());
+  if (list) importList(list, { ask: true });
+}
+
+function parseList(text) {
   try {
-    list = JSON.parse(await file.text());
+    let list = JSON.parse(text);
     if (!Array.isArray(list)) list = list.stories;
-    if (!Array.isArray(list) || !list.length) throw new Error("ফাইলে কোনো গল্প নেই");
+    if (!Array.isArray(list) || !list.length) throw new Error("কোনো গল্প নেই");
+    return list;
   } catch (err) {
-    return toast("ফাইলটা পড়া গেল না: " + err.message);
+    toast("JSON পড়া গেল না: " + err.message);
+    return null;
   }
+}
+
+async function importList(list, { ask }) {
   const keep = ["slug", "title", "excerpt", "last_line", "cover_url", "book_slug", "law", "tags", "body", "published_at"];
   // ফাইলে published: true আর ভবিষ্যতের published_at থাকলে গল্পটা "নির্ধারিত" — সেই তারিখে নিজে থেকেই সাইটে আসবে
   const rows = list
@@ -799,10 +830,10 @@ async function importDrafts(e) {
   const what = sched.length
     ? `${sched.length}টা গল্প নির্ধারিত তারিখে প্রকাশ হবে (${dates[0]} থেকে ${dates[dates.length - 1]})${fresh.length > sched.length ? `, ${fresh.length - sched.length}টা খসড়া` : ""}`
     : `${fresh.length}টা গল্প অপ্রকাশিত খসড়া হিসেবে`;
-  if (!confirm(`${what} — যোগ করব?${taken.size ? `\n(${taken.size}টা আগে থেকেই আছে, বাদ যাবে)` : ""}`)) return;
+  if (ask && !confirm(`${what} — যোগ করব?${taken.size ? `\n(${taken.size}টা আগে থেকেই আছে, বাদ যাবে)` : ""}`)) return;
   const { error } = await sb.from("stories").insert(fresh);
   if (error) return fail(error);
-  toast(sched.length ? `${fresh.length}টা গল্প যোগ হয়েছে ✓ — তারিখ অনুযায়ী নিজে থেকেই সাইটে আসবে` : `${fresh.length}টা ড্রাফট যোগ হয়েছে ✓ — পড়ে দেখে প্রকাশ করো`);
+  toast(sched.length ? `${what} — ${fresh.length}টা যোগ হয়েছে ✓ — তারিখ অনুযায়ী নিজে থেকেই সাইটে আসবে` : `${fresh.length}টা ড্রাফট যোগ হয়েছে ✓ — পড়ে দেখে প্রকাশ করো`);
   go("stories");
 }
 

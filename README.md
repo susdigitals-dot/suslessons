@@ -35,4 +35,8 @@ After publishing or editing a story/book in admin, run `python tools/build.py` a
 
 AdSense: the ad script is only on pages with real content (home, stories, story/*, books, book/*, free, favourite-books, about) — not on legal, contact, redirect, 404 or `noindex` pages.
 
+Scheduling stories: write drafts as `.md` files in a folder under `_drafts/`, then
+`python tools/drafts.py --src _drafts/batch2 --out _drafts/batch2.json --start 2026-11-29 --per-day 2`
+gives each story a random time (2 a day: one 08:00–15:00, one 15:00–22:00 IST). Import the JSON in admin → গল্প → ড্রাফট ইমপোর্ট (file), or → পেস্ট ইমপোর্ট (paste the JSON, or type its path such as `/_drafts/batch2.json` when the admin is opened from `python tools/serve.py` on localhost — use this inside the Claude app's browser, which can't open file pickers). `published_at` is a timestamp; a story stays hidden until that moment, and the hourly GitHub Action builds its page.
+
 Before each push, run `python tools/bump.py`. It stamps a new `?v=` on every CSS/JS link and import, so visitors get the new files right away instead of a cached copy (GitHub Pages lets browsers cache for 10 minutes).
