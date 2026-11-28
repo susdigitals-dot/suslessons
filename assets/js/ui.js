@@ -70,6 +70,7 @@ const NAV = [
   ["index.html", "Home"],
   ["stories.html", "Stories"],
   ["books.html", "Books"],
+  ["/favourite-books", "My Favourites"],
   ["/free", "Free e-Books"],
 ];
 

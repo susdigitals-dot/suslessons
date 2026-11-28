@@ -22,6 +22,7 @@ STATIC = [
     ("stories.html", "daily", "0.9"),
     ("books.html", "weekly", "0.8"),
     ("free", "weekly", "0.7"),
+    ("favourite-books", "monthly", "0.8"),
     ("about.html", "monthly", "0.5"),
     ("contact.html", "yearly", "0.3"),
     ("privacy.html", "yearly", "0.2"),

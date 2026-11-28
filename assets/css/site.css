@@ -694,3 +694,53 @@ button.nav-follow { font-size: 0.95rem; }
 /* Free e-Book download পপআপের cover */
 .kk-get-cover { display: block; width: 120px; height: auto; margin: 16px auto 0; border-radius: 12px; box-shadow: 0 16px 28px -14px rgba(42, 20, 24, 0.6); }
 .kk-dlg .kk-win { margin-top: 14px; }
+
+/* ── My Favourite Books (favourite-books.html) ── */
+.fav-head { text-align: center; padding-bottom: 20px; }
+.fav-head h1 { max-width: 18ch; margin-inline: auto; }
+.fav-head p { margin-inline: auto; max-width: 60ch; }
+.fav-head b { color: var(--maroon); }
+.fav-jump { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.fav-jump a { text-decoration: none; padding: 9px 18px; border-radius: 99px; font-weight: 600; background: var(--paper); color: var(--maroon); box-shadow: inset 0 0 0 1px var(--line); }
+.fav-jump a:hover { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.fav-jump span { color: var(--orange); margin-right: 4px; }
+.fav-book { display: grid; grid-template-columns: minmax(220px, 380px) 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; background: var(--paper); border-radius: var(--r-lg); padding: clamp(20px, 4vw, 44px); margin-top: 34px; scroll-margin-top: 90px; }
+.fav-book:nth-of-type(even) { grid-template-columns: 1fr minmax(220px, 380px); }
+.fav-book:nth-of-type(even) .fav-cover { order: 2; }
+.fav-cover { position: relative; display: block; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 30px 50px -30px rgba(42, 20, 24, 0.55); transition: transform 0.25s; }
+.fav-cover:hover { transform: translateY(-4px) rotate(-0.6deg); }
+.fav-cover img { width: 100%; height: auto; aspect-ratio: 973 / 1500; object-fit: contain; }
+.fav-badge { position: absolute; top: 12px; left: 12px; font: 700 0.78rem/1 var(--text); background: var(--orange); color: var(--paper); padding: 7px 12px; border-radius: 99px; }
+.fav-body { display: flex; flex-direction: column; align-items: flex-start; }
+.fav-num { font-weight: 700; color: var(--teal); }
+.fav-num span { font: 400 1.6rem/1 var(--display); color: var(--gold); margin-right: 6px; }
+.fav-body h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin-top: 8px; color: var(--maroon); }
+.fav-en { font: italic 500 1.02rem/1.4 var(--latin); color: var(--muted); margin-top: 4px; }
+.fav-line { margin: 22px 0 6px; padding: 4px 0 4px 18px; border-left: 3px solid var(--gold); font: 400 1.3rem/1.55 var(--display); color: var(--ink); }
+.fav-gets { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+.fav-gets li { position: relative; padding-left: 30px; }
+.fav-gets li::before { content: "✓"; position: absolute; left: 0; top: 1px; width: 21px; height: 21px; border-radius: 50%; background: var(--teal); color: var(--paper); font: 700 0.72rem/21px var(--text); text-align: center; }
+.fav-gets b, .fav-for b { color: var(--maroon); }
+.fav-for { margin-top: 18px; padding: 12px 16px; background: var(--light); border-radius: 14px; font-size: 0.98rem; }
+.fav-cta { margin-top: 22px; padding: 16px 30px; font-size: 1.08rem; box-shadow: 0 14px 26px -14px rgba(160, 105, 40, 0.9); }
+.fav-cta:hover { background: var(--thumb-gold); }
+.fav-micro { margin-top: 10px; color: var(--muted); font-size: 0.86rem; }
+.fav-pick { margin-top: clamp(48px, 7vw, 80px); text-align: center; }
+.fav-pick h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.fav-pick > p { color: var(--muted); margin-top: 8px; }
+.fav-rows { display: grid; gap: 12px; max-width: 640px; margin: 24px auto 0; text-align: left; }
+.fav-row { display: flex; align-items: center; gap: 14px; padding: 10px 16px 10px 10px; background: var(--paper); border-radius: 18px; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--line); transition: box-shadow 0.2s, transform 0.2s; }
+.fav-row:hover { box-shadow: inset 0 0 0 2px var(--gold); transform: translateY(-2px); }
+.fav-row img { flex: none; width: 54px; height: 72px; object-fit: cover; object-position: top; border-radius: 8px; background: #fff; }
+.fav-row > span:nth-child(2) { flex: 1; display: grid; line-height: 1.35; }
+.fav-row small { color: var(--muted); font-size: 0.92rem; }
+.fav-row b { font: 400 1.15rem/1.35 var(--display); color: var(--maroon); }
+.fav-go { flex: none; font: 700 0.85rem/1 var(--text); background: var(--gold); color: var(--maroon); padding: 9px 12px; border-radius: 99px; }
+.fav-end .btn { margin-top: 22px; }
+@media (max-width: 760px) {
+  .fav-book, .fav-book:nth-of-type(even) { grid-template-columns: 1fr; text-align: left; }
+  .fav-book:nth-of-type(even) .fav-cover { order: 0; }
+  .fav-cover { max-width: 230px; margin-inline: auto; width: 100%; }
+  .fav-cta { width: 100%; }
+  .fav-line { font-size: 1.15rem; }
+}

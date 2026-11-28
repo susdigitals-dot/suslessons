@@ -8,6 +8,7 @@ A static site (GitHub Pages) with Supabase as the database and admin backend.
 | `stories.html` / `story.html?s=slug` | Written stories and sliding (carousel) stories |
 | `books.html` / `book.html?b=slug` | Book recommendations with affiliate links and free PDFs |
 | `free.html` (served as `/free`) | Free e-Books / PDFs: our own guides, direct download (list lives in `assets/js/free.js`). Old `/shop` and `product.html` links redirect here |
+| `favourite-books.html` (served as `/favourite-books`) | "My Favourite Books": 3 hand-picked Bangla editions with Amazon affiliate links; content is static HTML, covers in `assets/img/fav/` |
 | `contact.html` | Contact details + form (messages land in admin → মেসেজ) |
 | `privacy.html`, `terms.html`, `refund.html`, `disclosure.html` | Legal pages; business name/email/address come from admin → সেটিংস |
 | `admin/` | Admin panel for adding/editing stories, slides, books and settings |
