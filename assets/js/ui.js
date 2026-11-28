@@ -67,9 +67,9 @@ export function root() {
 
 // ── হেডার / ফুটার ───────────────────────────
 const NAV = [
-  ["index.html", "Home"],
-  ["stories.html", "Stories"],
-  ["books.html", "Books"],
+  ["/", "Home"],
+  ["/stories.html", "Stories"],
+  ["/books.html", "Books"],
   ["/favourite-books", "My Favourites"],
   ["/free", "Free e-Books"],
 ];
@@ -96,7 +96,7 @@ export function chrome(settings) {
   if (header) {
     header.innerHTML = `
       <div class="wrap bar">
-        <a class="brand" href="index.html" aria-label="sus.lessons Home">${avatar(40)}${wordmark()}</a>
+        <a class="brand" href="/" aria-label="sus.lessons Home">${avatar(40)}${wordmark()}</a>
         <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
         <nav class="nav">
           ${NAV.map(([href, label]) => `<a href="${href}"${page(href) === here ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
@@ -138,7 +138,7 @@ export function chrome(settings) {
 export const lawTag = (law) => (law ? `<span class="law">LAW ${esc(String(law).padStart(2, "0"))}</span>` : "");
 
 export function storyCard(s) {
-  const href = `story.html?s=${encodeURIComponent(s.slug)}`;
+  const href = `/story/${encodeURIComponent(s.slug)}`;
   return `
     <article class="story-card">
       <a href="${href}" class="sc-media">
@@ -169,12 +169,12 @@ export function bookMock(b, size = "") {
     </div>`;
 }
 
-// direct: বইয়ের পেজে না নিয়ে গিয়ে সোজা দোকানে (books.html-এ ব্যবহার হয়)
+// direct: নিচে দোকানের বোতামও দেখাও (books.html-এ ব্যবহার হয়); মলাট আর নাম সবসময় বইয়ের পাতায়
 export function bookCard(b, { direct = false } = {}) {
   const buy = (b.affiliate || []).filter((a) => a.url);
   const out = direct && buy.length;
-  const href = out ? safeUrl(buy[0].url) : `book.html?b=${encodeURIComponent(b.slug)}`;
-  const attrs = out ? ` target="_blank" rel="sponsored noopener"` : "";
+  const href = `/book/${encodeURIComponent(b.slug)}`;
+  const attrs = "";
   return `
     <article class="book-card">
       <a href="${href}"${attrs}>${bookMock(b)}</a>

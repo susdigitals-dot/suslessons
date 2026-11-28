@@ -1,6 +1,6 @@
-import { getSettings, getStory, getBook, listStories } from "./data.js?v=202611281251";
-import "./track.js?v=202611281251";
-import { $, esc, inline, safeUrl, chrome, renderBody, fmtDate, lawTag, avatar, endCard, bookMock, storyCard, setMeta } from "./ui.js?v=202611281251";
+import { getSettings, getStory, getBook, listStories } from "./data.js?v=202611281630";
+import "./track.js?v=202611281630";
+import { $, esc, inline, safeUrl, chrome, renderBody, fmtDate, lawTag, avatar, endCard, bookMock, storyCard, setMeta } from "./ui.js?v=202611281630";
 
 const slug = new URLSearchParams(location.search).get("s") || "";
 const settings = await getSettings();
@@ -24,7 +24,7 @@ if (!story) {
     </header>`;
 
   const callout = book
-    ? `<a class="book-callout" href="book.html?b=${encodeURIComponent(book.slug)}">
+    ? `<a class="book-callout" href="/book/${encodeURIComponent(book.slug)}">
         ${bookMock(book)}
         <div>
           <span class="eyebrow">From the book${story.law ? " · LAW " + esc(String(story.law).padStart(2, "0")) : ""}</span>

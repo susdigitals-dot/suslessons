@@ -1,6 +1,6 @@
-import { getSettings, listStories, listBooks } from "./data.js?v=202611281251";
-import "./track.js?v=202611281251";
-import { $, inline, esc, safeUrl, chrome, storyCard, bookCard, bookMock, endCard, lawTag } from "./ui.js?v=202611281251";
+import { getSettings, listStories, listBooks } from "./data.js?v=202611281630";
+import "./track.js?v=202611281630";
+import { $, inline, esc, safeUrl, chrome, storyCard, bookCard, bookMock, endCard, lawTag } from "./ui.js?v=202611281630";
 
 const settings = await getSettings();
 chrome(settings);
@@ -15,7 +15,7 @@ $("#shelf").innerHTML = books.slice(0, 4).map(bookCard).join("");
 // আজকের বই — featured বই, না থাকলে প্রথমটা
 const b = books.find((x) => x.featured) || books[0];
 if (b) {
-  const href = `book.html?b=${encodeURIComponent(b.slug)}`;
+  const href = `/book/${encodeURIComponent(b.slug)}`;
   $("#todayBook").innerHTML = `
     <div class="today">
       <div class="today-grid">

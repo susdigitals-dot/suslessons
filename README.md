@@ -5,8 +5,10 @@ A static site (GitHub Pages) with Supabase as the database and admin backend.
 | Page | What it does |
 |---|---|
 | `index.html` | Home: hero, new stories, sliding stories, "আজকের বই" (book of the day), bookshelf |
-| `stories.html` / `story.html?s=slug` | Written stories and sliding (carousel) stories |
-| `books.html` / `book.html?b=slug` | Book recommendations with affiliate links and free PDFs |
+| `stories.html` | All stories (list is pre-filled by `tools/build.py`) |
+| `story/<slug>.html` (served as `/story/<slug>`) | One static page per story, **generated** by `tools/build.py` — full text in the HTML so Google/AdSense can read it. Old `story.html?s=slug` links still work but are `noindex` |
+| `books.html` | Bookshelf (pre-filled by `tools/build.py`) |
+| `book/<slug>.html` (served as `/book/<slug>`) | One static page per book with all its stories, **generated** by `tools/build.py`. Old `book.html?b=slug` is `noindex` |
 | `free.html` (served as `/free`) | Free e-Books / PDFs: our own guides, direct download (list lives in `assets/js/free.js`). Old `/shop` and `product.html` links redirect here |
 | `favourite-books.html` (served as `/favourite-books`) | "My Favourite Books": 3 hand-picked Bangla editions with Amazon affiliate links; content is static HTML, covers in `assets/img/fav/` |
 | `contact.html` | Contact details + form (messages land in admin → মেসেজ) |
@@ -28,5 +30,9 @@ A static site (GitHub Pages) with Supabase as the database and admin backend.
 Until Supabase is connected, the site shows the sample content from `assets/js/seed.js`.
 
 Local preview: `python tools/serve.py` (opens on port 5500 and serves `/free` like GitHub Pages does).
+
+After publishing or editing a story/book in admin, run `python tools/build.py` and push (the GitHub Action also runs it every night at 00:10 IST). It rebuilds `story/`, `book/`, the lists inside `index.html` / `stories.html` / `books.html`, and `sitemap.xml`. Don't edit files in `story/` or `book/` by hand. Stories under 1500 characters and books with no stories are built as `noindex` and left out of the sitemap (thin content).
+
+AdSense: the ad script is only on pages with real content (home, stories, story/*, books, book/*, free, favourite-books, about) — not on legal, contact, redirect, 404 or `noindex` pages.
 
 Before each push, run `python tools/bump.py`. It stamps a new `?v=` on every CSS/JS link and import, so visitors get the new files right away instead of a cached copy (GitHub Pages lets browsers cache for 10 minutes).
