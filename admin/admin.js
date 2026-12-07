@@ -135,6 +135,13 @@ const main = () => $("#main");
 
 // ── ড্যাশবোর্ড: লাইভ ভিজিটর, ভিউ, লিংক ক্লিক ───────────────────────────
 const num = (n) => Number(n || 0).toLocaleString("bn-IN");
+// ব্রাউজারের টাইমজোন → দেশ (পুরোনো ডেটায় tz নেই; অর্ডারে ফোন নম্বরের +880/+91 দিয়েও বোঝা যায়)
+function country(tz = "", contact = "") {
+  if (tz === "Asia/Dhaka" || /^\+?880/.test(contact)) return "bd";
+  if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta" || /^\+?91\d{10}$/.test(contact)) return "in";
+  return tz ? "other" : "unknown";
+}
+const COUNTRY_NAME = { in: "🇮🇳 ভারত", bd: "🇧🇩 বাংলাদেশ", other: "🌐 অন্য দেশ", unknown: "অজানা (আগের ডেটা)" };
 const pageName = (p = "") => decodeURIComponent(p).replace(/^\//, "") || "হোম";
 
 async function dashboard(days = Number(sessionStorage.getItem("dash-days")) || 7) {
@@ -205,6 +212,7 @@ async function dashboard(days = Number(sessionStorage.getItem("dash-days")) || 7
     <div class="panel"><h2>কোন লিংকে কতজন ক্লিক করেছে</h2>
       ${list(st.top_links, (r) => `<span><b>${esc(r.label || "—")}</b><a href="${esc(r.href)}" target="_blank" rel="noopener">${esc(r.href.replace(/^https?:\/\//, ""))}</a></span>`)}
     </div>
+    ${countryPanel(st.countries || [])}
     <div class="grid2">
       <div class="panel"><h2>সবচেয়ে বেশি দেখা পেজ</h2>${list(st.top_pages, (r) => `<span>${esc(pageName(r.path))}</span>`)}</div>
       <div class="panel"><h2>কোথা থেকে এসেছে</h2>${list(st.top_refs, (r) => `<span>${esc(r.ref)}</span>`)}</div>
@@ -627,6 +635,27 @@ async function messagesList() {
   }));
 }
 
+// দেশ অনুযায়ী ভিজিটর আর "কিনুন" বোতাম চাপা (টাইমজোন থেকে)
+function countryPanel(rows) {
+  const by = {};
+  rows.forEach((r) => {
+    const c = country(r.tz);
+    by[c] = by[c] || { visitors: 0, buyers: 0, tz: new Set() };
+    by[c].visitors += Number(r.visitors) || 0;
+    by[c].buyers += Number(r.buyers) || 0;
+    if (c === "other" && r.tz) by[c].tz.add(r.tz);
+  });
+  const order = ["in", "bd", "other", "unknown"].filter((c) => by[c] && (by[c].visitors || by[c].buyers));
+  if (!order.length) return "";
+  return `<div class="panel"><h2>কোন দেশ থেকে</h2>
+    <ol class="rank countries">
+      <li class="head"><span></span><small>ভিজিটর</small><small>কিনুন চেপেছে</small></li>
+      ${order.map((c) => `<li><span>${COUNTRY_NAME[c]}${by[c].tz.size ? ` <small>${esc([...by[c].tz].slice(0, 4).join(", "))}</small>` : ""}</span><b>${num(by[c].visitors)}</b><b>${num(by[c].buyers)}</b></li>`).join("")}
+    </ol>
+    <p class="hint">দেশ বোঝা হয় ভিজিটরের ফোন/কম্পিউটারের টাইমজোন থেকে (IP নয়)। "অজানা" = এই হিসাব চালু হওয়ার আগের ভিজিট।</p>
+  </div>`;
+}
+
 // ── বিক্রির অর্ডার (shop function + razorpay-webhook → orders) ───────────────────────────
 // created = পেমেন্ট খুলেছে কিন্তু শেষ করেনি (পেন্ডিং), failed = চেষ্টা করেছে কিন্তু হয়নি, paid = কিনেছে
 const ORDER_STATUS = {
@@ -644,6 +673,14 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
   const paid = data.filter((o) => o.status === "paid");
   const total = paid.reduce((n, o) => n + o.amount, 0);
   const shown = filter === "all" ? data : data.filter((o) => o.status === filter);
+  // কোন দেশ থেকে কতজন কেনার চেষ্টা করেছে (সব অর্ডার) আর কতজন কিনেছে
+  const tries = {};
+  data.forEach((o) => {
+    const c = country(o.tz, o.contact);
+    tries[c] = tries[c] || [0, 0];
+    tries[c][0]++;
+    if (o.status === "paid") tries[c][1]++;
+  });
   const wa = (c) => `https://wa.me/${String(c).replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}`;
   const tabs = [["all", "সব", data.length], ["paid", "কিনেছে", count("paid")], ["failed", "ব্যর্থ", count("failed")], ["created", "পেন্ডিং", count("created")], ["refunded", "টাকা ফেরত", count("refunded")]];
   main().innerHTML = `
@@ -655,6 +692,12 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
     <div class="filters">
       ${tabs.map(([k, l, n]) => `<button class="btn btn-sm ${k === filter ? "" : "btn-ghost"}" data-of="${k}">${l} (${num(n)})</button>`).join("")}
     </div>
+    <div class="panel"><h2>কোন দেশ থেকে কেনার চেষ্টা</h2>
+      <ol class="rank countries">
+        <li class="head"><span></span><small>চেষ্টা</small><small>কিনেছে</small></li>
+        ${["in", "bd", "other", "unknown"].filter((c) => tries[c]).map((c) => `<li><span>${COUNTRY_NAME[c]}</span><b>${num(tries[c][0])}</b><b>${num(tries[c][1])}</b></li>`).join("") || `<li><span>এখনো কিছু নেই</span></li>`}
+      </ol>
+    </div>
     <p class="hint">পেন্ডিং = পেমেন্টের পপআপ খুলেছে কিন্তু টাকা দেয়নি বা মাঝপথে বন্ধ করেছে — এদের ফোন/ইমেইল Razorpay পায় না। ব্যর্থ পেমেন্টে কে চেষ্টা করেছিল আর কেন হলো না, দুটোই দেখা যায়।</p>
     <div class="msgs">
       ${shown.map((o) => {
@@ -664,6 +707,7 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
           <div class="msg-head">
             <b>${price(o.amount)}</b>
             <span class="status ${cls}">${esc(label)}</span>
+            <span>${COUNTRY_NAME[country(o.tz, o.contact)]}</span>
             <span>${esc(o.product)}</span>
             ${o.method ? `<span>${esc(o.method)}</span>` : ""}
             ${o.email ? `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}

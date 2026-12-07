@@ -57,7 +57,9 @@ export async function buy(product) {
   say("পেমেন্ট খুলছে…", true);
   let order;
   try {
-    [order] = await Promise.all([shopCall("order", { product }), loadCheckout()]);
+    let tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
+    [order] = await Promise.all([shopCall("order", { product, tz }), loadCheckout()]);
   } catch {
     busy = false;
     say("পেমেন্ট এখন খোলা গেলো না। একটু পরে আবার চেষ্টা করুন।");

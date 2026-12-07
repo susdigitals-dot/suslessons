@@ -120,6 +120,8 @@ create table if not exists public.events (
   sid text not null default '' check (length(sid) <= 40),
   created_at timestamptz not null default now()
 );
+-- ভিজিটরের ব্রাউজারের টাইমজোন (Asia/Kolkata = ভারত, Asia/Dhaka = বাংলাদেশ) — IP নয়, শুধু দেশ বোঝার জন্য
+alter table public.events add column if not exists tz text not null default '' check (length(tz) <= 60);
 create index if not exists events_time_idx on public.events (created_at desc);
 alter table public.events enable row level security;
 
@@ -152,6 +154,11 @@ as $$
     'top_refs', coalesce((select jsonb_agg(t) from (
         select ref, count(*) as n from e where kind = 'view' and ref <> ''
         group by ref order by n desc limit 10) t), '[]'),
+    -- দেশ (টাইমজোন) অনুযায়ী ভিজিটর, আর কতজন "কিনুন" বোতাম চেপেছে
+    'countries', coalesce((select jsonb_agg(t) from (
+        select tz, count(distinct sid) filter (where kind = 'view') as visitors,
+               count(distinct sid) filter (where kind = 'click' and href like '%#buy') as buyers
+        from e group by tz order by visitors desc limit 20) t), '[]'),
     'daily', coalesce((select jsonb_agg(t order by t.d) from (
         select (created_at at time zone 'Asia/Kolkata')::date as d,
                count(*) filter (where kind = 'view') as views,
@@ -250,6 +257,7 @@ create table if not exists public.orders (
 alter table public.orders add column if not exists method text not null default '';
 alter table public.orders add column if not exists error text not null default '';
 alter table public.orders add column if not exists failed_at timestamptz;
+alter table public.orders add column if not exists tz text not null default '';   -- কেনার লোকের টাইমজোন (দেশ বোঝার জন্য)
 create index if not exists orders_time_idx on public.orders (created_at desc);
 create index if not exists orders_payment_idx on public.orders (payment_id);
 alter table public.orders enable row level security;

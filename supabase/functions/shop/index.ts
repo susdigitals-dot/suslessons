@@ -5,7 +5,7 @@
 // SUPABASE_URL আর SUPABASE_SERVICE_ROLE_KEY Supabase নিজেই দেয়।
 // ফাইল থাকে private bucket "products"-এ। দাম এখানেই লেখা, সাইট থেকে পাঠানো দাম মানা হয় না।
 //
-//   order    { product }                           → { order_id, amount, key, name }
+//   order    { product, tz }                       → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
 //   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
 //   info     { token }                             → { name, left }
 //   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক, প্রতি অর্ডারে ১০ বার)
@@ -125,10 +125,15 @@ async function order(b: any) {
     }),
   });
   if (!ok) return [{ error: o?.error?.description ?? "order_failed" }, 502] as const;
-  await db("orders", {
-    method: "POST",
-    body: JSON.stringify({ order_id: o.id, product: slug, amount: prod.price, token: newToken() }),
-  });
+  const row = { order_id: o.id, product: slug, amount: prod.price, token: newToken() };
+  const tz = str(b.tz, 60);
+  try {
+    await db("orders", { method: "POST", body: JSON.stringify(tz ? { ...row, tz } : row) });
+  } catch (e) {
+    // schema.sql এখনো Run না হলে tz ঘর নেই — tz ছাড়াই রাখো, বিক্রি যেন না আটকায়
+    if (!tz) throw e;
+    await db("orders", { method: "POST", body: JSON.stringify(row) });
+  }
   return [{ order_id: o.id, amount: o.amount, key: KEY_ID, name: prod.name }, 200] as const;
 }
 

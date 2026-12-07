@@ -30,19 +30,40 @@ const qs = new URLSearchParams(location.search);
 [...qs.keys()].forEach((k) => /^(fbclid|gclid|igshid|mibextid|utm_.*)$/i.test(k) && qs.delete(k));
 const path = location.pathname.replace(/\/index\.html$/, "/") + (String(qs) ? "?" + qs : "");
 
+// দেশ বোঝার জন্য শুধু টাইমজোন (Asia/Kolkata = ভারত, Asia/Dhaka = বাংলাদেশ) — IP নয়
+let tz = "";
+try {
+  tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").slice(0, 60);
+} catch {}
+// (sessionStorage: SQL Run হয়ে গেলে পরের ভিজিটে আবার tz যায়)
+let withTz = true;
+try { withTz = sessionStorage.getItem("sus-notz") !== "1"; } catch {}
+
 function send(ev) {
-  // keepalive: পেজ ছেড়ে চলে গেলেও রিকোয়েস্টটা যায়
-  fetch(`${CONFIG.supabaseUrl}/rest/v1/events`, {
-    method: "POST",
-    keepalive: true,
-    headers: {
-      apikey: CONFIG.supabaseAnonKey,
-      Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=minimal",
-    },
-    body: JSON.stringify({ path: path.slice(0, 300), sid, ...ev }),
-  }).catch(() => {});
+  const post = (extra) =>
+    // keepalive: পেজ ছেড়ে চলে গেলেও রিকোয়েস্টটা যায়
+    fetch(`${CONFIG.supabaseUrl}/rest/v1/events`, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        apikey: CONFIG.supabaseAnonKey,
+        Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({ path: path.slice(0, 300), sid, ...extra, ...ev }),
+    });
+  if (!withTz) return post({}).catch(() => {});
+  post({ tz })
+    .then((r) => {
+      // ডেটাবেসে tz ঘর এখনো নেই → tz ছাড়া পাঠাও, যাতে গোনা বন্ধ না হয়
+      if (r.status === 400) {
+        withTz = false;
+        try { sessionStorage.setItem("sus-notz", "1"); } catch {}
+        return post({});
+      }
+    })
+    .catch(() => {});
 }
 
 if (enabled) {
