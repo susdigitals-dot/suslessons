@@ -10,6 +10,9 @@
 //   info     { token }                             → { name, left }
 //   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক, প্রতি অর্ডারে ১০ বার)
 //   recover  { payment_id, who }                   → { token }        (who = পেমেন্টের ইমেইল বা ফোন নম্বর)
+//   cpa_start { product, tz }                      → { claim }        (বাংলাদেশ: অফার দিয়ে আনলক, claim যায় locker-এর s1-এ)
+//   cpa_check { claim }                            → { token } | { pending } | { error }
+//                                                    (অফার শেষ হলে cpa-postback function অর্ডারটা paid করে)
 
 const PRODUCTS: Record<string, { name: string; price: number; file: string; download: string }> = {
   "thalar-hisab": {
@@ -197,7 +200,36 @@ async function recover(b: any) {
   return [{ token: o.token }, 200] as const;
 }
 
-const ACTIONS: Record<string, (b: any) => Promise<readonly [unknown, number]>> = { order, verify, info, link, recover };
+// ── বাংলাদেশ: CPA অফার দিয়ে আনলক ───────────────────────────
+// টাকা লাগে না, তাই Razorpay নেই; অর্ডারটা "created" থাকে যতক্ষণ না AdBlueMedia-র postback আসে।
+async function cpaStart(b: any) {
+  const slug = str(b.product, 40) || "thalar-hisab";
+  if (!PRODUCTS[slug]) return [{ error: "unknown_product" }, 400] as const;
+  const claim = "cpa_" + newToken().slice(0, 24);
+  const row = { order_id: claim, product: slug, amount: 0, token: newToken(), method: "cpa" };
+  const tz = str(b.tz, 60);
+  try {
+    await db("orders", { method: "POST", body: JSON.stringify(tz ? { ...row, tz } : row) });
+  } catch (e) {
+    if (!tz) throw e;
+    await db("orders", { method: "POST", body: JSON.stringify(row) });
+  }
+  return [{ claim }, 200] as const;
+}
+
+async function cpaCheck(b: any) {
+  const claim = str(b.claim, 40);
+  if (!/^cpa_[0-9a-f]{24}$/.test(claim)) return [{ error: "missing" }, 400] as const;
+  const o = await findOrder("order_id", claim);
+  if (!o) return [{ error: "not_found" }, 404] as const;
+  if (o.status === "paid") return [{ token: o.token }, 200] as const;
+  if (o.status === "failed") return [{ error: "cpa_country" }, 409] as const;
+  return [{ pending: true }, 200] as const;
+}
+
+const ACTIONS: Record<string, (b: any) => Promise<readonly [unknown, number]>> = {
+  order, verify, info, link, recover, cpa_start: cpaStart, cpa_check: cpaCheck,
+};
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") ?? "";

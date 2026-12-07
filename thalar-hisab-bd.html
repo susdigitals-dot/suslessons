@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>থালার হিসেব · বাংলাদেশ থেকে ফ্রি আনলক · sus.lessons</title>
+  <meta name="description" content="বাংলাদেশ থেকে ভারতীয় পেমেন্ট হয় না, তাই একটা স্পনসর অফার শেষ করে থালার হিসেবের ৭টা PDF ফ্রিতে নিন।">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#3E2228">
+  <link rel="canonical" href="https://suslessons.in/thalar-hisab">
+  <link rel="icon" href="assets/brand/avatar.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --maroon:#3E2228; --gold:#C9A227; --gold-soft:#f3e7bf;
+      --cream:#FAF5EA; --paper:#fffdf8; --line:#eadfca; --ink:#2a1a1d; --muted:#6f5f58;
+      --teal:#1F6F66; --teal-soft:#e4f0ed; --red:#B8322A; --red-soft:#fbe9e6; --bd:#006a4e; --bd-soft:#e3f1ec;
+      --shadow:0 1px 2px rgba(62,34,40,.06),0 10px 30px -12px rgba(62,34,40,.22);
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:"Anek Bangla",system-ui,sans-serif;font-size:18px;line-height:1.65}
+    img{max-width:100%;display:block}
+    a{color:inherit}
+    p{margin:0 0 1em}
+    h1,h2,h3{line-height:1.25;margin:0 0 .4em;font-weight:700}
+    .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+    .muted{color:var(--muted)}
+
+    .top{border-bottom:1px solid var(--line);background:rgba(250,245,234,.9)}
+    .top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:17px}
+    .brand img{width:32px;height:32px;border-radius:50%}
+    .top small{color:var(--muted);font-size:14px}
+
+    .hero{padding:44px 0 36px}
+    .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+    .flag{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--bd);background:var(--bd-soft);padding:5px 12px;border-radius:99px;margin-bottom:14px}
+    .flag i{width:18px;height:12px;border-radius:2px;background:var(--bd);position:relative;display:inline-block}
+    .flag i::after{content:"";position:absolute;left:5px;top:2.5px;width:7px;height:7px;border-radius:50%;background:#f42a41}
+    .hero h1{font-size:clamp(32px,5.2vw,52px);font-weight:800;color:var(--maroon)}
+    .hero h1 em{font-style:normal;color:var(--bd)}
+    .lead{font-size:clamp(18px,2.2vw,20px);color:var(--muted);max-width:34em}
+    .price-row{display:flex;align-items:baseline;gap:14px;margin:20px 0 22px;flex-wrap:wrap}
+    .was{font-size:24px;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red)}
+    .free{font-size:40px;font-weight:800;color:var(--bd);line-height:1}
+    .tag{font-size:15px;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:4px 10px;border-radius:8px}
+    .cover{max-width:460px;width:100%;height:auto;margin:0 auto;border-radius:16px;box-shadow:0 30px 60px -20px rgba(62,34,40,.55)}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:20px;text-decoration:none;padding:16px 30px;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 8px 20px -8px rgba(184,50,42,.6);transition:transform .15s,background .15s}
+    .btn:hover{transform:translateY(-2px);background:#a82b24}
+    .btn:disabled{opacity:.6;cursor:wait;transform:none}
+    .btn-ghost{background:#fff;color:var(--maroon);box-shadow:inset 0 0 0 1.5px var(--line)}
+    .btn-ghost:hover{background:#fff;box-shadow:inset 0 0 0 1.5px var(--gold)}
+    .btn-sm{font-size:16px;padding:10px 18px}
+    .note{font-size:15px;color:var(--muted);margin-top:12px}
+
+    section{padding:36px 0}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+    h2{font-size:clamp(24px,3.6vw,32px);color:var(--maroon)}
+
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+    .step{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+    .step b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--maroon);color:#fff;font-size:18px;margin-bottom:10px}
+    .step h3{font-size:19px;margin-bottom:4px}
+    .step p{font-size:16px;color:var(--muted);margin:0}
+
+    .inside{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;padding:0;margin:14px 0 0;list-style:none}
+    .inside li{display:flex;gap:10px;align-items:flex-start;font-size:17px}
+    .inside li::before{content:"✓";color:var(--teal);font-weight:800}
+
+    .safe{background:#fff8e3;border:1px solid #efdca0;border-radius:18px;padding:18px 20px;font-size:16.5px}
+    .safe ul{margin:8px 0 0;padding-left:20px}
+    .safe li{margin-bottom:4px}
+
+    /* স্ট্যাটাস: অফার শেষের অপেক্ষা */
+    #status{display:none;margin-top:22px}
+    #status.on{display:block}
+    .wait{display:flex;gap:16px;align-items:center}
+    .spin{flex:none;width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--bd);animation:sp 1s linear infinite}
+    @keyframes sp{to{transform:rotate(360deg)}}
+    .ok{flex:none;width:40px;height:40px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center}
+    .err{color:var(--red);background:var(--red-soft);border-radius:12px;padding:10px 14px;font-size:16px;margin-top:12px}
+    .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+    .help{display:flex;align-items:center;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px;font-size:16.5px}
+    .help p{margin:0}
+    .help b{color:var(--maroon)}
+    .wa{flex:none;display:inline-flex;align-items:center;gap:8px;background:#1f9d55;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:10px 16px;white-space:nowrap}
+    .wa:hover{background:#178a49}
+
+    .faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+    .faq summary{cursor:pointer;font-weight:700}
+    .faq p{margin:8px 0 0;color:var(--muted);font-size:16.5px}
+    .india{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:12px 16px;font-size:16px;margin-top:18px}
+    footer{text-align:center;font-size:14px;color:var(--muted);padding:28px 20px 40px}
+    footer a{margin:0 8px}
+
+    @media (max-width:820px){
+      .hero-grid{grid-template-columns:1fr;gap:28px}
+      .hero-visual{order:-1}
+      .cover{max-width:420px}
+      .steps{grid-template-columns:1fr}
+      .inside{grid-template-columns:1fr}
+      .help{flex-direction:column;align-items:stretch;text-align:center}
+      .wa{justify-content:center}
+      .btn{width:100%}
+    }
+  </style>
+  <!-- ভিজিট গোনা (admin → ড্যাশবোর্ড) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script type="module" src="assets/js/track.js?v=202612072"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="assets/brand/avatar.jpg" alt="">sus.lessons</a>
+    <small>বাংলাদেশের পাঠকদের জন্য</small>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="flag"><i></i>বাংলাদেশ থেকে দেখছেন</span>
+      <h1>থালার হিসেব এখন আপনার জন্য <em>ফ্রি</em></h1>
+      <p class="lead">আমাদের পেমেন্ট (Razorpay) শুধু ভারতের টাকায় চলে, তাই বাংলাদেশ থেকে কেনা যায় না। আপনার জন্য অন্য রাস্তা: একটা ছোট স্পনসর অফার শেষ করুন, পুরো ৭টা PDF-এর বান্ডেল ফ্রিতে নামিয়ে নিন।</p>
+      <div class="price-row">
+        <span class="was">₹179</span>
+        <span class="free">ফ্রি</span>
+        <span class="tag">১টা অফার শেষ করলেই</span>
+      </div>
+      <button class="btn" id="start" type="button">ফ্রি আনলক শুরু করুন <span aria-hidden="true">→</span></button>
+      <p class="note">অফার শেষ হলে ২-৩ মিনিটের মধ্যে ডাউনলোড খুলে যায়। কোনো টাকা লাগে না।</p>
+
+      <div class="card" id="status" aria-live="polite"></div>
+    </div>
+    <div class="hero-visual">
+      <img class="cover" src="assets/img/thalar/cover.webp" alt="থালার হিসেব বান্ডেলের কভার" width="1080" height="680">
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:8px">
+  <div class="wrap">
+    <h2>কীভাবে পাবেন</h2>
+    <div class="steps">
+      <div class="step"><b>১</b><h3>বোতাম চাপুন</h3><p>ওপরের "ফ্রি আনলক শুরু করুন" চাপলে অফারের তালিকা খুলবে।</p></div>
+      <div class="step"><b>২</b><h3>একটা অফার শেষ করুন</h3><p>যেকোনো একটা বেছে নিন: ছোট সার্ভে, অ্যাপ ইনস্টল বা সাইন-আপ। পুরোটা শেষ করতে হবে।</p></div>
+      <div class="step"><b>৩</b><h3>ডাউনলোড নিন</h3><p>অফার যাচাই হলে এই পাতা নিজেই ডাউনলোডের পাতায় নিয়ে যাবে।</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:8px">
+  <div class="wrap">
+    <div class="card">
+      <h2>বান্ডেলে কী আছে</h2>
+      <p class="muted" style="margin:0">ভাত না ছেড়ে, ঘরের রান্নায় ৩০ দিনে ওজন কমানো বা বাড়ানোর বাঙালি প্ল্যান।</p>
+      <ul class="inside">
+        <li>৩০ দিনের মেনু, রোজ কী খাবেন আর কতটা</li>
+        <li>১৫৪টা বাঙালি খাবারের ক্যালোরি চার্ট</li>
+        <li>বাজারের লিস্ট</li>
+        <li>রোজকার ট্র্যাকার (প্রিন্ট করার মতো)</li>
+        <li>ঘরে ২০ মিনিটের ব্যায়াম</li>
+        <li>শুরু করার গাইড, ১৫ মিনিটে পড়া যায়</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:8px">
+  <div class="wrap">
+    <div class="safe">
+      <b>অফার বাছার আগে জেনে নিন</b>
+      <ul>
+        <li>অফারগুলো AdBlueMedia নামের একটা বিজ্ঞাপন সংস্থার, sus.lessons-এর নয়।</li>
+        <li>কোনো অফার কার্ডের নম্বর, টাকা বা পাসওয়ার্ড চাইলে সেটা বাদ দিয়ে অন্যটা বেছে নিন। ফ্রি অফারও আছে।</li>
+        <li>অফার পুরোটা শেষ না হলে আনলক হয় না। মাঝপথে বন্ধ করলে আবার অন্য একটা চেষ্টা করুন।</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="faq" style="padding-top:8px">
+  <div class="wrap">
+    <h2>প্রশ্ন</h2>
+    <details><summary>অফার শেষ করেছি, কিন্তু ডাউনলোড খুলছে না</summary><p>যাচাই হতে কখনো ৫-১০ মিনিট লাগে। এই পাতাটা খোলা রাখুন, অথবা পরে আবার এই পাতায় আসুন, এই ফোনেই অপেক্ষা চলতে থাকবে। তাও না হলে নিচের WhatsApp নম্বরে মেসেজ করুন।</p></details>
+    <details><summary>ফাইল কতবার নামানো যাবে?</summary><p>ডাউনলোডের পাতা থেকে ১০ বার পর্যন্ত। পাতার লিঙ্কটা সেভ করে রাখুন।</p></details>
+    <details><summary>ভারত থেকে কি এভাবে নেওয়া যায়?</summary><p>না, এই ব্যবস্থা শুধু বাংলাদেশের জন্য। ভারত থেকে <a href="thalar-hisab.html">₹179-তে কিনুন</a>।</p></details>
+  </div>
+</section>
+
+<section style="padding-top:8px">
+  <div class="wrap">
+    <div class="help">
+      <p>ফাইল পেতে সমস্যা হলে বা যেকোনো সমস্যার জন্য WhatsApp-এ মেসেজ করুন: <b>+91 8016215407</b></p>
+      <a class="wa" href="https://wa.me/918016215407?text=%E0%A6%A8%E0%A6%AE%E0%A6%B8%E0%A7%8D%E0%A6%95%E0%A6%BE%E0%A6%B0%2C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6%20%E0%A6%A5%E0%A7%87%E0%A6%95%E0%A7%87%20%E0%A6%A5%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%B0%20%E0%A6%B9%E0%A6%BF%E0%A6%B8%E0%A7%87%E0%A6%AC%20%E0%A6%86%E0%A6%A8%E0%A6%B2%E0%A6%95%20%E0%A6%B9%E0%A6%9A%E0%A7%8D%E0%A6%9B%E0%A7%87%20%E0%A6%A8%E0%A6%BE%E0%A5%A4" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
+        WhatsApp করুন
+      </a>
+    </div>
+    <div class="india" id="india" hidden>ভারত থেকে দেখছেন? এই ফ্রি ব্যবস্থা শুধু বাংলাদেশের জন্য। <a href="thalar-hisab.html">এখানে ₹179-তে কিনুন →</a></div>
+  </div>
+</section>
+
+<footer><a href="/">sus.lessons</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
+
+<script type="module">
+  import { shopCall, rememberToken } from "./assets/js/shop.js?v=202612073";
+
+  // AdBlueMedia content locker "Thalar Hisab BD" (publishers.adbluemedia.com → Code for Website)
+  const LOCKER = { it: 4645014, key: "4e2fe", src: "https://d18k3i06xdslhs.cloudfront.net/28af9dd.js" };
+  const KEY = "sl_cpa_claim";
+  const status = document.getElementById("status");
+  const startBtn = document.getElementById("start");
+  let tz = "";
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
+  if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") document.getElementById("india").hidden = false;
+
+  const store = {
+    get: () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } },
+    set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} },
+  };
+
+  function show(html) { status.innerHTML = html; status.classList.add("on"); }
+  function waiting(msg = "অফার শেষ হওয়ার অপেক্ষা করছি…") {
+    show(`<div class="wait"><div class="spin" aria-hidden="true"></div><div><b>${msg}</b><br><span class="muted" style="font-size:15.5px">অফার শেষ হলে এই পাতা নিজেই ডাউনলোডে নিয়ে যাবে। পাতাটা বন্ধ করবেন না।</span></div></div>
+      <div class="acts"><button class="btn btn-ghost btn-sm" id="reopen" type="button">অফারের তালিকা আবার খুলুন</button><button class="btn btn-ghost btn-sm" id="checkNow" type="button">শেষ করেছি, দেখুন</button></div>`);
+    document.getElementById("reopen").onclick = () => openLocker();
+    document.getElementById("checkNow").onclick = () => check(true);
+  }
+
+  // locker স্ক্রিপ্ট একবারই লোড হয়; s1 = আমাদের claim, যেটা postback-এ ফেরত আসে
+  let lockerReady = null;
+  function loadLocker(claim) {
+    if (lockerReady) return lockerReady;
+    window.mUzYn_Uqr_ZwWxpc = {
+      it: LOCKER.it,
+      key: LOCKER.key,
+      params: { s1: claim },
+      // অফার শেষ: AdBlueMedia-র নিজের redirect না করে এখানেই যাচাই শুরু
+      onComplete: () => { waiting("অফার শেষ হয়েছে, যাচাই হচ্ছে…"); check(true); return false; },
+    };
+    lockerReady = new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = LOCKER.src;
+      s.onload = () => {
+        // locker নিজের open ফাংশন (_Kx) তৈরি করা পর্যন্ত অপেক্ষা
+        let n = 0;
+        const t = setInterval(() => {
+          if (typeof window._Kx === "function") { clearInterval(t); ok(); }
+          else if (++n > 50) { clearInterval(t); fail(new Error("locker")); }
+        }, 100);
+      };
+      s.onerror = fail;
+      document.head.appendChild(s);
+    });
+    return lockerReady;
+  }
+
+  async function openLocker() {
+    const claim = store.get();
+    if (!claim) return start();
+    try {
+      await loadLocker(claim);
+      window._Kx();
+    } catch {
+      show(`<div class="err">অফারের তালিকা খোলা গেলো না। অ্যাড-ব্লকার চালু থাকলে বন্ধ করে পাতাটা আবার খুলুন।</div>`);
+    }
+  }
+
+  async function start() {
+    startBtn.disabled = true;
+    startBtn.textContent = "খুলছে…";
+    try {
+      let claim = store.get();
+      if (!claim) {
+        ({ claim } = await shopCall("cpa_start", { product: "thalar-hisab", tz }));
+        store.set(claim);
+      }
+      waiting();
+      poll();
+      await openLocker();
+    } catch {
+      show(`<div class="err">এই মুহূর্তে শুরু করা গেলো না। একটু পরে আবার চেষ্টা করুন।</div>`);
+    } finally {
+      startBtn.disabled = false;
+      startBtn.innerHTML = 'ফ্রি আনলক শুরু করুন <span aria-hidden="true">→</span>';
+    }
+  }
+
+  let busy = false;
+  async function check(loud = false) {
+    const claim = store.get();
+    if (!claim || busy) return;
+    busy = true;
+    try {
+      const r = await shopCall("cpa_check", { claim });
+      if (r.token) {
+        store.set("");
+        rememberToken(r.token, "থালার হিসেব");
+        show(`<div class="wait"><div class="ok"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div><b>আনলক হয়েছে! ডাউনলোডের পাতায় নিয়ে যাচ্ছি…</b></div>`);
+        location.href = `thanks.html?t=${r.token}`;
+        return;
+      }
+      if (loud) waiting("এখনো যাচাই হয়নি, অপেক্ষা করছি…");
+    } catch (e) {
+      if (e.code === "cpa_country") {
+        store.set("");
+        show(`<div class="err">অফারটা হয়েছে, কিন্তু বাংলাদেশের বাইরে থেকে। এই ফ্রি ব্যবস্থা শুধু বাংলাদেশের জন্য।</div>
+          <p class="note">ভারত থেকে হলে <a href="thalar-hisab.html">₹179-তে কিনুন</a>। ভুল মনে হলে WhatsApp করুন।</p>`);
+      } else if (e.code === "not_found" || e.code === "missing") {
+        store.set("");
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  // পাতা খোলা থাকলে প্রতি ৬ সেকেন্ডে দেখা, ২০ মিনিট পর্যন্ত
+  let polling = null;
+  function poll() {
+    if (polling) return;
+    const until = Date.now() + 20 * 60 * 1000;
+    polling = setInterval(() => {
+      if (Date.now() > until) { clearInterval(polling); polling = null; return; }
+      if (!document.hidden) check();
+    }, 6000);
+  }
+
+  startBtn.onclick = start;
+  // আগে শুরু করা থাকলে (পাতা বন্ধ করে আবার এসেছে) সেখান থেকেই চালু
+  if (store.get()) { waiting(); check(); poll(); }
+</script>
+</body>
+</html>

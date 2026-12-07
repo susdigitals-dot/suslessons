@@ -670,7 +670,8 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
   if (error) return fail(error, true);
   const when = (t) => new Date(t).toLocaleString("bn-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const count = (st) => data.filter((o) => o.status === st).length;
-  const paid = data.filter((o) => o.status === "paid");
+  const paid = data.filter((o) => o.status === "paid" && !String(o.method || "").startsWith("cpa"));
+  const unlocked = data.filter((o) => o.status === "paid" && String(o.method || "").startsWith("cpa")).length;
   const total = paid.reduce((n, o) => n + o.amount, 0);
   const shown = filter === "all" ? data : data.filter((o) => o.status === filter);
   // কোন দেশ থেকে কতজন কেনার চেষ্টা করেছে (সব অর্ডার) আর কতজন কিনেছে
@@ -686,7 +687,7 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
   main().innerHTML = `
     <div class="top">
       <h1>অর্ডার</h1>
-      <span>${num(paid.length)}টা বিক্রি · মোট ${price(total)}</span>
+      <span>${num(paid.length)}টা বিক্রি · মোট ${price(total)}${unlocked ? ` · ${num(unlocked)}টা অফারে আনলক` : ""}</span>
       <div class="acts"><button class="btn btn-ghost btn-sm" id="reload">↻ রিফ্রেশ</button></div>
     </div>
     <div class="filters">
@@ -701,7 +702,8 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
     <p class="hint">পেন্ডিং = পেমেন্টের পপআপ খুলেছে কিন্তু টাকা দেয়নি বা মাঝপথে বন্ধ করেছে — এদের ফোন/ইমেইল Razorpay পায় না। ব্যর্থ পেমেন্টে কে চেষ্টা করেছিল আর কেন হলো না, দুটোই দেখা যায়।</p>
     <div class="msgs">
       ${shown.map((o) => {
-        const [label, cls] = ORDER_STATUS[o.status] || [o.status, "off"];
+        const cpa = String(o.method || "").startsWith("cpa");
+        const [label, cls] = cpa && o.status === "paid" ? ["অফারে আনলক", "on"] : ORDER_STATUS[o.status] || [o.status, "off"];
         return `
         <div class="panel msg${o.status === "paid" ? "" : " done"}">
           <div class="msg-head">
@@ -714,7 +716,7 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
             ${o.contact ? `<a href="${esc(wa(o.contact))}" target="_blank" rel="noopener">${esc(o.contact)}</a>` : ""}
             <small>${when(o.paid_at || o.failed_at || o.created_at)}</small>
           </div>
-          ${o.error ? `<p class="err">কারণ: ${esc(o.error)}</p>` : ""}
+          ${o.error ? (o.status === "failed" ? `<p class="err">কারণ: ${esc(o.error)}</p>` : `<p>${esc(o.error)}</p>`) : ""}
           <p><small>${esc(o.payment_id || o.order_id)}${o.status === "paid" ? ` · ডাউনলোড ${num(o.downloads)} বার` : ""}</small></p>
         </div>`;
       }).join("") || `<p class="empty">${filter === "all" ? "এখনো কোনো অর্ডার নেই" : "এই তালিকায় কিছু নেই"}</p>`}

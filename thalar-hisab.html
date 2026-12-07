@@ -298,6 +298,10 @@
     .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
     .rv.in{opacity:1;transform:none}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+    .bd-bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#e3f1ec;color:#0b4d3a;text-decoration:none;padding:12px 20px;font-size:16.5px;text-align:center;border-bottom:1px solid #c6e2d8}
+    .bd-bar[hidden]{display:none}
+    .bd-bar .go{font-weight:700;background:#006a4e;color:#fff;padding:4px 12px;border-radius:99px;white-space:nowrap}
+    .bd-bar:hover .go{background:#00563f}
     :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
   </style>
 </head>
@@ -314,6 +318,14 @@
     </nav>
   </div>
 </header>
+
+<!-- বাংলাদেশের ভিজিটর (টাইমজোন Asia/Dhaka): অফার দিয়ে ফ্রি আনলকের পাতার খবর -->
+<a class="bd-bar" id="bdBar" href="thalar-hisab-bd.html" hidden>
+  <span><b>বাংলাদেশ থেকে দেখছেন?</b> এখান থেকে ভারতীয় পেমেন্ট হয় না, তাই আপনার জন্য ফ্রি আনলক আছে</span><span class="go">দেখুন →</span>
+</a>
+<script>
+  try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Dhaka") document.getElementById("bdBar").hidden = false; } catch (e) {}
+</script>
 
 <!-- HERO -->
 <section class="hero">
@@ -618,7 +630,7 @@
 <div class="lb" id="lb" role="dialog" aria-label="পাতার ছবি"><img alt=""></div>
 
 <!-- কেনা: Razorpay পপআপ → supabase/functions/shop → thanks.html -->
-<script type="module" src="assets/js/shop.js?v=202612072"></script>
+<script type="module" src="assets/js/shop.js?v=202612073"></script>
 <!-- ভিজিট গোনা (admin → ড্যাশবোর্ড): supabase আগে, তারপর track.js -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script type="module" src="assets/js/track.js?v=202612072"></script>
