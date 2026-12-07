@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>থালার হিসেব: ভাত না ছেড়ে ৩০ দিনে ওজন কমাও বা বাড়াও · sus.lessons</title>
+  <meta name="description" content="ঘরের ভাত-ডাল-মাছ দিয়ে ওজন কমানো বা বাড়ানোর ৩০ দিনের বাঙালি প্ল্যান। ৭টা PDF বই: ৩০ দিনের মেনু, ১৫৪টা বাঙালি খাবারের ক্যালোরি চার্ট, বাজারের লিস্ট, ট্র্যাকার, ঘরে ২০ মিনিটের ব্যায়াম। ₹179।">
+  <meta name="theme-color" content="#3E2228">
+  <meta property="og:title" content="থালার হিসেব: ভাত না ছেড়ে ওজন কমাও বা বাড়াও">
+  <meta property="og:description" content="৭টা PDF বই, এক বান্ডেলে। ঘরের রান্নায় ৩০ দিনের বাঙালি প্ল্যান। ₹179।">
+  <meta property="og:image" content="https://suslessons.in/assets/img/thalar/og.jpg">
+  <meta property="og:type" content="product">
+  <link rel="icon" href="assets/brand/avatar.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Tiro+Bangla&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --maroon:#3E2228; --maroon-2:#5a3139; --gold:#C9A227; --gold-soft:#f3e7bf;
+      --cream:#FAF5EA; --paper:#fffdf8; --line:#eadfca; --ink:#2a1a1d; --muted:#6f5f58;
+      --teal:#1F6F66; --teal-soft:#e4f0ed; --red:#B8322A; --red-soft:#fbe9e6;
+      --r:18px; --shadow:0 1px 2px rgba(62,34,40,.06),0 10px 30px -12px rgba(62,34,40,.22);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:"Anek Bangla",system-ui,sans-serif;font-size:18px;line-height:1.65;padding-bottom:96px}
+    img{max-width:100%;display:block}
+    a{color:inherit}
+    .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+    .narrow{max-width:760px}
+    section{padding:72px 0}
+    h1,h2,h3{line-height:1.25;margin:0 0 .4em;font-weight:700;letter-spacing:-.005em}
+    h2{font-size:clamp(28px,4.2vw,40px)}
+    h3{font-size:21px}
+    p{margin:0 0 1em}
+    .eyebrow{display:inline-block;font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--teal);background:var(--teal-soft);padding:4px 12px;border-radius:99px;margin-bottom:14px}
+    .lead{font-size:20px;color:var(--muted)}
+    .center{text-align:center}
+    .serif{font-family:"Tiro Bangla",serif}
+    .muted{color:var(--muted)}
+    .gold{color:#a5831a}
+
+    /* buttons */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:19px;text-decoration:none;padding:15px 28px;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 8px 20px -8px rgba(184,50,42,.6);transition:transform .15s ease,box-shadow .15s ease,background .15s}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px rgba(184,50,42,.7);background:#a82b24}
+    .btn:active{transform:translateY(0)}
+    .btn .arr{transition:transform .15s}
+    .btn:hover .arr{transform:translateX(4px)}
+    .btn-ghost{background:transparent;color:var(--maroon);box-shadow:inset 0 0 0 1.5px var(--line)}
+    .btn-ghost:hover{background:#fff;box-shadow:inset 0 0 0 1.5px var(--gold)}
+
+    /* top */
+    .top{position:sticky;top:0;z-index:30;background:rgba(250,245,234,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+    .top.scrolled{border-color:var(--line)}
+    .top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:17px}
+    .brand img{width:32px;height:32px;border-radius:50%}
+    .top nav{display:flex;gap:22px;font-size:16px}
+    .top nav a{text-decoration:none;color:var(--muted)}
+    .top nav a:hover{color:var(--maroon)}
+    @media (max-width:760px){.top nav{display:none}}
+
+    /* hero */
+    .hero{padding:48px 0 64px;position:relative;overflow:hidden}
+    .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+    .hero h1{font-size:clamp(34px,5.6vw,58px);font-weight:800;color:var(--maroon)}
+    .hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--gold-soft) 62%)}
+    .hero .lead{font-size:clamp(18px,2.2vw,21px);max-width:34em}
+    .price-row{display:flex;align-items:baseline;gap:14px;margin:22px 0 20px;flex-wrap:wrap}
+    .price{font-size:46px;font-weight:800;color:var(--red);line-height:1}
+    .was{font-size:22px;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red)}
+    .save{font-size:15px;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:4px 10px;border-radius:8px}
+    .cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:15px;color:var(--muted)}
+    .trust span{display:flex;align-items:center;gap:6px}
+    .trust svg{flex:none}
+    .stack{position:relative;aspect-ratio:1/1.05;max-width:460px;margin:0 auto;width:100%}
+    .stack .pg{position:absolute;width:56%;border-radius:8px;box-shadow:var(--shadow);border:1px solid var(--line);background:#fff;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+    .stack .pg:nth-child(1){left:2%;top:10%;transform:rotate(-8deg)}
+    .stack .pg:nth-child(2){right:0;top:4%;transform:rotate(7deg)}
+    .stack .cover{position:absolute;left:14%;right:14%;bottom:0;border-radius:14px;box-shadow:0 30px 60px -20px rgba(62,34,40,.55);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+    .stack:hover .pg:nth-child(1){transform:rotate(-12deg) translate(-12px,-6px)}
+    .stack:hover .pg:nth-child(2){transform:rotate(11deg) translate(12px,-6px)}
+    .stack:hover .cover{transform:translateY(-6px)}
+    @media (max-width:860px){.hero-grid{grid-template-columns:1fr;gap:28px}.hero-visual{order:-1}.stack{max-width:300px;aspect-ratio:1/.82}.stack .pg{width:48%}.hero{padding-top:24px}}
+
+    /* strip */
+    .strip{background:var(--maroon);color:#f7eedd;padding:22px 0}
+    .strip .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center}
+    .strip b{display:block;font-size:30px;color:var(--gold);line-height:1.1}
+    .strip span{font-size:15px;opacity:.85}
+    @media (max-width:640px){.strip .wrap{grid-template-columns:repeat(2,1fr);row-gap:18px}}
+
+    /* pain */
+    .pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:28px}
+    .pain{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;cursor:pointer;transition:border-color .2s,transform .2s;position:relative;user-select:none}
+    .pain:hover{transform:translateY(-2px)}
+    .pain .q{font-size:18px;font-weight:600}
+    .pain .tick{position:absolute;top:16px;right:16px;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:.2s}
+    .pain.on{border-color:var(--red);background:var(--red-soft)}
+    .pain.on .tick{background:var(--red);border-color:var(--red)}
+    .pain .tick svg{opacity:0;transition:.2s}
+    .pain.on .tick svg{opacity:1}
+    .pain .q{padding-right:30px}
+    .pain-res{margin-top:22px;min-height:56px;font-size:19px;text-align:center;transition:opacity .3s}
+
+    /* principle */
+    .rule-card{background:var(--maroon);color:#f7eedd;border-radius:28px;padding:48px 40px;position:relative;overflow:hidden}
+    .rule-card h2{color:#fff}
+    .rule-card .big{font-family:"Tiro Bangla",serif;font-size:clamp(26px,3.6vw,36px);color:var(--gold);margin-bottom:24px}
+    .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+    .pillar{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px}
+    .pillar b{display:block;color:#fff;font-size:19px;margin-bottom:4px}
+    .pillar span{font-size:16px;opacity:.85}
+    .plate-svg{position:absolute;right:-60px;top:-60px;width:260px;opacity:.12}
+    @media (max-width:760px){.pillars{grid-template-columns:1fr}.rule-card{padding:32px 22px}}
+
+    /* calculator */
+    .calc{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);margin-top:28px}
+    .calc-in{padding:28px}
+    .calc-out{padding:28px;background:var(--teal-soft);display:flex;flex-direction:column;justify-content:center}
+    .field{margin-bottom:20px}
+    .field>label{display:block;font-weight:600;font-size:16px;margin-bottom:8px}
+    .seg{display:flex;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+    .seg button{flex:1;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;padding:9px 6px;border-radius:9px;cursor:pointer;color:var(--muted);transition:.15s}
+    .seg button[aria-pressed="true"]{background:#fff;color:var(--maroon);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+    .range-row{display:flex;align-items:center;gap:14px}
+    input[type=range]{flex:1;accent-color:var(--teal);height:28px}
+    .kg{min-width:88px;text-align:right;font-weight:700;font-size:20px}
+    .checks{display:flex;flex-direction:column;gap:8px;font-size:16px}
+    .checks label{display:flex;gap:10px;align-items:center;cursor:pointer}
+    .checks input{width:20px;height:20px;accent-color:var(--teal)}
+    .out-k{font-size:clamp(48px,7vw,68px);font-weight:800;color:var(--teal);line-height:1}
+    .out-k small{font-size:20px;font-weight:600;color:var(--ink)}
+    .out-note{font-size:16px;color:var(--muted);margin-top:10px}
+    .out-plan{margin-top:18px;padding-top:18px;border-top:1px dashed #b9d4cd;font-size:17px}
+    @media (max-width:760px){.calc{grid-template-columns:1fr}}
+
+    /* books explorer */
+    .books{display:grid;grid-template-columns:320px 1fr;gap:24px;margin-top:32px;align-items:start}
+    .book-tabs{display:flex;flex-direction:column;gap:8px}
+    .book-tab{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;transition:.15s;color:var(--ink)}
+    .book-tab:hover{border-color:var(--gold)}
+    .book-tab .n{flex:none;width:34px;height:34px;border-radius:10px;background:var(--cream);display:grid;place-items:center;font-weight:700;color:var(--maroon)}
+    .book-tab .t{font-weight:600;font-size:16.5px;line-height:1.3}
+    .book-tab .v{margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap}
+    .book-tab[aria-selected="true"]{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+    .book-tab[aria-selected="true"] .n{background:var(--gold);color:var(--maroon)}
+    .book-tab[aria-selected="true"] .v{color:#e9d9b8}
+    .book-panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:28px;display:grid;grid-template-columns:1fr 240px;gap:28px;box-shadow:var(--shadow);min-height:420px}
+    .book-panel .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .chip{font-size:14px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--cream);border:1px solid var(--line)}
+    .chip.val{background:var(--gold-soft);border-color:#e7d38f;color:#7a5f0c}
+    .book-panel ul{list-style:none;padding:0;margin:14px 0 0}
+    .book-panel li{position:relative;padding-left:30px;margin-bottom:10px;font-size:17px}
+    .book-panel li::before{content:"";position:absolute;left:0;top:6px;width:18px;height:18px;border-radius:50%;background:var(--teal-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F6F66' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/12px no-repeat}
+    .why{margin-top:16px;padding:14px 16px;border-left:3px solid var(--gold);background:var(--cream);border-radius:0 12px 12px 0;font-size:16.5px}
+    .why b{color:var(--maroon)}
+    .peek{position:relative;cursor:zoom-in}
+    .peek img{border-radius:8px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff}
+    .peek .zoom{position:absolute;bottom:10px;right:10px;background:rgba(62,34,40,.85);color:#fff;font-size:13px;padding:3px 10px;border-radius:99px}
+    .mini-list{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;font-size:14px;box-shadow:var(--shadow);aspect-ratio:794/1123;overflow:hidden}
+    .mini-list b{display:block;color:#a5831a;margin:8px 0 4px}
+    .mini-list div{display:flex;gap:6px;align-items:center;line-height:1.5}
+    .mini-list i{width:11px;height:11px;border:1.5px solid #b49a86;border-radius:3px;flex:none}
+    .fade-in{animation:fadeIn .35s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    @media (max-width:900px){.books{grid-template-columns:1fr}.book-tabs{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch}.book-tab{flex:none;scroll-snap-align:start}.book-tab .v{display:none}.book-panel{grid-template-columns:1fr}.peek{max-width:300px;margin:0 auto}}
+
+    /* sample day */
+    .day-wrap{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--shadow)}
+    .day-head{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+    .day-head .seg{max-width:360px;flex:1}
+    .totals{display:flex;gap:10px;flex-wrap:wrap}
+    .tot{background:var(--maroon);color:#fff;padding:6px 14px;border-radius:99px;font-weight:600;font-size:15px}
+    .tot.p{background:var(--teal)}
+    .meal{display:grid;grid-template-columns:110px 1fr 80px;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line);align-items:start}
+    .meal:last-of-type{border-bottom:0}
+    .meal .w{font-weight:700;color:#a5831a}
+    .meal .k{text-align:right;color:var(--muted);font-size:15px}
+    .meal .bar{height:6px;border-radius:9px;background:var(--cream);margin-top:8px;overflow:hidden}
+    .meal .bar i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+    .veg-note{margin-top:12px;font-size:15.5px;background:var(--teal-soft);padding:12px 14px;border-radius:12px}
+    @media (max-width:600px){.meal{grid-template-columns:1fr auto}.meal .w{grid-column:1/-1;margin-bottom:-8px}}
+
+    /* quiz */
+    .quiz{margin-top:28px;background:var(--maroon);border-radius:28px;padding:32px;color:#fff;text-align:center;position:relative;overflow:hidden}
+    .quiz .prog{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+    .quiz .prog i{width:28px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);transition:.3s}
+    .quiz .prog i.done{background:var(--gold)}
+    .quiz .qq{font-size:20px;margin-bottom:20px;opacity:.9}
+    .opts{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+    .opt{background:#fff;color:var(--ink);border:0;border-radius:18px;padding:22px 16px;font:inherit;cursor:pointer;transition:transform .15s,box-shadow .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:132px}
+    .opt:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 12px 24px -12px rgba(0,0,0,.5)}
+    .opt .nm{font-size:20px;font-weight:700;line-height:1.3}
+    .opt .ms{font-size:15px;color:var(--muted)}
+    .opt .kc{font-size:26px;font-weight:800;margin-top:6px;opacity:0;transform:scale(.8);transition:.3s}
+    .opt.show .kc{opacity:1;transform:none}
+    .opt.right{box-shadow:0 0 0 4px var(--gold)}
+    .opt.right .kc{color:var(--teal)}
+    .opt.wrong .kc{color:var(--red)}
+    .opt:disabled{cursor:default}
+    .vs{align-self:center;font-weight:800;color:var(--gold);font-size:20px}
+    .quiz-msg{min-height:58px;margin-top:18px;font-size:18px}
+    .quiz .btn{margin-top:6px}
+    .score{font-size:64px;font-weight:800;color:var(--gold);line-height:1}
+    @media (max-width:600px){.opts{grid-template-columns:1fr}.opt{min-height:96px;padding:16px}.vs{margin:-4px 0}.quiz{padding:24px 16px}}
+
+    /* swaps */
+    .swaps{margin-top:28px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
+    .swap-list{display:flex;flex-direction:column;gap:8px}
+    .swap{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer;transition:.15s;user-select:none}
+    .swap:hover{border-color:var(--gold)}
+    .swap .sw{width:44px;height:26px;border-radius:99px;background:#ddd2bf;position:relative;transition:.2s;flex:none}
+    .swap .sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+    .swap.on{border-color:var(--teal);background:#f3f9f7}
+    .swap.on .sw{background:var(--teal)}
+    .swap.on .sw::after{left:21px}
+    .swap .from{text-decoration:none;color:var(--muted);font-size:15.5px;transition:.2s}
+    .swap.on .from{text-decoration:line-through}
+    .swap .to{font-weight:600;font-size:16.5px}
+    .swap .s{font-weight:700;color:var(--teal);font-size:15px;white-space:nowrap}
+    .swap-total{position:sticky;top:80px;background:var(--teal);color:#fff;border-radius:24px;padding:28px;text-align:center}
+    .swap-total .n{font-size:56px;font-weight:800;line-height:1}
+    .swap-total .u{opacity:.85}
+    .swap-total .kgm{margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,.25);font-size:18px}
+    .swap-total .kgm b{font-size:30px;color:var(--gold-soft)}
+    @media (max-width:820px){.swaps{grid-template-columns:1fr}.swap-total{position:relative;top:0;order:-1}}
+
+    /* value */
+    .value{background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);margin-top:28px}
+    .vrow{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);align-items:center}
+    .vrow .pg{font-size:14px;color:var(--muted)}
+    .vrow .amt{font-weight:600;color:var(--muted)}
+    .vsum{display:grid;grid-template-columns:1fr auto;padding:16px 24px;background:var(--cream);font-weight:700;font-size:19px}
+    .vsum .amt{text-decoration:line-through;text-decoration-color:var(--red);color:var(--muted)}
+    .vfinal{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:22px 24px;background:var(--maroon);color:#fff}
+    .vfinal .p{font-size:44px;font-weight:800;color:var(--gold);line-height:1}
+    .perday{margin-top:16px;text-align:center;font-size:18px}
+
+    /* for / not */
+    .fit{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
+    .fit-card{border-radius:24px;padding:28px;border:1px solid var(--line)}
+    .fit-card.yes{background:var(--teal-soft);border-color:#c5ded8}
+    .fit-card.no{background:var(--red-soft);border-color:#efcdc8}
+    .fit-card h3{display:flex;gap:10px;align-items:center}
+    .fit-card ul{list-style:none;padding:0;margin:14px 0 0}
+    .fit-card li{display:flex;gap:12px;margin-bottom:12px;font-size:17px}
+    .fit-card li svg{flex:none;margin-top:4px}
+    @media (max-width:760px){.fit{grid-template-columns:1fr}}
+
+    /* steps */
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px;counter-reset:s}
+    .step{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;position:relative}
+    .step::before{counter-increment:s;content:counter(s,bengali);position:absolute;top:-16px;left:22px;width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--maroon);font-weight:800;display:grid;place-items:center}
+    .step b{display:block;font-size:19px;margin:6px 0 4px}
+    .step span{font-size:16px;color:var(--muted)}
+    @media (max-width:760px){.steps{grid-template-columns:1fr;gap:26px}}
+
+    /* faq */
+    .faq{margin-top:24px}
+    .faq details{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+    .faq summary{list-style:none;cursor:pointer;padding:18px 54px 18px 22px;font-weight:600;font-size:18px;position:relative}
+    .faq summary::-webkit-details-marker{display:none}
+    .faq summary::after{content:"";position:absolute;right:22px;top:50%;width:12px;height:12px;border-right:2.5px solid var(--maroon);border-bottom:2.5px solid var(--maroon);transform:translateY(-70%) rotate(45deg);transition:.2s}
+    .faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+    .faq details div{padding:0 22px 18px;color:var(--muted);font-size:17px}
+
+    /* final */
+    .final{background:var(--maroon);color:#f7eedd;border-radius:32px;padding:56px 28px;text-align:center}
+    .final h2{color:#fff}
+    .final .price{color:var(--gold)}
+    .final .was{color:#cbb9a5}
+    .disclaimer{font-size:14.5px;color:var(--muted);text-align:center;max-width:680px;margin:28px auto 0}
+    footer{padding:32px 0 20px;text-align:center;font-size:14px;color:var(--muted)}
+    footer a{margin:0 8px}
+
+    /* floating buy bar */
+    .fbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;width:min(640px,calc(100% - 20px));background:rgba(42,26,29,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border-radius:20px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 40px -12px rgba(0,0,0,.45);animation:barIn .5s .4s both cubic-bezier(.2,.8,.2,1)}
+    @keyframes barIn{from{opacity:0;transform:translate(-50%,30px)}to{opacity:1;transform:translate(-50%,0)}}
+    .fbar img{width:44px;height:44px;border-radius:10px;flex:none;object-fit:cover;object-position:center 35%}
+    .fbar .fi{flex:1;min-width:0;line-height:1.25}
+    .fbar .fi b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fbar .fi span{font-size:14px;color:#d9c9b4}
+    .fbar .fi s{color:#a8968a;margin-right:4px}
+    .fbar .fi .fp{color:var(--gold);font-weight:800;font-size:16px}
+    .fbar .btn{padding:12px 20px;font-size:17px;white-space:nowrap;box-shadow:none}
+    .fbar .btn{animation:pulse 2.8s 3s infinite}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(184,50,42,.55)}50%{box-shadow:0 0 0 8px rgba(184,50,42,0)}}
+    @media (max-width:420px){.fbar img{display:none}.fbar{padding-left:14px}.fbar .btn{padding:12px 16px}}
+
+    /* lightbox */
+    .lb{position:fixed;inset:0;z-index:60;background:rgba(20,12,14,.82);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+    .lb.open{display:flex}
+    .lb img{max-height:92vh;width:auto;border-radius:8px;box-shadow:0 30px 60px rgba(0,0,0,.5);animation:fadeIn .25s ease}
+
+    /* reveal */
+    .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+    .rv.in{opacity:1;transform:none}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+    :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+  </style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="assets/brand/avatar.jpg" alt="">sus.lessons</a>
+    <nav>
+      <a href="#inside">ভেতরে কী আছে</a>
+      <a href="#calc">ক্যালোরি হিসেব</a>
+      <a href="#fit">কাদের জন্য</a>
+      <a href="#faq">প্রশ্ন</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">৭টা PDF বইয়ের বান্ডেল · থালার হিসেব</span>
+      <h1>ভাত না ছেড়ে, <em>ঘরের রান্নায়</em> ৩০ দিনে ওজন কমাও বা বাড়াও</h1>
+      <p class="lead">ওটস নেই, কিনোয়া নেই, দামি পাউডার নেই। রোজ কী খাবে, কতো বাটি, কতো চামচ তেল: সব লেখা আছে, তোমার রান্নাঘরে যা আছে তাই দিয়ে।</p>
+      <div class="price-row">
+        <span class="price">₹179</span>
+        <span class="was">₹2000</span>
+        <span class="save">৯১% কম</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn" data-buy="thalar-hisab" href="#buy">এখনই কিনুন <span class="arr">→</span></a>
+        <a class="btn btn-ghost" href="#inside">ভেতরটা দেখি</a>
+      </div>
+      <div class="trust">
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>কেনার সঙ্গে সঙ্গে ডাউনলোড</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>মোবাইলে পড়ো, প্রিন্টও করো</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>এককালীন দাম, কোনো সাবস্ক্রিপশন নেই</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="stack" aria-hidden="true">
+        <img class="pg" src="assets/img/thalar/b2.webp" alt="">
+        <img class="pg" src="assets/img/thalar/b4.webp" alt="">
+        <img class="cover" src="assets/img/thalar/cover.webp" alt="থালার হিসেব বান্ডেলের কভার">
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <div><b data-count="7">৭</b><span>PDF বই</span></div>
+    <div><b data-count="66">৬৬</b><span>পাতা</span></div>
+    <div><b data-count="60">৬০</b><span>দিনের তৈরি মেনু</span></div>
+    <div><b data-count="154">১৫৪</b><span>বাঙালি খাবারের হিসেব</span></div>
+  </div>
+</div>
+
+<!-- PAIN -->
+<section>
+  <div class="wrap narrow center rv">
+    <span class="eyebrow">চেনা লাগছে?</span>
+    <h2>যেগুলো তোমার সঙ্গে মেলে, টিক দাও</h2>
+    <p class="muted">যতগুলো মেলে, এই বান্ডেল ততটাই তোমার কাজে লাগবে।</p>
+  </div>
+  <div class="wrap">
+    <div class="pains rv" id="pains">
+      <div class="pain" role="checkbox" aria-checked="false" tabindex="0"><span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div class="q">ডায়েট চার্ট খুললেই ওটস, কিনোয়া, অ্যাভোকাডো। বাড়িতে কেউ রাঁধে না।</div></div>
+      <div class="pain" role="checkbox" aria-checked="false" tabindex="0"><span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div class="q">সবাই বলে "ভাত ছাড়ো"। কিন্তু বাঙালি ভাত ছাড়া থাকবে কী করে?</div></div>
+      <div class="pain" role="checkbox" aria-checked="false" tabindex="0"><span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div class="q">দু'সপ্তাহ কষ্ট করে না খেয়ে থাকি, তারপর সব ছেড়ে দিই। ওজন আবার ফিরে আসে।</div></div>
+      <div class="pain" role="checkbox" aria-checked="false" tabindex="0"><span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div class="q">অনেক খাই, তবু রোগাই থেকে যাই। ওজন বাড়াতে কী খাব, কেউ ঠিক করে বলে না।</div></div>
+      <div class="pain" role="checkbox" aria-checked="false" tabindex="0"><span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div class="q">মাছের ঝোল, আলু পোস্ত, রসগোল্লা: কোনটায় কতো ক্যালোরি, আন্দাজই নেই।</div></div>
+      <div class="pain" role="checkbox" aria-checked="false" tabindex="0"><span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><div class="q">জিমে যাওয়ার সময় বা টাকা নেই। ঘরে কী করা যায় জানি না।</div></div>
+    </div>
+    <p class="pain-res" id="painRes" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- PRINCIPLE -->
+<section style="padding-top:0">
+  <div class="wrap rv">
+    <div class="rule-card">
+      <svg class="plate-svg" viewBox="0 0 100 100" fill="none" stroke="#C9A227" stroke-width="2"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="34"/><path d="M50 16v34l24 20"/></svg>
+      <span class="eyebrow" style="background:rgba(201,162,39,.18);color:var(--gold)">থালার হিসেব কী</span>
+      <h2>ভাত ছাড়তে হবে না।</h2>
+      <p class="big">শুধু ভাতের হিসেব।</p>
+      <p style="max-width:40em;opacity:.9">ওজন কমে বা বাড়ে একটাই কারণে: থালায় কতোটা খাচ্ছো। খাবারের নাম বদলানোর দরকার নেই, মাপটা জানলেই হয়। এই বান্ডেল সেই মাপটা তোমার চেনা বাটি, হাতা আর চামচে বুঝিয়ে দেয়।</p>
+      <div class="pillars">
+        <div class="pillar"><b>ঘরের খাবার</b><span>ভাত, ডাল, মাছের ঝোল, রুটি, তরকারি। বাড়ির সবার জন্য যা রান্না হয়, তুমিও তাই খাবে।</span></div>
+        <div class="pillar"><b>মেপে খাওয়া</b><span>"১ কাপ ভাত = হাতের এক মুঠো"। ওজন যন্ত্র লাগবে না, বাটি-চামচেই হিসেব।</span></div>
+        <div class="pillar"><b>প্রোটিন আগে</b><span>শুধু কম খাওয়া নয়। রোজ যথেষ্ট প্রোটিন, যাতে চর্বি কমে, পেশি নয়।</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calc" style="padding-top:24px">
+  <div class="wrap narrow center rv">
+    <span class="eyebrow">বিনামূল্যে, এখনই</span>
+    <h2>তোমার রোজের ক্যালোরি কতো?</h2>
+    <p class="muted">"শুরু এখানে" বইয়ের প্রথম টেবিলটা এখানেই চালিয়ে দেখো। ৩০ দিনের মেনু এই হিসেব ধরেই বানানো।</p>
+  </div>
+  <div class="wrap">
+    <div class="calc rv">
+      <div class="calc-in">
+        <div class="field">
+          <label>তুমি কী চাও?</label>
+          <div class="seg" data-seg="goal">
+            <button type="button" data-v="loss" aria-pressed="true">ওজন কমাতে</button>
+            <button type="button" data-v="gain" aria-pressed="false">ওজন বাড়াতে</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>তুমি</label>
+          <div class="seg" data-seg="sex">
+            <button type="button" data-v="f" aria-pressed="true">মহিলা</button>
+            <button type="button" data-v="m" aria-pressed="false">পুরুষ</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="kg">এখনকার ওজন</label>
+          <div class="range-row">
+            <input type="range" id="kg" min="50" max="110" step="5" value="70">
+            <span class="kg" id="kgOut">৭০ কেজি</span>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <div class="checks">
+            <label><input type="checkbox" id="active"> রোজ ৪৫ মিনিটের বেশি হাঁটি বা ভারী কাজ করি</label>
+            <label><input type="checkbox" id="old"> আমার বয়স ৫০-এর বেশি</label>
+          </div>
+        </div>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <div class="muted" style="font-size:16px">তোমার রোজের লক্ষ্য, মোটামুটি</div>
+        <div class="out-k"><span id="kOut">১২৭০</span> <small>ক্যালোরি</small></div>
+        <div class="out-note" id="kNote"></div>
+        <div class="out-plan" id="kPlan"></div>
+      </div>
+    </div>
+    <p class="center muted" style="font-size:14.5px;margin-top:14px">উচ্চতা গড় ধরে (মহিলা ৫ ফুট ১, পুরুষ ৫ ফুট ৬-৭), বয়স ৩০, কম চলাফেরা ধরে হিসেব। আনুমানিক।</p>
+  </div>
+</section>
+
+<!-- INSIDE -->
+<section id="inside" style="background:#f4ecdc">
+  <div class="wrap narrow center rv">
+    <span class="eyebrow">বান্ডেলের ভেতরে</span>
+    <h2>৭টা বই। প্রত্যেকটা একটা কাজের জন্য।</h2>
+    <p class="muted">একটা একটা করে খুলে দেখো। পাতার ছবিতে চাপ দিলে বড় হবে।</p>
+  </div>
+  <div class="wrap">
+    <div class="books rv">
+      <div class="book-tabs" role="tablist" id="bookTabs"></div>
+      <div class="book-panel" id="bookPanel" role="tabpanel"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SAMPLE DAY -->
+<section>
+  <div class="wrap narrow center rv">
+    <span class="eyebrow">মেনুর এক ঝলক</span>
+    <h2>দিন ১-এ ঠিক কী খাবে</h2>
+    <p class="muted">বই থেকে হুবহু তোলা। এরকম ৩০ দিন, প্রতিটা দিন আলাদা।</p>
+  </div>
+  <div class="wrap narrow">
+    <div class="day-wrap rv">
+      <div class="day-head">
+        <div class="seg" data-seg="day">
+          <button type="button" data-v="loss" aria-pressed="true">ওজন কমানো</button>
+          <button type="button" data-v="gain" aria-pressed="false">ওজন বাড়ানো</button>
+        </div>
+        <div class="totals"><span class="tot" id="dK"></span><span class="tot p" id="dP"></span></div>
+      </div>
+      <div id="meals"></div>
+      <div class="veg-note" id="dVeg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section style="padding-top:0">
+  <div class="wrap narrow center rv">
+    <span class="eyebrow">ছোট্ট খেলা</span>
+    <h2>কোনটায় বেশি ক্যালোরি?</h2>
+    <p class="muted">৬টা প্রশ্ন। আন্দাজে চাপ দাও, দেখো কতোগুলো মেলে।</p>
+  </div>
+  <div class="wrap narrow">
+    <div class="quiz rv" id="quiz"></div>
+  </div>
+</section>
+
+<!-- SWAPS -->
+<section style="background:#f4ecdc">
+  <div class="wrap narrow center rv">
+    <span class="eyebrow">ছোট বদল, বড় ফল</span>
+    <h2>না খেয়ে নয়, বদলে খেয়ে</h2>
+    <p class="muted">ক্যালোরি চার্টের ১২টা অদলবদলের কয়েকটা। যেগুলো তুমি পারবে, চালু করো।</p>
+  </div>
+  <div class="wrap">
+    <div class="swaps rv">
+      <div class="swap-list" id="swapList"></div>
+      <div class="swap-total" aria-live="polite">
+        <div class="u">রোজ বাঁচবে</div>
+        <div class="n" id="swDay">০</div>
+        <div class="u">ক্যালোরি</div>
+        <div class="kgm">এক মাসে প্রায় <b id="swKg">০</b> কেজি কম<br><span style="font-size:14px;opacity:.8">(৭৭০০ ক্যালোরি ≈ ১ কেজি চর্বি)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FIT -->
+<section id="fit">
+  <div class="wrap narrow center rv">
+    <span class="eyebrow">সৎ কথা</span>
+    <h2>এটা কাদের জন্য, আর কাদের জন্য নয়</h2>
+  </div>
+  <div class="wrap">
+    <div class="fit rv">
+      <div class="fit-card yes">
+        <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12l3 3 6-6"/></svg>তোমার জন্য, যদি</h3>
+        <ul>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>তুমি বাঙালি বাড়ির রান্না খাও এবং সেটাই খেয়ে যেতে চাও</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>ওজন কমাতে বা বাড়াতে চাও, কিন্তু কোথা থেকে শুরু করবে বুঝছো না</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>"এটা খেয়ো না" নয়, "এতোটা খাও" এরকম পরিষ্কার মাপ চাও</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>নিরামিষ খাও? প্রতিদিনের মেনুতে নিরামিষ বদল দেওয়া আছে</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>জিম বা দামি সাপ্লিমেন্ট ছাড়া, ঘরে বসেই শুরু করতে চাও</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>বাবা-মা বা বাড়ির কারো জন্য সহজ, বাংলায় লেখা গাইড খুঁজছো</li>
+        </ul>
+      </div>
+      <div class="fit-card no">
+        <h3><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B8322A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>তোমার জন্য নয়, যদি</h3>
+        <ul>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8322A" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>৭ দিনে ১০ কেজি কমানোর ম্যাজিক খুঁজছো। এখানে কোনো শর্টকাট নেই</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8322A" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>ডায়াবেটিস, থাইরয়েড, কিডনি বা হার্টের চিকিৎসা চলছে, বা তুমি গর্ভবতী। আগে ডাক্তারের সঙ্গে কথা বলো</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8322A" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>বয়স ১৮-র কম। এটা বড়দের মাপে লেখা</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8322A" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>প্রতিযোগিতার বডিবিল্ডিং বা পেশাদার খেলার প্ল্যান চাও</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8322A" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>কিনে রেখে দেবে, খুলবে না। পড়ে মানলে তবেই কাজ করে</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUE -->
+<section id="buy" style="padding-top:0">
+  <div class="wrap narrow center rv">
+    <span class="eyebrow">দামের হিসেব</span>
+    <h2>আলাদা কিনলে ₹2000। একসঙ্গে ₹179।</h2>
+  </div>
+  <div class="wrap narrow">
+    <div class="value rv" id="valueTable"></div>
+    <p class="perday rv">৩০ দিনে ভাগ করলে <b>রোজ ৬ টাকার মতো</b>। এক কাপ চায়ের চেয়েও কম।</p>
+    <div class="center rv" style="margin-top:18px"><a class="btn" data-buy="thalar-hisab" href="#buy">₹179-এ বান্ডেলটা নিন <span class="arr">→</span></a></div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section style="padding-top:24px">
+  <div class="wrap narrow center rv">
+    <span class="eyebrow">কেনার পর</span>
+    <h2>৩ ধাপে শুরু</h2>
+  </div>
+  <div class="wrap">
+    <div class="steps rv">
+      <div class="step"><b>কেনো, ডাউনলোড করো</b><span>পেমেন্টের পরেই একটা ZIP ফাইল। ভেতরে ৭টা PDF, মোবাইল বা কম্পিউটারে খোলে।</span></div>
+      <div class="step"><b>"শুরু এখানে" পড়ো</b><span>৭ পাতা, ১৫ মিনিট। নিজের ক্যালোরি বের করো, থালার নিয়মটা বুঝে নাও।</span></div>
+      <div class="step"><b>কাল থেকে দিন ১</b><span>রবিবার বাজারের লিস্ট ধরে কেনাকাটা, তারপর মেনু মেনে চলো আর ট্র্যাকারে টিক দাও।</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="padding-top:24px">
+  <div class="wrap narrow">
+    <div class="center rv"><span class="eyebrow">প্রশ্ন আছে?</span><h2>যা সবাই জিজ্ঞেস করে</h2></div>
+    <div class="faq rv">
+      <details><summary>সত্যিই ভাত খেতে পারবো?</summary><div>হ্যাঁ। ওজন কমানোর প্ল্যানে দুপুরে ১ কাপ ভাত (হাতের এক মুঠো), রাতে চাইলে রুটির বদলে আধ কাপ। ওজন বাড়ানোর প্ল্যানে দুপুরে দেড় কাপ। ভাত বাদ নয়, মাপে।</div></details>
+      <details><summary>আমি নিরামিষ খাই। কাজে লাগবে?</summary><div>লাগবে। ৩০ দিনের প্রতিটা দিনে মাছ-মাংস-ডিমের বদলে কী খাবে, আলাদা করে লেখা: পনির, ছানা, সোয়াবিন, ছোলা, রাজমা, ডাল, দই।</div></details>
+      <details><summary>কতো দিনে কতো কেজি কমবে?</summary><div>রোজ ৫০০ ক্যালোরি কম খেলে সপ্তাহে মোটামুটি আধ কেজি কমে। কিন্তু প্রত্যেকের শরীর আলাদা, তাই নির্দিষ্ট সংখ্যার কথা আমরা দিই না। প্ল্যানটা এমনভাবে বানানো যাতে ৩০ দিন টানা চালানো যায়, মাঝপথে ছেড়ে দিতে না হয়।</div></details>
+      <details><summary>বাড়িতে সবার জন্য আলাদা রান্না করতে হবে?</summary><div>না। মেনু বাঙালি বাড়ির সাধারণ রান্না দিয়েই। সবাই যা খাচ্ছে, তুমিও তাই খাবে, শুধু নিজের থালার মাপটা আলাদা। মাছের কালিয়ার বদলে পাতলা ঝোল, এরকম ছোট বদল।</div></details>
+      <details><summary>ফাইলগুলো কীভাবে পাবো?</summary><div>পেমেন্ট হলেই ডাউনলোড লিঙ্ক পাবে। একটা ZIP ফাইল, ভেতরে ৭টা PDF। মোবাইলে ZIP খুলতে Files অ্যাপে চাপ দিলেই হয়। কোনো সমস্যা হলে <a href="contact.html">যোগাযোগ করো</a>।</div></details>
+      <details><summary>প্রিন্ট করা যাবে?</summary><div>হ্যাঁ, সব পাতা A4 মাপে। বিশেষ করে ট্র্যাকার আর বাজারের লিস্ট প্রিন্ট করে ফ্রিজে লাগিয়ে রাখলে সবচেয়ে কাজে দেয়।</div></details>
+      <details><summary>ক্যালোরির সংখ্যাগুলো কোথা থেকে?</summary><div>ভারতীয় খাবারের পুষ্টি টেবিল ধরে, ঘরের রান্নার সাধারণ মাপে হিসেব করা। রান্নার তেল আর মাপের ওপর একটু এদিক-ওদিক হয়, তাই সব সংখ্যা আনুমানিক।</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section style="padding-top:24px">
+  <div class="wrap">
+    <div class="final rv">
+      <h2>কাল সকালটা অন্যরকম শুরু হোক</h2>
+      <p style="max-width:34em;margin:0 auto 22px;opacity:.9">আর একটা নতুন ডায়েট নয়। তোমার রোজের থালাটাই, শুধু হিসেব করে।</p>
+      <div class="price-row" style="justify-content:center"><span class="price">₹179</span><span class="was">₹2000</span></div>
+      <a class="btn" data-buy="thalar-hisab" href="#buy" style="font-size:20px;padding:17px 34px">থালার হিসেব কিনুন <span class="arr">→</span></a>
+      <p style="margin:16px 0 0;font-size:15px;opacity:.75">৭টা PDF · তাৎক্ষণিক ডাউনলোড · মোবাইল ও প্রিন্ট</p>
+    </div>
+    <p class="disclaimer">এটা সাধারণ সুস্থ বড় মানুষের জন্য খাবারের গাইড, চিকিৎসা নয়। ডায়াবেটিস, থাইরয়েড, কিডনি, হার্টের সমস্যা বা গর্ভাবস্থায় শুরুর আগে ডাক্তারের পরামর্শ নাও। সব ক্যালোরি ও প্রোটিনের সংখ্যা আনুমানিক।</p>
+  </div>
+</section>
+
+<footer>
+  <div>© sus.lessons</div>
+  <div style="margin-top:6px"><a href="refund.html">Refund</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+</footer>
+
+<!-- FLOATING BUY BAR -->
+<div class="fbar" role="region" aria-label="কিনুন">
+  <img src="assets/img/thalar/cover.webp" alt="">
+  <div class="fi"><b>থালার হিসেব · ৭টা PDF</b><span><s>₹2000</s><span class="fp">₹179</span></span></div>
+  <a class="btn" data-buy="thalar-hisab" href="#buy">এখনই কিনুন</a>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-label="পাতার ছবি"><img alt=""></div>
+
+<!-- কেনা: Razorpay পপআপ → supabase/functions/shop → thanks.html -->
+<script type="module" src="assets/js/shop.js?v=202612071"></script>
+<script>
+(() => {
+  const BN = '০১২৩৪৫৬৭৮৯';
+  const bn = n => String(n).replace(/\d/g, d => BN[d]);
+  const $ = s => document.querySelector(s);
+
+  /* header border */
+  const top = $('#top');
+  addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  /* reveal */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  /* counters */
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; cio.unobserve(e.target);
+    const el = e.target, end = +el.dataset.count, t0 = performance.now(), dur = 1100;
+    const step = t => { const p = Math.min(1, (t - t0) / dur); el.textContent = bn(Math.round(end * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }), { threshold: .6 });
+  document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
+
+  /* segmented controls */
+  const segState = {};
+  document.querySelectorAll('[data-seg]').forEach(seg => {
+    const key = seg.dataset.seg;
+    segState[key] = seg.querySelector('[aria-pressed="true"]').dataset.v;
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      segState[key] = b.dataset.v;
+      seg.dispatchEvent(new CustomEvent('change', { bubbles: true }));
+    });
+  });
+
+  /* pains */
+  const pains = [...document.querySelectorAll('.pain')], painRes = $('#painRes');
+  const painMsg = ['', 'একটা মিললেও এই বান্ডেল তোমার কাজে লাগবে।', 'দুটো মিলছে। থালার হিসেব ঠিক এই সমস্যাগুলোর জন্যই লেখা।', 'তিনটে! তাহলে তোমার দরকার একটা পরিষ্কার, ঘরোয়া প্ল্যান।', 'চারটে মিলছে। এই বান্ডেলটা প্রায় তোমার জন্যই বানানো।', 'পাঁচটা! প্রতিটার উত্তর এই ৭টা বইয়ে আছে।', 'সবকটা। আর দেরি কোরো না।'];
+  const togglePain = p => {
+    p.classList.toggle('on'); p.setAttribute('aria-checked', p.classList.contains('on'));
+    const n = pains.filter(x => x.classList.contains('on')).length;
+    painRes.innerHTML = n ? `<b>${painMsg[n]}</b>${n >= 2 ? ` &nbsp;<a href="#inside" style="color:var(--red);font-weight:600">দেখো ভেতরে কী আছে ↓</a>` : ''}` : '';
+  };
+  pains.forEach(p => {
+    p.addEventListener('click', () => togglePain(p));
+    p.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); togglePain(p); } });
+  });
+
+  /* calculator (values from বই ১: শুরু এখানে) */
+  const LOSS = { 50: [1200, 1500], 55: [1200, 1500], 60: [1200, 1500], 65: [1200, 1520], 70: [1270, 1590], 75: [1330, 1650], 80: [1400, 1720], 85: [1460, 1780], 90: [1530, 1850], 95: [1590, 1910], 100: [1660, 1980], 105: [1720, 2040], 110: [1790, 2110] };
+  const GAIN = { 40: [1930, 2310], 45: [2010, 2380], 50: [2080, 2460], 55: [2150, 2530], 60: [2220, 2600], 65: [2300, 2670], 70: [2370, 2750] };
+  const kg = $('#kg'), kgOut = $('#kgOut');
+  function calc() {
+    const goal = segState.goal, sex = segState.sex === 'm' ? 1 : 0;
+    const T = goal === 'loss' ? LOSS : GAIN;
+    const [mn, mx] = goal === 'loss' ? [50, 110] : [40, 70];
+    if (+kg.min !== mn) { kg.min = mn; kg.max = mx; if (+kg.value > mx) kg.value = goal === 'gain' ? 55 : 70; if (+kg.value < mn) kg.value = mn; }
+    const w = +kg.value; kgOut.textContent = bn(w) + ' কেজি';
+    let k = T[w][sex];
+    if ($('#active').checked) k += 200;
+    if ($('#old').checked) k -= 100;
+    const floor = sex ? 1500 : 1200;
+    if (goal === 'loss') k = Math.max(k, floor);
+    $('#kOut').textContent = bn(k);
+    $('#kNote').textContent = goal === 'loss'
+      ? `${sex ? 'পুরুষদের' : 'মহিলাদের'} জন্য রোজ ${bn(floor)}-এর নিচে নামবে না। এর নিচে মানেই উপোস, আর উপোসের ওজন ফিরে আসে।`
+      : 'চর্বি নয়, পেশি বাড়াতে হলে এর সঙ্গে রোজ প্রোটিন লাগবে, আর সপ্তাহে কয়েকদিন ব্যায়াম।';
+    $('#kPlan').innerHTML = goal === 'loss'
+      ? `কমানোর ৩০ দিনের মেনু গড়ে <b>~১৫৭০ ক্যালোরি</b>, <b>~৭২ গ্রাম প্রোটিন</b>। তোমার সংখ্যার সঙ্গে মেলাতে কোন পদ কতোটা কমাবে বা বাড়াবে, বইয়ে লেখা আছে।`
+      : `বাড়ানোর ৩০ দিনের মেনু গড়ে <b>~২৮১০ ক্যালোরি</b>, <b>~১২৫ গ্রাম প্রোটিন</b>। খিদে কম হলে কীভাবে এতোটা খাবে, সেই কৌশলও বইয়ে।`;
+  }
+  document.querySelector('[data-seg="goal"]').addEventListener('change', calc);
+  document.querySelector('[data-seg="sex"]').addEventListener('change', calc);
+  kg.addEventListener('input', calc); $('#active').addEventListener('change', calc); $('#old').addEventListener('change', calc);
+  calc();
+
+  /* books */
+  const BOOKS = [
+    { t: 'শুরু এখানে', pg: 7, v: 200, img: 'b1', sub: 'আগে এটা পড়ো, ১৫ মিনিট',
+      pts: ['তোমার ওজন অনুযায়ী রোজ কতো ক্যালোরি আর প্রোটিন, তৈরি টেবিল', 'থালার নিয়ম: অর্ধেক সবজি, সিকি ভাত, সিকি প্রোটিন', 'ওজন কমাতে গিয়ে মানুষ যে ৫টা ভুল করে, তার চেকলিস্ট', 'ওজন আটকে গেলে (প্লাটো) ঠিক কী করবে'],
+      why: 'বেশিরভাগ ডায়েট ভেঙে যায় কারণ কেউ জানে না নিজের জন্য কতোটা খাওয়া ঠিক। এই বই সেই সংখ্যাটা দেয়, বাকি ৬টা বই তার ওপর দাঁড়িয়ে।' },
+    { t: 'ওজন কমানোর ৩০ দিন', pg: 18, v: 500, img: 'b2', sub: 'রোজের মেনু, তৈরি',
+      pts: ['৩০ দিনের ঘরোয়া মেনু: ঘুম ভেঙে, জলখাবার, দুপুর, বিকেল, রাত', 'গড়ে ~১৫৭০ ক্যালোরি, ~৭২ গ্রাম প্রোটিন প্রতিদিন', 'প্রতিটা পদের মাপ বাটি, হাতা আর চামচে', 'প্রতিদিনের নিরামিষ বদল আলাদা করে লেখা', 'প্রতি সপ্তাহের একটা "মন্ত্র", যাতে অভ্যাস ধাপে ধাপে বদলায়'],
+      why: 'রোজ সকালে "আজ কী খাব" ভাবতে হলে তিন দিনেই হাল ছেড়ে দেবে। এখানে ভাবার কিছু নেই, শুধু মেনে চলা।' },
+    { t: 'ওজন বাড়ানোর ৩০ দিন', pg: 18, v: 500, img: 'b3', sub: 'চর্বি নয়, পেশি',
+      pts: ['৩০ দিনের মেনু, গড়ে ~২৮১০ ক্যালোরি, ~১২৫ গ্রাম প্রোটিন', 'কলার মিল্কশেক, ঘুগনি, ছাতু: সস্তা কিন্তু ক্যালোরি-ভরা খাবার', 'খিদে কম হলে কীভাবে বেশি খাবে', 'প্রতিদিনের নিরামিষ বদল'],
+      why: 'রোগা মানুষকে সবাই বলে "বেশি খাও", কিন্তু কী আর কতোটা, কেউ বলে না। বেশি তেল-মিষ্টি খেলে বাড়ে পেট, পেশি নয়।' },
+    { t: 'ক্যালোরি চার্ট', pg: 10, v: 400, img: 'b4', sub: '১৫৪টা বাঙালি খাবার',
+      pts: ['ভাত, ডাল, মাছ, মাংস, তরকারি, ভাজা, মিষ্টি: ১৫৪টা খাবারের ক্যালোরি আর প্রোটিন', 'মাপ গ্রামে নয়, বাটি-হাতা-টুকরোয়', 'লুকোনো ক্যালোরি: তেল, চিনি, চা, বিস্কুট', '১২টা সহজ অদলবদল, প্রতিটায় কতো বাঁচে'],
+      why: 'বিয়েবাড়ি, রেস্তোরাঁ, অফিসের টিফিন: মেনুর বাইরে গেলেও এই চার্ট দেখে নিজের হিসেব নিজেই মেলাতে পারবে।' },
+    { t: 'বাজারের লিস্ট', pg: 4, v: 150, img: null, sub: 'মাসের ভাঁড়ার, হপ্তার বাজার',
+      pts: ['সারা মাসের ভাঁড়ার: চাল, আটা, ডাল, তেল, বাদাম, একবার কিনলেই চলবে', 'প্রতি সপ্তাহের বাজার (১ জনের মাপে)', 'রবিবারের এক ঘন্টার আগাম রান্না, যাতে সপ্তাহে ঝামেলা কম', 'কম খরচের টিপস'],
+      why: 'ঘরে ঠিক জিনিস না থাকলে খিদের মুখে যা পাওয়া যায় তাই খাওয়া হয়। প্ল্যান ভাঙে বাজারে, রান্নাঘরে নয়।' },
+    { t: '৩০ দিনের ট্র্যাকার', pg: 5, v: 150, img: 'b6', sub: 'প্রিন্ট করে ফ্রিজে লাগাও',
+      pts: ['রোজকার টিক: খাওয়া, প্রোটিন, জল, হাঁটা, ব্যায়াম, ঘুম', 'সাপ্তাহিক ওজনের গড়: রোজকার ওঠানামা নয়, গড় কোন দিকে যাচ্ছে', 'A4 মাপ, প্রিন্টযোগ্য'],
+      why: 'যা মাপা হয়, তাই বদলায়। একদিন টিক না পড়লে কিছু হয় না, পরপর দুদিন বাদ দিও না: এটাই নিয়ম।' },
+    { t: 'ঘরে কুড়ি মিনিট', pg: 4, v: 100, img: 'b7', sub: 'যন্ত্র ছাড়া ব্যায়াম',
+      pts: ['৮টা ব্যায়াম, প্রতিটা ছবিতে আঁকা: শুরু আর তারপর', 'চেয়ার, দেওয়াল, জলের বোতল: এর বেশি কিছু লাগবে না', '৪ সপ্তাহের রুটিন, ধাপে ধাপে কঠিন', 'হাঁটার প্ল্যান'],
+      why: 'শুধু খাওয়া কমালে পেশিও কমে। রোজ ২০ মিনিট ঘরে ব্যায়াম করলে চর্বি কমে, শরীর ঢিলে হয় না।' },
+  ];
+  const tabs = $('#bookTabs'), panel = $('#bookPanel');
+  const miniList = `<div class="mini-list"><strong style="font-size:15px">সারা মাসের ভাঁড়ার</strong><b>চাল-আটা</b><div><i></i>চাল ৫ কেজি</div><div><i></i>আটা ৩ কেজি</div><div><i></i>চিঁড়ে ৫০০ গ্রাম</div><div><i></i>মুড়ি ১ কেজি</div><div><i></i>ছাতু ১ কেজি</div><b>ডাল-ছোলা</b><div><i></i>মুসুর ডাল ১ কেজি</div><div><i></i>মুগ ডাল ৫০০ গ্রাম</div><div><i></i>ছোলা ১ কেজি</div><div><i></i>সোয়াবিন ৫০০ গ্রাম</div><b>তেল-মশলা</b><div><i></i>সর্ষের তেল ১ লিটার</div><div><i></i>পোস্ত ১০০ গ্রাম</div></div>`;
+  BOOKS.forEach((b, i) => {
+    const el = document.createElement('button');
+    el.className = 'book-tab'; el.type = 'button'; el.setAttribute('role', 'tab');
+    el.innerHTML = `<span class="n">${bn(i + 1)}</span><span class="t">${b.t}</span><span class="v">₹${b.v}</span>`;
+    el.addEventListener('click', () => showBook(i));
+    tabs.appendChild(el);
+  });
+  function showBook(i) {
+    const b = BOOKS[i];
+    [...tabs.children].forEach((t, j) => t.setAttribute('aria-selected', i === j));
+    panel.innerHTML = `<div class="fade-in">
+        <div class="meta"><span class="chip">বই ${bn(i + 1)} / ৭</span><span class="chip">${bn(b.pg)} পাতা</span><span class="chip val">আলাদা দাম ₹${b.v}</span></div>
+        <h3 style="font-size:28px;color:var(--maroon);margin-bottom:2px">${b.t}</h3>
+        <div class="muted">${b.sub}</div>
+        <ul>${b.pts.map(p => `<li>${p}</li>`).join('')}</ul>
+        <div class="why"><b>কেন দরকার:</b> ${b.why}</div>
+      </div>
+      <div class="fade-in">${b.img ? `<div class="peek" data-src="assets/img/thalar/${b.img}.webp"><img src="assets/img/thalar/${b.img}.webp" alt="${b.t}: ভেতরের একটা পাতা" loading="lazy"><span class="zoom">বড় করে দেখো</span></div>` : miniList}</div>`;
+    panel.querySelectorAll('.peek').forEach(p => p.addEventListener('click', () => openLb(p.dataset.src)));
+  }
+  showBook(1);
+
+  /* lightbox */
+  const lb = $('#lb');
+  function openLb(src) { lb.querySelector('img').src = src; lb.classList.add('open'); }
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+  /* sample day (দিন ১, হুবহু বই থেকে) */
+  const DAYS = {
+    loss: { K: 1590, P: 81, meals: [
+      ['ঘুম ভেঙে', 'ঘুম থেকে উঠে ২ গ্লাস জল। চাইলে ১ কাপ দুধ-চা (চিনি আধ চামচ)', 50],
+      ['জলখাবার', '২টো আটার রুটি + ১ বাটি পেঁপে বা লাউয়ের তরকারি (১ চা-চামচ তেল) + ১টা ডিম সেদ্ধ', 340],
+      ['দুপুর', '১ কাপ ভাত (হাতের এক মুঠো, চেপে) + ১ বাটি ডাল + স্যালাড + লাউয়ের তরকারি ১ বাটি + <b>চিকেনের পাতলা ঝোল, ১ বাটি (১০০ গ্রাম মাংস)</b>', 600],
+      ['বিকেল', '১ কাপ চা + আধ বাটি সেদ্ধ ছোলার চাট (পেঁয়াজ, লেবু, লঙ্কা)', 140],
+      ['রাত', '২টো আটার রুটি (বা আধ কাপ ভাত) + বাঁধাকপি-মটরশুঁটি ১ বাটি + <b>সোয়াবিনের তরকারি (৩০ গ্রাম শুকনো)</b>', 470]],
+      veg: 'জলখাবার: ডিমের বদলে আধ বাটি টক দই · দুপুর: ধোকা ২টো + ডাল ঘন করে' },
+    gain: { K: 2940, P: 135, meals: [
+      ['ঘুম ভেঙে', 'ঘুম থেকে উঠে ১ গ্লাস জল + ৫টা ভেজানো আমন্ড বা ১০টা চিনাবাদাম', 60],
+      ['জলখাবার', '৪টে আটার রুটি + ১ বাটি আলু-সবজির তরকারি + ২টো ডিম সেদ্ধ + ১টা কলা', 790],
+      ['দুপুর', 'দেড় কাপ ভাত (দেড় মুঠো) + ১ বড় বাটি ঘন ডাল + ১ বাটি টক দই + আলু-পটলের তরকারি ১ বাটি + <b>চিকেন কারি, ১ বড় বাটি (১৫০ গ্রাম মাংস)</b>', 1010],
+      ['বিকেল', '২টো ডিম দিয়ে ২ স্লাইস ডিম-টোস্ট + ১টা কলা', 420],
+      ['রাত', '২টো আটার রুটি (বা ১ কাপ ভাত) + বাঁধাকপি-মটরশুঁটি ১ বাটি + <b>ডিমের কারি ২টো + ১ বাটি ঘন ডাল</b>', 660]],
+      veg: 'জলখাবার: ডিমের বদলে ১ বাটি টক দই + ১ বাটি ঘুগনি · দুপুর: পনিরের ডালনা (১০০ গ্রাম পনির) · বিকেল: পনির-টোস্ট (৫০ গ্রাম) · রাত: সোয়াবিন-ডাল' },
+  };
+  function showDay() {
+    const d = DAYS[segState.day], max = Math.max(...d.meals.map(m => m[2]));
+    $('#dK').textContent = `মোট ~${bn(d.K)} ক্যালোরি`; $('#dP').textContent = `প্রোটিন ${bn(d.P)} গ্রাম`;
+    $('#meals').innerHTML = d.meals.map(m => `<div class="meal fade-in"><div class="w">${m[0]}</div><div>${m[1]}<div class="bar"><i style="width:0" data-w="${(m[2] / max * 100).toFixed(0)}%"></i></div></div><div class="k">${bn(m[2])} ক্যা</div></div>`).join('');
+    $('#dVeg').innerHTML = `<b>নিরামিষের দিন:</b> ${d.veg}`;
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#meals .bar i').forEach(i => i.style.width = i.dataset.w)));
+  }
+  document.querySelector('[data-seg="day"]').addEventListener('change', showDay);
+  showDay();
+
+  /* quiz (সংখ্যা ক্যালোরি চার্ট থেকে) */
+  const Q = [
+    [['সিঙাড়া', '১টা', 260], ['আটার রুটি', '২টো', 200]],
+    [['আলু পোস্ত', '১ বাটি', 260], ['রুই মাছের ঝোল', '২ টুকরো', 180]],
+    [['ফুচকা', '৬টা', 200], ['ঝালমুড়ি', '১ ঠোঙা', 220]],
+    [['রসগোল্লা, রস সহ', '১টা', 130], ['সন্দেশ', '১টা ছোট', 110]],
+    [['লুচি', '৪টে', 460], ['মোগলাই পরোটা', '১টা', 550]],
+    [['চিকেন বিরিয়ানি (দোকানের)', '১ প্লেট', 800], ['ভাত + ডাল + মাছের ঝোল', '১ কাপ + ১ বাটি + ১ টুকরো', 395]],
+  ];
+  const quiz = $('#quiz'); let qi = 0, score = 0;
+  function renderQ() {
+    const prog = `<div class="prog">${Q.map((_, j) => `<i class="${j < qi ? 'done' : ''}"></i>`).join('')}</div>`;
+    if (qi >= Q.length) {
+      const m = score >= 5 ? 'দারুণ! তোমার আন্দাজ ভালো। বাকি ১৪৮টা খাবারেও মিলিয়ে দেখো।' : score >= 3 ? 'মন্দ নয়! তবে কয়েকটা চমকে দিয়েছে, তাই না?' : 'বেশিরভাগ মানুষ ঠিক এখানেই ভুল করে। আন্দাজে খেলে হিসেব মেলে না।';
+      quiz.innerHTML = `${prog}<div class="qq">তোমার স্কোর</div><div class="score">${bn(score)}/${bn(Q.length)}</div><p class="quiz-msg">${m}<br><span style="opacity:.75;font-size:16px">পুরো ক্যালোরি চার্টে ১৫৪টা বাঙালি খাবার আছে।</span></p><div class="cta-row" style="justify-content:center"><a class="btn" data-buy="thalar-hisab" href="#buy">পুরো চার্টটা চাই <span class="arr">→</span></a><button class="btn btn-ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)" id="qAgain">আবার খেলি</button></div>`;
+      $('#qAgain').onclick = () => { qi = 0; score = 0; renderQ(); };
+      return;
+    }
+    const [a, b] = Q[qi];
+    const opt = (o, k) => `<button class="opt" data-k="${k}"><span class="nm">${o[0]}</span><span class="ms">${o[1]}</span><span class="kc">${bn(o[2])} ক্যা</span></button>`;
+    quiz.innerHTML = `${prog}<div class="qq">প্রশ্ন ${bn(qi + 1)}: কোনটায় বেশি?</div><div class="opts">${opt(a, 0)}<span class="vs">বনাম</span>${opt(b, 1)}</div><p class="quiz-msg" aria-live="polite"></p>`;
+    quiz.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
+      const pick = +btn.dataset.k, win = a[2] > b[2] ? 0 : 1, ok = pick === win;
+      if (ok) score++;
+      quiz.querySelectorAll('.opt').forEach((o, j) => { o.disabled = true; o.classList.add('show', j === win ? 'right' : 'wrong'); });
+      const diff = Math.abs(a[2] - b[2]);
+      quiz.querySelector('.quiz-msg').innerHTML = `${ok ? '<b style="color:var(--gold)">ঠিক!</b>' : '<b style="color:#ff9b8f">উঁহু!</b>'} তফাত ${bn(diff)} ক্যালোরি।<br><button class="btn" style="margin-top:12px;padding:10px 22px;font-size:17px" id="qNext">${qi + 1 < Q.length ? 'পরের প্রশ্ন →' : 'স্কোর দেখি →'}</button>`;
+      $('#qNext').onclick = () => { qi++; renderQ(); };
+      $('#qNext').focus({ preventScroll: true });
+    }));
+  }
+  renderQ();
+
+  /* swaps (ক্যালোরি চার্টের অদলবদল থেকে) */
+  const SW = [
+    ['চা ৪ কাপ, ২ চামচ চিনি করে', 'চা ৩ কাপ, আধ চামচ চিনি', 140],
+    ['থালায় ভাতের ঢিবি (২৫০ গ্রাম)', 'ভাত ১ কাপ + ১ বাটি সবজি বেশি', 100],
+    ['মাছের কালিয়া ২ টুকরো', 'মাছের পাতলা ঝোল ২ টুকরো', 140],
+    ['আলু ভাজা ১ বাটি', 'আলু সেদ্ধ মাখা ১টা', 120],
+    ['সিঙাড়া ১টা', 'মুড়ি-ছোলা ১ বাটি', 130],
+    ['রসগোল্লা ২টো, রস সহ', 'রসগোল্লা ১টা, রস চিপে', 170],
+    ['ক্রিম বিস্কুট ৪টে', 'মারি বিস্কুট ২টো + ১টা ডিম', 120],
+  ];
+  const swl = $('#swapList');
+  SW.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'swap'; el.setAttribute('role', 'switch'); el.setAttribute('aria-checked', 'false'); el.tabIndex = 0; el.dataset.k = s[2];
+    el.innerHTML = `<span class="sw"></span><div><div class="from">${s[0]}</div><div class="to">→ ${s[1]}</div></div><span class="s">−${bn(s[2])}</span>`;
+    const tg = () => { el.classList.toggle('on'); el.setAttribute('aria-checked', el.classList.contains('on')); sumSw(); };
+    el.addEventListener('click', tg);
+    el.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tg(); } });
+    swl.appendChild(el);
+  });
+  let shown = 0;
+  function sumSw() {
+    const t = [...swl.children].filter(x => x.classList.contains('on')).reduce((a, x) => a + +x.dataset.k, 0);
+    const from = shown, t0 = performance.now();
+    const step = n => { const p = Math.min(1, (n - t0) / 400), v = Math.round(from + (t - from) * p); $('#swDay').textContent = bn(v); if (p < 1) requestAnimationFrame(step); else shown = t; };
+    requestAnimationFrame(step);
+    $('#swKg').textContent = bn((t * 30 / 7700).toFixed(1)).replace('.', '.');
+  }
+
+  /* value table */
+  const vt = $('#valueTable');
+  vt.innerHTML = BOOKS.map((b, i) => `<div class="vrow"><div><b>${bn(i + 1)}. ${b.t}</b> <span class="pg">· ${bn(b.pg)} পাতা</span></div><div class="amt">₹${b.v}</div></div>`).join('')
+    + `<div class="vsum"><div>আলাদা কিনলে মোট</div><div class="amt">₹2000</div></div>`
+    + `<div class="vfinal"><div><div style="font-size:15px;opacity:.8">আজ পুরো বান্ডেল</div><div style="font-size:19px;font-weight:700">৭টা বই, ৬৬ পাতা</div></div><div class="p">₹179</div></div>`;
+})();
+</script>
+</body>
+</html>

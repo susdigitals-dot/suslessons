@@ -1,0 +1,103 @@
+// বিক্রি — Razorpay পপআপ খোলে, পেমেন্টের পর supabase/functions/shop দিয়ে যাচাই করে thanks.html-এ পাঠায়।
+// পাতায় যেকোনো <a data-buy="thalar-hisab"> চাপলেই কাজ করে (পরে তৈরি হওয়া বোতামেও)।
+import { CONFIG } from "./config.js";
+
+const FN = `${CONFIG.supabaseUrl}/functions/v1/shop`;
+
+export async function shopCall(action, data = {}) {
+  const res = await fetch(FN, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: CONFIG.supabaseAnonKey, Authorization: `Bearer ${CONFIG.supabaseAnonKey}` },
+    body: JSON.stringify({ action, ...data }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(body.error || "error"), { code: body.error || "error" });
+  return body;
+}
+
+// কেনা জিনিসের চাবি এই ব্রাউজারে রেখে দেওয়া, যাতে thanks.html পরে খুললেও পাওয়া যায়
+export function rememberToken(token, name) {
+  try {
+    const all = JSON.parse(localStorage.getItem("sl_purchases") || "[]").filter((x) => x.token !== token);
+    all.unshift({ token, name, at: Date.now() });
+    localStorage.setItem("sl_purchases", JSON.stringify(all.slice(0, 10)));
+  } catch {}
+}
+
+// ── ছোট বার্তা (পাতার ওপর) ───────────────────────────
+let note;
+function say(text, sticky = false) {
+  if (!note) {
+    note = document.createElement("div");
+    note.setAttribute("role", "status");
+    note.style.cssText = "position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:100;background:#2a1a1d;color:#fff;padding:12px 20px;border-radius:14px;font:600 16px/1.4 'Anek Bangla',sans-serif;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);max-width:calc(100% - 32px);text-align:center;transition:opacity .25s";
+    document.body.appendChild(note);
+  }
+  note.textContent = text;
+  note.style.opacity = "1";
+  clearTimeout(note._t);
+  if (!sticky) note._t = setTimeout(() => (note.style.opacity = "0"), 3800);
+}
+
+function loadCheckout() {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.onload = ok;
+    s.onerror = fail;
+    document.head.appendChild(s);
+  });
+}
+
+let busy = false;
+export async function buy(product) {
+  if (busy) return;
+  busy = true;
+  say("পেমেন্ট খুলছে…", true);
+  let order;
+  try {
+    [order] = await Promise.all([shopCall("order", { product }), loadCheckout()]);
+  } catch {
+    busy = false;
+    say("পেমেন্ট এখন খোলা গেলো না। একটু পরে আবার চেষ্টা করুন।");
+    return;
+  }
+  note.style.opacity = "0";
+  const rzp = new window.Razorpay({
+    key: order.key || CONFIG.razorpayKey,
+    order_id: order.order_id,
+    amount: order.amount,
+    currency: "INR",
+    name: "sus.lessons",
+    description: `${order.name} · ডিজিটাল PDF বান্ডেল`,
+    image: `${CONFIG.siteUrl}/assets/brand/avatar.jpg`,
+    notes: { purpose: "shop", product },
+    theme: { color: "#3e2228" },
+    modal: { ondismiss: () => (busy = false) },
+    handler: async (r) => {
+      say("পেমেন্ট হয়েছে। ডাউনলোড তৈরি হচ্ছে…", true);
+      try {
+        const { token } = await shopCall("verify", {
+          order_id: r.razorpay_order_id,
+          payment_id: r.razorpay_payment_id,
+          signature: r.razorpay_signature,
+        });
+        rememberToken(token, order.name);
+        location.href = `thanks.html?t=${token}`;
+      } catch {
+        // টাকা কেটেছে কিন্তু যাচাই আটকে গেছে: payment ID নিয়ে thanks পাতায়, সেখান থেকে লিঙ্ক ফেরত পাওয়া যায়
+        location.href = `thanks.html?p=${encodeURIComponent(r.razorpay_payment_id || "")}`;
+      }
+    },
+  });
+  rzp.on("payment.failed", () => say("পেমেন্ট হলো না। আবার চেষ্টা করুন, টাকা কাটলে ব্যাংক ফেরত দেবে।"));
+  rzp.open();
+}
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-buy]");
+  if (!a || !a.dataset.buy) return;
+  e.preventDefault();
+  buy(a.dataset.buy);
+});

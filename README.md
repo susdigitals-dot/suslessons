@@ -29,6 +29,19 @@ A static site (GitHub Pages) with Supabase as the database and admin backend.
 
 Until Supabase is connected, the site shows the sample content from `assets/js/seed.js`.
 
+## Selling a PDF bundle (`thalar-hisab.html` → Razorpay → `thanks.html`)
+
+Flow: buy button (`data-buy="thalar-hisab"`, handled by `assets/js/shop.js`) → `shop` function creates a Razorpay order at the price written in `supabase/functions/shop/index.ts` (the site cannot change it) → Razorpay popup → `shop` checks the signature and the payment with Razorpay → `thanks.html?t=<token>` → a 10-minute signed link to the ZIP in the **private** `products` bucket, 10 downloads per order. If the buyer's browser closes mid-way, `razorpay-webhook` still marks the order paid, and `thanks.html` lets them get the link back with the payment ID + the email/phone they paid with. A refund (`refund.processed`) turns the download off. Orders are in the `orders` table.
+
+One-time setup:
+1. SQL Editor → run [`supabase/schema.sql`](supabase/schema.sql) again (safe to re-run; adds `orders` and the private `products` bucket).
+2. Storage → `products` → folder `thalar-hisab` → upload `Thalar_Hisab_Bundle.zip`.
+3. Edge Functions → new function `shop` → paste [`supabase/functions/shop/index.ts`](supabase/functions/shop/index.ts). Uses the existing `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` secrets.
+4. Edge Functions → `razorpay-webhook` → paste the updated [`index.ts`](supabase/functions/razorpay-webhook/index.ts) ("Verify JWT" stays off).
+5. Razorpay Dashboard → Webhooks → the existing webhook → also tick `refund.processed`.
+
+New product: add it to `PRODUCTS` in the `shop` function, upload its file under `products/`, and use `data-buy="<slug>"` on its page.
+
 Local preview: `python tools/serve.py` (opens on port 5500 and serves `/free` like GitHub Pages does).
 
 After publishing or editing a story/book in admin, run `python tools/build.py` and push (the GitHub Action also runs it every night at 00:10 IST). It rebuilds `story/`, `book/`, the lists inside `index.html` / `stories.html` / `books.html`, and `sitemap.xml`. Don't edit files in `story/` or `book/` by hand. Stories under 1500 characters and books with no stories are built as `noindex` and left out of the sitemap (thin content).

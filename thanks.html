@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ধন্যবাদ · ডাউনলোড · sus.lessons</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#3E2228">
+  <link rel="icon" href="assets/brand/avatar.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--maroon:#3E2228;--gold:#C9A227;--cream:#FAF5EA;--paper:#fffdf8;--line:#eadfca;--ink:#2a1a1d;--muted:#6f5f58;--teal:#1F6F66;--teal-soft:#e4f0ed;--red:#B8322A;--red-soft:#fbe9e6}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:"Anek Bangla",system-ui,sans-serif;font-size:18px;line-height:1.6}
+    .top{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto;padding:18px 20px;font-weight:700}
+    .top img{width:32px;height:32px;border-radius:50%}
+    .top a{text-decoration:none;color:inherit;display:flex;align-items:center;gap:10px}
+    main{max-width:640px;margin:0 auto;padding:12px 20px 60px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:32px 28px;box-shadow:0 1px 2px rgba(62,34,40,.06),0 10px 30px -12px rgba(62,34,40,.22)}
+    h1{font-size:clamp(28px,5vw,36px);line-height:1.25;margin:0 0 8px;color:var(--maroon)}
+    p{margin:0 0 14px}
+    .muted{color:var(--muted)}
+    .ok{width:64px;height:64px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center;margin-bottom:16px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+    @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+    .btn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:20px;padding:16px 24px;border-radius:14px;background:var(--red);color:#fff;text-decoration:none;box-shadow:0 8px 20px -8px rgba(184,50,42,.6);transition:transform .15s,background .15s}
+    .btn:hover{transform:translateY(-2px);background:#a82b24}
+    .btn:disabled{opacity:.6;cursor:wait;transform:none}
+    .btn.alt{background:var(--maroon);box-shadow:none}
+    .left{font-size:15px;color:var(--muted);text-align:center;margin-top:10px}
+    .tips{margin-top:24px;padding-top:20px;border-top:1px dashed var(--line);font-size:16.5px}
+    .tips ol{padding-left:22px;margin:8px 0 0}
+    .tips li{margin-bottom:6px}
+    .save{background:#fff8e3;border:1px solid #efdca0;border-radius:14px;padding:14px 16px;font-size:16px;margin-top:18px}
+    .save button{font:inherit;font-weight:600;border:1px solid #d9c27a;background:#fff;border-radius:9px;padding:4px 12px;cursor:pointer;margin-top:6px}
+    label{display:block;font-weight:600;font-size:16px;margin:14px 0 6px}
+    input{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+    input:focus{outline:none;border-color:var(--gold)}
+    .err{color:var(--red);background:var(--red-soft);border-radius:12px;padding:10px 14px;font-size:16px;margin-top:12px}
+    .small{font-size:14.5px;color:var(--muted)}
+    .list a{display:block;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;text-decoration:none;color:inherit;font-weight:600}
+    footer{text-align:center;font-size:14px;color:var(--muted);padding:20px}
+    footer a{margin:0 8px;color:inherit}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="top"><a href="/"><img src="assets/brand/avatar.jpg" alt="">sus.lessons</a></div>
+  <main>
+    <div class="card" id="app" aria-live="polite"><p class="muted">এক মুহূর্ত…</p></div>
+  </main>
+  <footer><a href="contact.html">সমস্যা হলে যোগাযোগ</a><a href="refund.html">Refund</a></footer>
+
+  <script type="module">
+    import { shopCall, rememberToken } from "./assets/js/shop.js?v=202612071";
+
+    const app = document.getElementById("app");
+    const q = new URLSearchParams(location.search);
+    const BN = "০১২৩৪৫৬৭৮৯";
+    const bn = (n) => String(n).replace(/\d/g, (d) => BN[d]);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const saved = () => { try { return JSON.parse(localStorage.getItem("sl_purchases") || "[]"); } catch { return []; } };
+
+    const ERR = {
+      not_found: "এই তথ্যে কোনো কেনা খুঁজে পেলাম না। payment ID আর পেমেন্টের সময় দেওয়া ইমেইল বা ফোন নম্বর আবার মিলিয়ে দেখুন।",
+      not_captured: "পেমেন্টটা এখনো সম্পূর্ণ হয়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
+      refunded: "এই অর্ডারের টাকা ফেরত দেওয়া হয়েছে, তাই ডাউনলোড বন্ধ।",
+      limit: "এই অর্ডারে সব ডাউনলোড শেষ। আরো লাগলে যোগাযোগ করুন, payment ID সঙ্গে দিন।",
+      file_missing: "ফাইলটা এই মুহূর্তে পাওয়া যাচ্ছে না। আমাদের জানান, সঙ্গে সঙ্গে ঠিক করে দেব।",
+      missing: "payment ID (pay_ দিয়ে শুরু) আর ইমেইল বা ফোন নম্বর দুটোই দিন।",
+    };
+    const errText = (e) => ERR[e?.code] || "কিছু একটা গোলমাল হলো। একটু পরে আবার চেষ্টা করুন।";
+
+    async function showToken(token) {
+      let info;
+      try {
+        info = await shopCall("info", { token });
+      } catch (e) {
+        return showRecover("", "এই লিঙ্কে কোনো কেনা পাওয়া গেলো না। পেমেন্ট সবে হয়ে থাকলে এক মিনিট পরে পাতাটা আবার খুলুন, অথবা নিচে payment ID দিয়ে খুঁজুন।");
+      }
+      rememberToken(token, info.name);
+      app.innerHTML = `
+        <div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
+        <h1>ধন্যবাদ! ${esc(info.name)} এখন তোমার।</h1>
+        <p class="muted">নিচের বোতাম চাপলেই ZIP ফাইলটা নামবে। ভেতরে ৭টা PDF।</p>
+        <button class="btn" id="dl">ডাউনলোড করো ↓</button>
+        <div class="left" id="left">${info.left > 0 ? `আর ${bn(info.left)} বার ডাউনলোড করা যাবে` : ""}</div>
+        <div id="dlErr"></div>
+        <div class="save">
+          <b>এই পাতার লিঙ্কটা সেভ করে রাখো।</b> ফোন বদলালে বা ফাইল হারালে এখান থেকেই আবার নামাতে পারবে।<br>
+          <button type="button" id="copy">লিঙ্ক কপি করো</button>
+        </div>
+        <div class="tips">
+          <b>এবার কী করবে</b>
+          <ol>
+            <li>মোবাইলে: Files অ্যাপে Downloads খুলে ZIP-এ চাপ দাও, "Extract" করো।</li>
+            <li>প্রথমে <b>০১_শুরু এখানে</b> পড়ো। ১৫ মিনিট লাগবে।</li>
+            <li>ট্র্যাকার আর বাজারের লিস্ট প্রিন্ট করে নাও, তারপর কাল থেকে দিন ১।</li>
+          </ol>
+        </div>`;
+      if (info.left <= 0) {
+        document.getElementById("dl").disabled = true;
+        document.getElementById("dlErr").innerHTML = `<div class="err">${ERR.limit}</div>`;
+      }
+      document.getElementById("copy").onclick = async (e) => {
+        try { await navigator.clipboard.writeText(location.href); e.target.textContent = "কপি হয়েছে ✓"; } catch { e.target.textContent = "ঠিকানা-বার থেকে কপি করো"; }
+      };
+      document.getElementById("dl").onclick = async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true; b.textContent = "লিঙ্ক তৈরি হচ্ছে…";
+        try {
+          const r = await shopCall("link", { token });
+          location.href = r.url;
+          b.textContent = "আবার ডাউনলোড করো ↓";
+          document.getElementById("left").textContent = r.left > 0 ? `আর ${bn(r.left)} বার ডাউনলোড করা যাবে` : "এটাই শেষ ডাউনলোড ছিল";
+          b.disabled = r.left <= 0;
+        } catch (err) {
+          b.textContent = "ডাউনলোড করো ↓"; b.disabled = err.code === "limit";
+          document.getElementById("dlErr").innerHTML = `<div class="err">${errText(err)}</div>`;
+        }
+      };
+    }
+
+    function showRecover(pid, lead) {
+      const list = saved();
+      app.innerHTML = `
+        <h1>${pid ? "পেমেন্ট হয়েছে, ডাউনলোডটা নিয়ে নাও" : "কেনা ফাইল আবার নামাও"}</h1>
+        <p class="muted">${esc(lead || "Razorpay পেমেন্টের পর যে রসিদ ইমেইল/SMS পেয়েছো, তাতে payment ID (pay_ দিয়ে শুরু) আছে। সেটা আর পেমেন্টে দেওয়া ইমেইল বা ফোন নম্বর লেখো।")}</p>
+        ${list.length ? `<div class="list"><p class="small" style="margin-bottom:6px">এই ব্রাউজারে কেনা:</p>${list.map((x) => `<a href="thanks.html?t=${esc(x.token)}">${esc(x.name || "কেনা ফাইল")} →</a>`).join("")}</div>` : ""}
+        <form id="rec" novalidate>
+          <label for="pid">Payment ID</label>
+          <input id="pid" name="pid" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off" value="${esc(pid)}" required>
+          <label for="who">পেমেন্টে দেওয়া ইমেইল বা ফোন নম্বর</label>
+          <input id="who" name="who" placeholder="you@example.com বা 98XXXXXXXX" autocomplete="email" required>
+          <div id="recErr"></div>
+          <button class="btn alt" style="margin-top:18px" type="submit">ডাউনলোড খুঁজে দাও</button>
+        </form>
+        <p class="small" style="margin-top:16px">তাও না হলে <a href="contact.html">যোগাযোগ করুন</a>, payment ID সঙ্গে দিন।</p>`;
+      document.getElementById("rec").onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector("button");
+        btn.disabled = true; btn.textContent = "খুঁজছি…";
+        try {
+          const { token } = await shopCall("recover", { payment_id: e.target.pid.value.trim(), who: e.target.who.value.trim() });
+          location.href = `thanks.html?t=${token}`;
+        } catch (err) {
+          btn.disabled = false; btn.textContent = "ডাউনলোড খুঁজে দাও";
+          document.getElementById("recErr").innerHTML = `<div class="err">${errText(err)}</div>`;
+        }
+      };
+    }
+
+    const t = q.get("t");
+    if (t) showToken(t);
+    else if (q.get("p")) showRecover(q.get("p"), "টাকা কেটেছে, চিন্তা নেই। যাচাইয়ে একটু দেরি হচ্ছে। পেমেন্টে দেওয়া ইমেইল বা ফোন নম্বর লিখে নিচের বোতাম চাপো।");
+    else showRecover("");
+  </script>
+</body>
+</html>

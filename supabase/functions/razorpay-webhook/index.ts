@@ -1,6 +1,7 @@
 // Razorpay webhook — পেমেন্ট captured হলে donations টেবিলে লিখে রাখে (admin → চা-এ দেখা যায়)
 // Razorpay Dashboard → Webhooks → URL: https://<project>.supabase.co/functions/v1/razorpay-webhook
-//   Events: payment.captured, payment.failed
+//   Events: payment.captured, payment.failed, refund.processed
+// বিক্রির পেমেন্ট (notes.purpose = "shop") যায় orders টেবিলে, বাকিগুলো (চা) donations-এ।
 // Secret (Supabase → Edge Functions → Secrets): RAZORPAY_WEBHOOK_SECRET — Razorpay-তে webhook বানানোর সময় যেটা দিয়েছ
 // এই function-এ "Verify JWT" বন্ধ রাখতে হবে — Razorpay লগইন টোকেন পাঠায় না, তার বদলে signature মেলানো হয়।
 
@@ -12,6 +13,20 @@ async function hmacHex(secret: string, body: string) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function patchOrders(filter: string, body: Record<string, unknown>) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?${filter}`, {
+    method: "PATCH",
+    headers: {
+      apikey: SERVICE_KEY,
+      Authorization: `Bearer ${SERVICE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error("db error: " + (await res.text()));
 }
 
 // সময় ফাঁস না করে তুলনা
@@ -32,8 +47,35 @@ Deno.serve(async (req) => {
   if (!same(await hmacHex(WEBHOOK_SECRET, raw), sig)) return new Response("bad signature", { status: 401 });
 
   const ev = JSON.parse(raw);
+
+  // বিক্রির টাকা ফেরত গেলে ডাউনলোড বন্ধ
+  if (ev.event === "refund.processed") {
+    const pid = ev?.payload?.refund?.entity?.payment_id;
+    if (pid) await patchOrders(`payment_id=eq.${encodeURIComponent(pid)}`, { status: "refunded" });
+    return new Response("ok");
+  }
+
   const p = ev?.payload?.payment?.entity;
   if (!p || !["payment.captured", "payment.failed"].includes(ev.event)) return new Response("ignored");
+
+  // বিক্রি (shop function-এর order): orders টেবিলে। ব্রাউজার বন্ধ হয়ে গেলেও অর্ডার paid হয়ে থাকে,
+  // তখন কেনার লোক thanks.html-এ payment ID দিয়ে লিঙ্ক ফেরত পায়।
+  if (p.notes?.purpose === "shop" && p.order_id) {
+    const oid = encodeURIComponent(p.order_id);
+    if (ev.event === "payment.captured") {
+      await patchOrders(`order_id=eq.${oid}&status=neq.refunded`, {
+        status: "paid",
+        payment_id: p.id,
+        email: p.email ?? "",
+        contact: p.contact ?? "",
+        paid_at: new Date().toISOString(),
+      });
+    } else {
+      // আগের চেষ্টা ব্যর্থ, পরেরটা সফল হতে পারে — তাই শুধু এখনো 'created' থাকলে
+      await patchOrders(`order_id=eq.${oid}&status=eq.created`, { status: "failed" });
+    }
+    return new Response("ok");
+  }
 
   // একই পেমেন্টের খবর দু'বার এলেও একটাই সারি (payment_id unique)
   const res = await fetch(`${SUPABASE_URL}/rest/v1/donations?on_conflict=payment_id`, {

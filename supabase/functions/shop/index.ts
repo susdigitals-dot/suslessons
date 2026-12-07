@@ -1,0 +1,223 @@
+// বিক্রি — Razorpay order বানায়, পেমেন্ট যাচাই করে, আর private ফাইলের অল্প সময়ের ডাউনলোড লিঙ্ক দেয়।
+// সাইটের thalar-hisab.html আর thanks.html থেকে ডাকা হয় (body-তে { action, ... })।
+//
+// Secrets (Supabase → Edge Functions → Secrets): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET (চায়ের জন্য আগেই আছে)
+// SUPABASE_URL আর SUPABASE_SERVICE_ROLE_KEY Supabase নিজেই দেয়।
+// ফাইল থাকে private bucket "products"-এ। দাম এখানেই লেখা, সাইট থেকে পাঠানো দাম মানা হয় না।
+//
+//   order    { product }                           → { order_id, amount, key, name }
+//   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
+//   info     { token }                             → { name, left }
+//   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক, প্রতি অর্ডারে ১০ বার)
+//   recover  { payment_id, who }                   → { token }        (who = পেমেন্টের ইমেইল বা ফোন নম্বর)
+
+const PRODUCTS: Record<string, { name: string; price: number; file: string; download: string }> = {
+  "thalar-hisab": {
+    name: "থালার হিসেব",
+    price: 179,
+    file: "thalar-hisab/Thalar_Hisab_Bundle.zip",
+    download: "Thalar_Hisab_Bundle.zip",
+  },
+};
+const MAX_DOWNLOADS = 10;
+const LINK_SECONDS = 600;
+
+const KEY_ID = Deno.env.get("RAZORPAY_KEY_ID") ?? "";
+const KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+
+const allowed = (o: string) =>
+  /^https:\/\/(www\.)?suslessons\.in$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+
+// ── ছোট সাহায্যকারী ───────────────────────────
+const rzpAuth = () => "Basic " + btoa(`${KEY_ID}:${KEY_SECRET}`);
+
+async function rzp(path: string, init: RequestInit = {}) {
+  const res = await fetch(`https://api.razorpay.com/v1${path}`, {
+    ...init,
+    headers: { Authorization: rzpAuth(), "Content-Type": "application/json", ...(init.headers ?? {}) },
+  });
+  const body = await res.json().catch(() => ({}));
+  return { ok: res.ok, body };
+}
+
+async function db(path: string, init: RequestInit = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: SERVICE_KEY,
+      Authorization: `Bearer ${SERVICE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+      ...(init.headers ?? {}),
+    },
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error("db: " + JSON.stringify(body));
+  return body;
+}
+
+async function findOrder(col: string, val: string) {
+  const rows = await db(`orders?${col}=eq.${encodeURIComponent(val)}&select=*&limit=1`);
+  return rows?.[0] ?? null;
+}
+
+async function hmacHex(secret: string, body: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function same(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+const newToken = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const digits = (s: string) => String(s ?? "").replace(/\D/g, "").slice(-10);
+const str = (v: unknown, max = 100) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+// Razorpay থেকে পেমেন্ট এনে মেলায়; authorized থাকলে capture করে; ঠিক থাকলে অর্ডার paid করে
+async function settle(order: any, paymentId: string) {
+  let { ok, body: p } = await rzp(`/payments/${encodeURIComponent(paymentId)}`);
+  if (!ok || p.order_id !== order.order_id || Number(p.amount) !== order.amount * 100 || p.currency !== "INR") {
+    return { error: "payment_mismatch" };
+  }
+  if (p.status === "authorized") {
+    const cap = await rzp(`/payments/${encodeURIComponent(paymentId)}/capture`, {
+      method: "POST",
+      body: JSON.stringify({ amount: p.amount, currency: "INR" }),
+    });
+    if (cap.ok) p = cap.body;
+  }
+  if (p.status !== "captured") return { error: "not_captured" };
+  if (order.status === "refunded") return { error: "refunded" };
+  if (order.status !== "paid") {
+    await db(`orders?order_id=eq.${encodeURIComponent(order.order_id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: "paid",
+        payment_id: p.id,
+        email: p.email ?? "",
+        contact: p.contact ?? "",
+        paid_at: new Date().toISOString(),
+      }),
+    });
+  }
+  return { payment: p };
+}
+
+// ── কাজগুলো ───────────────────────────
+async function order(b: any) {
+  const slug = str(b.product, 40);
+  const prod = PRODUCTS[slug];
+  if (!prod) return [{ error: "unknown_product" }, 400] as const;
+  const { ok, body: o } = await rzp("/orders", {
+    method: "POST",
+    body: JSON.stringify({
+      amount: prod.price * 100,
+      currency: "INR",
+      receipt: `${slug}_${Date.now()}`.slice(0, 40),
+      notes: { purpose: "shop", product: slug },
+    }),
+  });
+  if (!ok) return [{ error: o?.error?.description ?? "order_failed" }, 502] as const;
+  await db("orders", {
+    method: "POST",
+    body: JSON.stringify({ order_id: o.id, product: slug, amount: prod.price, token: newToken() }),
+  });
+  return [{ order_id: o.id, amount: o.amount, key: KEY_ID, name: prod.name }, 200] as const;
+}
+
+async function verify(b: any) {
+  const orderId = str(b.order_id), paymentId = str(b.payment_id), signature = str(b.signature, 200);
+  if (!orderId || !paymentId || !signature) return [{ error: "missing" }, 400] as const;
+  // Razorpay-র নিয়ম: HMAC_SHA256(order_id|payment_id, key_secret)
+  if (!same(await hmacHex(KEY_SECRET, `${orderId}|${paymentId}`), signature)) return [{ error: "bad_signature" }, 401] as const;
+  const o = await findOrder("order_id", orderId);
+  if (!o) return [{ error: "no_order" }, 404] as const;
+  const r = await settle(o, paymentId);
+  if (r.error) return [{ error: r.error }, 409] as const;
+  return [{ token: o.token }, 200] as const;
+}
+
+async function paidByToken(b: any) {
+  const token = str(b.token, 80);
+  if (!/^[0-9a-f]{48}$/.test(token)) return null;
+  const o = await findOrder("token", token);
+  return o && o.status === "paid" && PRODUCTS[o.product] ? o : null;
+}
+
+async function info(b: any) {
+  const o = await paidByToken(b);
+  if (!o) return [{ error: "not_found" }, 404] as const;
+  return [{ name: PRODUCTS[o.product].name, left: Math.max(0, MAX_DOWNLOADS - o.downloads) }, 200] as const;
+}
+
+async function link(b: any) {
+  const o = await paidByToken(b);
+  if (!o) return [{ error: "not_found" }, 404] as const;
+  if (o.downloads >= MAX_DOWNLOADS) return [{ error: "limit" }, 429] as const;
+  const prod = PRODUCTS[o.product];
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/products/${prod.file}`, {
+    method: "POST",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ expiresIn: LINK_SECONDS }),
+  });
+  const s = await res.json().catch(() => ({}));
+  const signed = s.signedURL ?? s.signedUrl;
+  if (!res.ok || !signed) return [{ error: "file_missing" }, 500] as const;
+  await db(`orders?id=eq.${o.id}`, { method: "PATCH", body: JSON.stringify({ downloads: o.downloads + 1 }) });
+  const url = `${SUPABASE_URL}/storage/v1${signed}&download=${encodeURIComponent(prod.download)}`;
+  return [{ url, left: MAX_DOWNLOADS - o.downloads - 1 }, 200] as const;
+}
+
+// ব্রাউজার বন্ধ হয়ে গেলে: Razorpay-র রসিদের payment ID + পেমেন্টে দেওয়া ইমেইল বা ফোন দিয়ে লিঙ্ক ফেরত
+async function recover(b: any) {
+  const paymentId = str(b.payment_id, 40), who = str(b.who, 120).toLowerCase();
+  if (!/^pay_[A-Za-z0-9]{6,30}$/.test(paymentId) || !who) return [{ error: "missing" }, 400] as const;
+  const { ok, body: p } = await rzp(`/payments/${encodeURIComponent(paymentId)}`);
+  const match = ok && (
+    (who.includes("@") && String(p.email ?? "").toLowerCase() === who) ||
+    (digits(who).length === 10 && digits(p.contact) === digits(who))
+  );
+  if (!match || !p.order_id) return [{ error: "not_found" }, 404] as const;
+  const o = await findOrder("order_id", p.order_id);
+  if (!o) return [{ error: "not_found" }, 404] as const;
+  const r = await settle(o, paymentId);
+  if (r.error) return [{ error: r.error }, 409] as const;
+  return [{ token: o.token }, 200] as const;
+}
+
+const ACTIONS: Record<string, (b: any) => Promise<readonly [unknown, number]>> = { order, verify, info, link, recover };
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get("origin") ?? "";
+  const cors = {
+    "Access-Control-Allow-Origin": allowed(origin) ? origin : "https://suslessons.in",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    Vary: "Origin",
+  };
+  const reply = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return reply({ error: "POST only" }, 405);
+  if (!allowed(origin)) return reply({ error: "origin not allowed" }, 403);
+  if (!KEY_ID || !KEY_SECRET || !SUPABASE_URL || !SERVICE_KEY) return reply({ error: "secrets not set" }, 500);
+
+  const b = await req.json().catch(() => ({}));
+  const fn = ACTIONS[String(b?.action)];
+  if (!fn) return reply({ error: "unknown action" }, 400);
+  try {
+    const [body, status] = await fn(b);
+    return reply(body, status);
+  } catch (e) {
+    console.error(e);
+    return reply({ error: "server" }, 500);
+  }
+});

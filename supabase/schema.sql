@@ -230,6 +230,35 @@ alter table public.donations enable row level security;
 drop policy if exists "donations admin all" on public.donations;
 create policy "donations admin all" on public.donations for all using (public.is_admin()) with check (public.is_admin());
 
+-- ── বিক্রি (shop function + razorpay-webhook লেখে) ───────────────────────────
+-- token: কেনার লোকের গোপন চাবি। thanks.html?t=<token> খুললে ডাউনলোড লিঙ্ক পায়।
+create table if not exists public.orders (
+  id bigint generated always as identity primary key,
+  order_id text unique not null,            -- Razorpay order_…
+  product text not null,                    -- thalar-hisab
+  amount int not null,                      -- টাকায়
+  status text not null default 'created',   -- created / paid / failed / refunded
+  payment_id text not null default '',
+  email text not null default '',
+  contact text not null default '',
+  token text unique not null,
+  downloads int not null default 0,
+  created_at timestamptz not null default now(),
+  paid_at timestamptz
+);
+create index if not exists orders_time_idx on public.orders (created_at desc);
+create index if not exists orders_payment_idx on public.orders (payment_id);
+alter table public.orders enable row level security;
+-- সাইট (anon) এই টেবিল পড়তে-লিখতে পারে না; শুধু function (service role) আর admin
+drop policy if exists "orders admin all" on public.orders;
+create policy "orders admin all" on public.orders for all using (public.is_admin()) with check (public.is_admin());
+
+-- বিক্রির ফাইল রাখার private bucket — এখানে কোনো public policy নেই, তাই লিঙ্ক ছাড়া কেউ খুলতে পারে না।
+-- ফাইল রাখো: Storage → products → thalar-hisab/Thalar_Hisab_Bundle.zip
+insert into storage.buckets (id, name, public)
+values ('products', 'products', false)
+on conflict (id) do update set public = false;
+
 -- ── প্রথম অ্যাডমিন ───────────────────────────
 -- যে ইমেইল দিয়ে admin প্যানেলে লগইন করবে, সেটা এখানে দাও
 insert into public.admins (email) values ('maitys8289@gmail.com') on conflict do nothing;
