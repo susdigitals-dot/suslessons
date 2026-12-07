@@ -246,6 +246,10 @@ create table if not exists public.orders (
   created_at timestamptz not null default now(),
   paid_at timestamptz
 );
+-- ব্যর্থ পেমেন্টের কারণ আর মাধ্যম (razorpay-webhook লেখে) — admin → অর্ডার-এ দেখা যায়
+alter table public.orders add column if not exists method text not null default '';
+alter table public.orders add column if not exists error text not null default '';
+alter table public.orders add column if not exists failed_at timestamptz;
 create index if not exists orders_time_idx on public.orders (created_at desc);
 create index if not exists orders_payment_idx on public.orders (payment_id);
 alter table public.orders enable row level security;

@@ -31,6 +31,10 @@
 .status { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
 .status.on { background: #dcebe3; color: #1d5c42; }
 .status.off { background: var(--light); color: var(--muted); }
+.status.fail { background: #f6dede; color: #8a2a2a; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.hint { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; }
+.msg .err { color: #8a2a2a; }
 .acts { display: flex; gap: 6px; }
 
 .btn-sm { padding: 8px 14px; font-size: 0.86rem; }

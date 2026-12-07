@@ -107,6 +107,7 @@ function shell() {
         <button data-view="books">📚 বই</button>
         <button data-view="products">🛍️ দোকান</button>
         <button data-view="messages">📩 মেসেজ</button>
+        <button data-view="orders">🧾 অর্ডার</button>
         <button data-view="donations">☕ চা</button>
         <button data-view="settings">⚙️ সেটিংস</button>
         <a href="../index.html" target="_blank">↗ সাইট দেখুন</a>
@@ -127,7 +128,7 @@ function go(v) {
   view = v;
   if (liveCh) sb.removeChannel(liveCh), (liveCh = null);
   $$(".side [data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === v));
-  ({ dashboard, stories: storiesList, books: booksList, products: productsList, messages: messagesList, donations: donationsList, settings: settingsForm })[v]();
+  ({ dashboard, stories: storiesList, books: booksList, products: productsList, messages: messagesList, orders: ordersList, donations: donationsList, settings: settingsForm })[v]();
 }
 
 const main = () => $("#main");
@@ -624,6 +625,61 @@ async function messagesList() {
     const { error } = await sb.from("messages").delete().eq("id", b.dataset.delmsg);
     error ? fail(error) : go("messages");
   }));
+}
+
+// ── বিক্রির অর্ডার (shop function + razorpay-webhook → orders) ───────────────────────────
+// created = পেমেন্ট খুলেছে কিন্তু শেষ করেনি (পেন্ডিং), failed = চেষ্টা করেছে কিন্তু হয়নি, paid = কিনেছে
+const ORDER_STATUS = {
+  paid: ["কিনেছে", "on"],
+  failed: ["ব্যর্থ", "fail"],
+  created: ["পেন্ডিং", "off"],
+  refunded: ["টাকা ফেরত", "off"],
+};
+async function ordersList(filter = sessionStorage.getItem("orders-filter") || "all") {
+  main().innerHTML = `<div class="skeleton"></div>`;
+  const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(500);
+  if (error) return fail(error, true);
+  const when = (t) => new Date(t).toLocaleString("bn-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const count = (st) => data.filter((o) => o.status === st).length;
+  const paid = data.filter((o) => o.status === "paid");
+  const total = paid.reduce((n, o) => n + o.amount, 0);
+  const shown = filter === "all" ? data : data.filter((o) => o.status === filter);
+  const wa = (c) => `https://wa.me/${String(c).replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}`;
+  const tabs = [["all", "সব", data.length], ["paid", "কিনেছে", count("paid")], ["failed", "ব্যর্থ", count("failed")], ["created", "পেন্ডিং", count("created")], ["refunded", "টাকা ফেরত", count("refunded")]];
+  main().innerHTML = `
+    <div class="top">
+      <h1>অর্ডার</h1>
+      <span>${num(paid.length)}টা বিক্রি · মোট ${price(total)}</span>
+      <div class="acts"><button class="btn btn-ghost btn-sm" id="reload">↻ রিফ্রেশ</button></div>
+    </div>
+    <div class="filters">
+      ${tabs.map(([k, l, n]) => `<button class="btn btn-sm ${k === filter ? "" : "btn-ghost"}" data-of="${k}">${l} (${num(n)})</button>`).join("")}
+    </div>
+    <p class="hint">পেন্ডিং = পেমেন্টের পপআপ খুলেছে কিন্তু টাকা দেয়নি বা মাঝপথে বন্ধ করেছে — এদের ফোন/ইমেইল Razorpay পায় না। ব্যর্থ পেমেন্টে কে চেষ্টা করেছিল আর কেন হলো না, দুটোই দেখা যায়।</p>
+    <div class="msgs">
+      ${shown.map((o) => {
+        const [label, cls] = ORDER_STATUS[o.status] || [o.status, "off"];
+        return `
+        <div class="panel msg${o.status === "paid" ? "" : " done"}">
+          <div class="msg-head">
+            <b>${price(o.amount)}</b>
+            <span class="status ${cls}">${esc(label)}</span>
+            <span>${esc(o.product)}</span>
+            ${o.method ? `<span>${esc(o.method)}</span>` : ""}
+            ${o.email ? `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}
+            ${o.contact ? `<a href="${esc(wa(o.contact))}" target="_blank" rel="noopener">${esc(o.contact)}</a>` : ""}
+            <small>${when(o.paid_at || o.failed_at || o.created_at)}</small>
+          </div>
+          ${o.error ? `<p class="err">কারণ: ${esc(o.error)}</p>` : ""}
+          <p><small>${esc(o.payment_id || o.order_id)}${o.status === "paid" ? ` · ডাউনলোড ${num(o.downloads)} বার` : ""}</small></p>
+        </div>`;
+      }).join("") || `<p class="empty">${filter === "all" ? "এখনো কোনো অর্ডার নেই" : "এই তালিকায় কিছু নেই"}</p>`}
+    </div>`;
+  $$("[data-of]").forEach((b) => (b.onclick = () => {
+    sessionStorage.setItem("orders-filter", b.dataset.of);
+    ordersList(b.dataset.of);
+  }));
+  $("#reload").onclick = () => ordersList(filter);
 }
 
 // ── চা খাওয়ানো (Razorpay webhook → donations) ───────────────────────────

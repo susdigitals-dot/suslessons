@@ -66,13 +66,24 @@ Deno.serve(async (req) => {
       await patchOrders(`order_id=eq.${oid}&status=neq.refunded`, {
         status: "paid",
         payment_id: p.id,
+        method: p.method ?? "",
+        error: "",
         email: p.email ?? "",
         contact: p.contact ?? "",
         paid_at: new Date().toISOString(),
       });
     } else {
-      // আগের চেষ্টা ব্যর্থ, পরেরটা সফল হতে পারে — তাই শুধু এখনো 'created' থাকলে
-      await patchOrders(`order_id=eq.${oid}&status=eq.created`, { status: "failed" });
+      // আগের চেষ্টা ব্যর্থ, পরেরটা সফল হতে পারে — তাই শুধু এখনো paid/refunded না হলে।
+      // কে চেষ্টা করেছিল (ইমেইল/ফোন) আর কেন হলো না, সেটাও রাখো — admin → অর্ডার-এ দেখা যায়
+      await patchOrders(`order_id=eq.${oid}&status=in.(created,failed)`, {
+        status: "failed",
+        payment_id: p.id,
+        email: p.email ?? "",
+        contact: p.contact ?? "",
+        method: p.method ?? "",
+        error: String(p.error_description || p.error_reason || p.error_code || "").slice(0, 300),
+        failed_at: new Date().toISOString(),
+      });
     }
     return new Response("ok");
   }
