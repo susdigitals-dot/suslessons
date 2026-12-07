@@ -99,7 +99,10 @@ export async function buy(product) {
 
 // বাংলাদেশ থেকে Razorpay (INR) কাজ করে না — তাদের "কিনুন" চাপলে অফার দিয়ে ফ্রি আনলকের পাতা
 const BD_PAGE = { "thalar-hisab": "thalar-hisab-bd.html" };
+// টেস্ট: ?bd=1 দিয়ে খুললে ভারত থেকেও বাংলাদেশের মতো দেখায় (এই ট্যাবে যতক্ষণ খোলা)
+try { if (/[?&]bd=1\b/.test(location.search)) sessionStorage.setItem("sl_force_bd", "1"); } catch {}
 export function inBangladesh() {
+  try { if (sessionStorage.getItem("sl_force_bd") === "1") return true; } catch {}
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Dhaka"; } catch { return false; }
 }
 

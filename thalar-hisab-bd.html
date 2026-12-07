@@ -210,7 +210,7 @@
 <footer><a href="/">sus.lessons</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
 
 <script type="module">
-  import { shopCall, rememberToken } from "./assets/js/shop.js?v=202612073";
+  import { shopCall, rememberToken } from "./assets/js/shop.js?v=202612074";
 
   // AdBlueMedia content locker "Thalar Hisab BD" (publishers.adbluemedia.com → Code for Website)
   const LOCKER = { it: 4645014, key: "4e2fe", src: "https://d18k3i06xdslhs.cloudfront.net/28af9dd.js" };
@@ -219,7 +219,9 @@
   const startBtn = document.getElementById("start");
   let tz = "";
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
-  if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") document.getElementById("india").hidden = false;
+  // ?test=1 = টেস্ট মোড: claim কোডটা দেখায়, যাতে postback নকল করে পুরো রাস্তা যাচাই করা যায়
+  const TEST = /[?&]test=1\b/.test(location.search);
+  if (!TEST && (tz === "Asia/Kolkata" || tz === "Asia/Calcutta")) document.getElementById("india").hidden = false;
 
   const store = {
     get: () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } },
@@ -230,6 +232,7 @@
   function waiting(msg = "অফার শেষ হওয়ার অপেক্ষা করছি…") {
     show(`<div class="wait"><div class="spin" aria-hidden="true"></div><div><b>${msg}</b><br><span class="muted" style="font-size:15.5px">অফার শেষ হলে এই পাতা নিজেই ডাউনলোডে নিয়ে যাবে। পাতাটা বন্ধ করবেন না।</span></div></div>
       <div class="acts"><button class="btn btn-ghost btn-sm" id="reopen" type="button">অফারের তালিকা আবার খুলুন</button><button class="btn btn-ghost btn-sm" id="checkNow" type="button">শেষ করেছি, দেখুন</button></div>`);
+    if (TEST) status.insertAdjacentHTML("beforeend", `<p class="note" style="background:#fff8e3;border:1px dashed #d9c27a;border-radius:10px;padding:8px 12px">টেস্ট মোড · claim: <b style="user-select:all">${store.get()}</b></p>`);
     document.getElementById("reopen").onclick = () => openLocker();
     document.getElementById("checkNow").onclick = () => check(true);
   }
