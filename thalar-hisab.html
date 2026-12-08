@@ -40,6 +40,18 @@
     .muted{color:var(--muted)}
     .gold{color:#a5831a}
 
+    /* early price note */
+    .early{margin:-8px 0 18px;padding:10px 14px;border-radius:12px;background:var(--red-soft);color:var(--red);font-size:16px;line-height:1.45;border:1px dashed rgba(184,50,42,.45)}
+    .early b{font-weight:700}
+
+    /* reviews (under hero buy button) */
+    .revs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+    .rev{margin:0;background:#fff;border:1px solid var(--line);border-left:3px solid #25D366;border-radius:12px;padding:10px 12px}
+    .rev .stars{color:var(--gold);font-size:14px;letter-spacing:1px;line-height:1;margin-bottom:6px}
+    .rev blockquote{margin:0 0 6px;font-size:15px;line-height:1.45;color:var(--ink)}
+    .rev figcaption{font-size:12px;color:var(--muted)}
+    @media (max-width:760px){.revs{grid-template-columns:1fr}}
+
     /* buttons */
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:19px;text-decoration:none;padding:15px 28px;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 8px 20px -8px rgba(184,50,42,.6);transition:transform .15s ease,box-shadow .15s ease,background .15s}
     .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px rgba(184,50,42,.7);background:#a82b24}
@@ -305,7 +317,7 @@
     :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
   </style>
 </head>
-<body>
+<body data-live-product="thalar-hisab">
 
 <header class="top" id="top">
   <div class="wrap">
@@ -336,13 +348,19 @@
       <h1>ভাত না ছেড়ে, <em>ঘরের রান্নায়</em> ৩০ দিনে ওজন কমাও বা বাড়াও</h1>
       <p class="lead">ওটস নেই, কিনোয়া নেই, দামি পাউডার নেই। রোজ কী খাবে, কতো বাটি, কতো চামচ তেল: সব লেখা আছে, তোমার রান্নাঘরে যা আছে তাই দিয়ে।</p>
       <div class="price-row">
-        <span class="price">₹179</span>
+        <span class="price" data-price>₹179</span>
         <span class="was">₹2000</span>
-        <span class="save">৯১% কম</span>
+        <span class="save" data-save>৯১% কম</span>
       </div>
+      <p class="early" id="earlyNote" hidden></p>
       <div class="cta-row">
         <a class="btn" data-buy="thalar-hisab" href="#buy">এখনই কিনুন <span class="arr">→</span></a>
         <a class="btn btn-ghost" href="#inside">ভেতরটা দেখি</a>
+      </div>
+      <div class="revs">
+        <figure class="rev"><div class="stars" aria-label="5 star">★★★★★</div><blockquote>সত্যিই অনেক সাজানো আছে, আমি ট্রাই করবো।</blockquote><figcaption>WhatsApp রিভিউ</figcaption></figure>
+        <figure class="rev"><div class="stars" aria-label="5 star">★★★★★</div><blockquote>PDF-টা অনেকটাই helpful। কাল থেকেই শুরু করছি। Thank you sus.lessons</blockquote><figcaption>WhatsApp রিভিউ</figcaption></figure>
+        <figure class="rev"><div class="stars" aria-label="5 star">★★★★★</div><blockquote>১৭৯ টাকা worth it ভাই।</blockquote><figcaption>WhatsApp রিভিউ</figcaption></figure>
       </div>
       <div class="trust">
         <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>কেনার সঙ্গে সঙ্গে ডাউনলোড</span>
@@ -562,12 +580,12 @@
 <section id="buy" style="padding-top:0">
   <div class="wrap narrow center rv">
     <span class="eyebrow">দামের হিসেব</span>
-    <h2>আলাদা কিনলে ₹2000। একসঙ্গে ₹179।</h2>
+    <h2>আলাদা কিনলে ₹2000। একসঙ্গে <span data-price>₹179</span>।</h2>
   </div>
   <div class="wrap narrow">
     <div class="value rv" id="valueTable"></div>
-    <p class="perday rv">৩০ দিনে ভাগ করলে <b>রোজ ৬ টাকার মতো</b>। এক কাপ চায়ের চেয়েও কম।</p>
-    <div class="center rv" style="margin-top:18px"><a class="btn" data-buy="thalar-hisab" href="#buy">₹179-এ বান্ডেলটা নিন <span class="arr">→</span></a></div>
+    <p class="perday rv">৩০ দিনে ভাগ করলে <b data-perday>রোজ ৬ টাকার মতো</b>। এক কাপ চায়ের চেয়েও কম।</p>
+    <div class="center rv" style="margin-top:18px"><a class="btn" data-buy="thalar-hisab" href="#buy"><span data-price>₹179</span>-এ বান্ডেলটা নিন <span class="arr">→</span></a></div>
   </div>
 </section>
 
@@ -608,7 +626,7 @@
     <div class="final rv">
       <h2>কাল সকালটা অন্যরকম শুরু হোক</h2>
       <p style="max-width:34em;margin:0 auto 22px;opacity:.9">আর একটা নতুন ডায়েট নয়। তোমার রোজের থালাটাই, শুধু হিসেব করে।</p>
-      <div class="price-row" style="justify-content:center"><span class="price">₹179</span><span class="was">₹2000</span></div>
+      <div class="price-row" style="justify-content:center"><span class="price" data-price>₹179</span><span class="was">₹2000</span></div>
       <a class="btn" data-buy="thalar-hisab" href="#buy" style="font-size:20px;padding:17px 34px">থালার হিসেব কিনুন <span class="arr">→</span></a>
       <p style="margin:16px 0 0;font-size:15px;opacity:.75">৭টা PDF · তাৎক্ষণিক ডাউনলোড · মোবাইল ও প্রিন্ট</p>
     </div>
@@ -624,14 +642,14 @@
 <!-- FLOATING BUY BAR -->
 <div class="fbar" role="region" aria-label="কিনুন">
   <img src="assets/img/thalar/cover.webp" alt="">
-  <div class="fi"><b>থালার হিসেব · ৭টা PDF</b><span><s>₹2000</s><span class="fp">₹179</span></span></div>
+  <div class="fi"><b>থালার হিসেব · ৭টা PDF</b><span><s>₹2000</s><span class="fp" data-price>₹179</span></span></div>
   <a class="btn" data-buy="thalar-hisab" href="#buy">এখনই কিনুন</a>
 </div>
 
 <div class="lb" id="lb" role="dialog" aria-label="পাতার ছবি"><img alt=""></div>
 
 <!-- কেনা: Razorpay পপআপ → supabase/functions/shop → thanks.html -->
-<script type="module" src="assets/js/shop.js?v=202612074"></script>
+<script type="module" src="assets/js/shop.js?v=202612081"></script>
 <!-- ভিজিট গোনা (admin → ড্যাশবোর্ড): supabase আগে, তারপর track.js -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script type="module" src="assets/js/track.js?v=202612072"></script>
@@ -859,7 +877,7 @@
   const vt = $('#valueTable');
   vt.innerHTML = BOOKS.map((b, i) => `<div class="vrow"><div><b>${bn(i + 1)}. ${b.t}</b> <span class="pg">· ${bn(b.pg)} পাতা</span></div><div class="amt">₹${b.v}</div></div>`).join('')
     + `<div class="vsum"><div>আলাদা কিনলে মোট</div><div class="amt">₹2000</div></div>`
-    + `<div class="vfinal"><div><div style="font-size:15px;opacity:.8">আজ পুরো বান্ডেল</div><div style="font-size:19px;font-weight:700">৭টা বই, ৬৬ পাতা</div></div><div class="p">₹179</div></div>`;
+    + `<div class="vfinal"><div><div style="font-size:15px;opacity:.8">আজ পুরো বান্ডেল</div><div style="font-size:19px;font-weight:700">৭টা বই, ৬৬ পাতা</div></div><div class="p" data-price>₹179</div></div>`;
 })();
 </script>
 </body>

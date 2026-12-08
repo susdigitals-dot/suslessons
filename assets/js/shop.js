@@ -50,6 +50,28 @@ function loadCheckout() {
   });
 }
 
+// ── এখনকার দাম পাতায় বসানো ───────────────────────────
+// [data-price] → ₹দাম, [data-save] → কতো % কম, [data-perday] → রোজ কতো টাকা, #earlyNote → "আর মাত্র N জন"
+const bnNum = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+export function applyPrice(p, worth = 2000) {
+  if (!p || !p.price) return;
+  document.querySelectorAll("[data-price]").forEach((el) => (el.textContent = `₹${p.price}`));
+  document.querySelectorAll("[data-save]").forEach((el) => (el.textContent = `${bnNum(Math.round((1 - p.price / worth) * 100))}% কম`));
+  document.querySelectorAll("[data-perday]").forEach((el) => (el.textContent = `রোজ ${bnNum(Math.round(p.price / 30))} টাকার মতো`));
+  const note = document.getElementById("earlyNote");
+  if (note) {
+    if (p.left > 0 && p.early) {
+      note.innerHTML = `<b>₹${p.early}-এ আর মাত্র ${bnNum(p.left)} জন পাবেন।</b> তারপর দাম ₹${p.full}।`;
+      note.hidden = false;
+    } else note.hidden = true;
+  }
+}
+export async function loadPrice(product) {
+  try { applyPrice(await shopCall("price", { product })); } catch {}
+}
+const priced = document.querySelector("[data-live-product]");
+if (priced) loadPrice(priced.dataset.liveProduct);
+
 let busy = false;
 export async function buy(product) {
   if (busy) return;
@@ -66,6 +88,8 @@ export async function buy(product) {
     return;
   }
   note.style.opacity = "0";
+  // দাম এর মধ্যে বদলে গিয়ে থাকলে পাতাতেও ঠিক দামটা দেখাও (পেমেন্ট পপআপেও এটাই থাকে)
+  loadPrice(product);
   const rzp = new window.Razorpay({
     key: order.key || CONFIG.razorpayKey,
     order_id: order.order_id,

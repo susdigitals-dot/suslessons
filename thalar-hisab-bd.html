@@ -113,7 +113,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script type="module" src="assets/js/track.js?v=202612072"></script>
 </head>
-<body>
+<body data-live-product="thalar-hisab">
 
 <header class="top">
   <div class="wrap">
@@ -129,7 +129,7 @@
       <h1>থালার হিসেব এখন আপনার জন্য <em>ফ্রি</em></h1>
       <p class="lead">আমাদের পেমেন্ট (Razorpay) শুধু ভারতের টাকায় চলে, তাই বাংলাদেশ থেকে কেনা যায় না। আপনার জন্য অন্য রাস্তা: একটা ছোট স্পনসর অফার শেষ করুন, পুরো ৭টা PDF-এর বান্ডেল ফ্রিতে নামিয়ে নিন।</p>
       <div class="price-row">
-        <span class="was">₹179</span>
+        <span class="was" data-price>₹179</span>
         <span class="free">ফ্রি</span>
         <span class="tag">১টা অফার শেষ করলেই</span>
       </div>
@@ -190,7 +190,7 @@
     <h2>প্রশ্ন</h2>
     <details><summary>অফার শেষ করেছি, কিন্তু ডাউনলোড খুলছে না</summary><p>যাচাই হতে কখনো ৫-১০ মিনিট লাগে। এই পাতাটা খোলা রাখুন, অথবা পরে আবার এই পাতায় আসুন, এই ফোনেই অপেক্ষা চলতে থাকবে। তাও না হলে নিচের WhatsApp নম্বরে মেসেজ করুন।</p></details>
     <details><summary>ফাইল কতবার নামানো যাবে?</summary><p>ডাউনলোডের পাতা থেকে ১০ বার পর্যন্ত। পাতার লিঙ্কটা সেভ করে রাখুন।</p></details>
-    <details><summary>ভারত থেকে কি এভাবে নেওয়া যায়?</summary><p>না, এই ব্যবস্থা শুধু বাংলাদেশের জন্য। ভারত থেকে <a href="thalar-hisab.html">₹179-তে কিনুন</a>।</p></details>
+    <details><summary>ভারত থেকে কি এভাবে নেওয়া যায়?</summary><p>না, এই ব্যবস্থা শুধু বাংলাদেশের জন্য। ভারত থেকে <a href="thalar-hisab.html">কিনুন</a>।</p></details>
   </div>
 </section>
 
@@ -203,14 +203,14 @@
         WhatsApp করুন
       </a>
     </div>
-    <div class="india" id="india" hidden>ভারত থেকে দেখছেন? এই ফ্রি ব্যবস্থা শুধু বাংলাদেশের জন্য। <a href="thalar-hisab.html">এখানে ₹179-তে কিনুন →</a></div>
+    <div class="india" id="india" hidden>ভারত থেকে দেখছেন? এই ফ্রি ব্যবস্থা শুধু বাংলাদেশের জন্য। <a href="thalar-hisab.html">এখানে কিনুন →</a></div>
   </div>
 </section>
 
 <footer><a href="/">sus.lessons</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
 
 <script type="module">
-  import { shopCall, rememberToken } from "./assets/js/shop.js?v=202612074";
+  import { shopCall, rememberToken } from "./assets/js/shop.js?v=202612081";
 
   // AdBlueMedia content locker "Thalar Hisab BD" (publishers.adbluemedia.com → Code for Website)
   const LOCKER = { it: 4645014, key: "4e2fe", src: "https://d18k3i06xdslhs.cloudfront.net/28af9dd.js" };
@@ -315,7 +315,7 @@
       if (e.code === "cpa_country") {
         store.set("");
         show(`<div class="err">অফারটা হয়েছে, কিন্তু বাংলাদেশের বাইরে থেকে। এই ফ্রি ব্যবস্থা শুধু বাংলাদেশের জন্য।</div>
-          <p class="note">ভারত থেকে হলে <a href="thalar-hisab.html">₹179-তে কিনুন</a>। ভুল মনে হলে WhatsApp করুন।</p>`);
+          <p class="note">ভারত থেকে হলে <a href="thalar-hisab.html">কিনুন</a>। ভুল মনে হলে WhatsApp করুন।</p>`);
       } else if (e.code === "not_found" || e.code === "missing") {
         store.set("");
       }

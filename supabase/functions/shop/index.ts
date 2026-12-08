@@ -5,6 +5,7 @@
 // SUPABASE_URL আর SUPABASE_SERVICE_ROLE_KEY Supabase নিজেই দেয়।
 // ফাইল থাকে private bucket "products"-এ। দাম এখানেই লেখা, সাইট থেকে পাঠানো দাম মানা হয় না।
 //
+//   price    { product }                           → { price, full, early, left }   (পাতায় এখনকার দাম দেখানোর জন্য)
 //   order    { product, tz }                       → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
 //   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
 //   info     { token }                             → { name, left }
@@ -14,10 +15,16 @@
 //   cpa_check { claim }                            → { token } | { pending } | { error }
 //                                                    (অফার শেষ হলে cpa-postback function অর্ডারটা paid করে)
 
-const PRODUCTS: Record<string, { name: string; price: number; file: string; download: string }> = {
+// early: শুরুর কম দাম, শুধু প্রথম `slots` জন পাবে (`since`-এর পর থেকে গোনা, ওই দামে paid অর্ডার)।
+// slots ভরে গেলেই order() নিজে থেকে পুরো দাম (price) নেয়; পাতাও price action থেকে সেটাই দেখায়।
+// admin → দাম থেকে বদলানো যায়: settings টেবিলের "price:<slug>" সারি { full, early, slots, since }।
+// সেই সারি না থাকলে (বা ভুল থাকলে) নিচের দামই চলে।
+type Early = { price: number; slots: number; since: string };
+const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string }> = {
   "thalar-hisab": {
     name: "থালার হিসেব",
-    price: 179,
+    price: 349,
+    early: { price: 179, slots: 1, since: "2026-12-08T16:14:00Z" },
     file: "thalar-hisab/Thalar_Hisab_Bundle.zip",
     download: "Thalar_Hisab_Bundle.zip",
   },
@@ -113,22 +120,59 @@ async function settle(order: any, paymentId: string) {
   return { payment: p };
 }
 
+// admin-এ রাখা দাম (settings → "price:<slug>"); না থাকলে কোডের দাম
+async function priceRule(slug: string): Promise<{ full: number; early?: Early }> {
+  const prod = PRODUCTS[slug];
+  const fallback = { full: prod.price, early: prod.early };
+  try {
+    const rows = await db(`settings?key=eq.${encodeURIComponent("price:" + slug)}&select=value&limit=1`);
+    const v = rows?.[0]?.value;
+    if (!v) return fallback;
+    const int = (x: unknown) => (Number.isInteger(Number(x)) ? Number(x) : NaN);
+    const full = int(v.full), early = int(v.early), slots = int(v.slots);
+    if (!(full >= 1 && full <= 100000)) return fallback;
+    const on = early >= 1 && early <= 100000 && slots >= 1 && !isNaN(Date.parse(v.since));
+    return { full, early: on ? { price: early, slots, since: new Date(v.since).toISOString() } : undefined };
+  } catch {
+    return fallback;
+  }
+}
+
+// এখনকার দাম: early-র জায়গা বাকি থাকলে early দাম, নইলে পুরো দাম
+async function currentPrice(slug: string) {
+  const { full, early: e } = await priceRule(slug);
+  if (!e) return { price: full, full, early: null, left: 0 };
+  const sold = await db(
+    `orders?product=eq.${encodeURIComponent(slug)}&status=eq.paid&amount=eq.${e.price}` +
+      `&paid_at=gte.${encodeURIComponent(e.since)}&select=id&limit=${e.slots}`,
+  );
+  const left = Math.max(0, e.slots - (sold?.length ?? 0));
+  return { price: left > 0 ? e.price : full, full, early: e.price, left };
+}
+
 // ── কাজগুলো ───────────────────────────
+async function price(b: any) {
+  const slug = str(b.product, 40) || "thalar-hisab";
+  if (!PRODUCTS[slug]) return [{ error: "unknown_product" }, 400] as const;
+  return [await currentPrice(slug), 200] as const;
+}
+
 async function order(b: any) {
   const slug = str(b.product, 40);
   const prod = PRODUCTS[slug];
   if (!prod) return [{ error: "unknown_product" }, 400] as const;
+  const { price: amount } = await currentPrice(slug);
   const { ok, body: o } = await rzp("/orders", {
     method: "POST",
     body: JSON.stringify({
-      amount: prod.price * 100,
+      amount: amount * 100,
       currency: "INR",
       receipt: `${slug}_${Date.now()}`.slice(0, 40),
       notes: { purpose: "shop", product: slug },
     }),
   });
   if (!ok) return [{ error: o?.error?.description ?? "order_failed" }, 502] as const;
-  const row = { order_id: o.id, product: slug, amount: prod.price, token: newToken() };
+  const row = { order_id: o.id, product: slug, amount, token: newToken() };
   const tz = str(b.tz, 60);
   try {
     await db("orders", { method: "POST", body: JSON.stringify(tz ? { ...row, tz } : row) });
@@ -228,7 +272,7 @@ async function cpaCheck(b: any) {
 }
 
 const ACTIONS: Record<string, (b: any) => Promise<readonly [unknown, number]>> = {
-  order, verify, info, link, recover, cpa_start: cpaStart, cpa_check: cpaCheck,
+  price, order, verify, info, link, recover, cpa_start: cpaStart, cpa_check: cpaCheck,
 };
 
 Deno.serve(async (req) => {
