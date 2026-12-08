@@ -40,6 +40,25 @@
     .muted{color:var(--muted)}
     .gold{color:#a5831a}
 
+    /* honest conversion bits */
+    .paysafe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0;font-size:14px;color:var(--muted)}
+    .paysafe .chip{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--maroon);background:#fff;border:1px solid var(--line);border-radius:7px;padding:2px 8px}
+    .paysafe a{color:var(--teal);font-weight:600}
+    .final .paysafe{justify-content:center;color:#d9c9b4}
+    .final .paysafe .chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#f7eedd}
+    .final .paysafe a{color:var(--gold)}
+    .sold{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:16px;color:var(--teal);font-weight:600}
+    .wa-help{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:16px;font-weight:600;text-decoration:none;color:#1a8f4c;background:#e8f7ee;border:1px solid #bfe8cf;border-radius:12px;padding:9px 16px}
+    .wa-help:hover{background:#dbf3e5}
+    .sold[hidden],.fbar .fi .fl[hidden]{display:none}
+    .fbar .fi .fl{display:block;font-size:12.5px;font-weight:700;color:#ffb4a8;line-height:1.2;margin-top:2px}
+    .sale-pop{position:fixed;left:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 80px);z-index:49;display:flex;align-items:center;gap:10px;max-width:min(330px,calc(100% - 24px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 8px 10px 12px;font-size:14px;line-height:1.35;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s,transform .35s}
+    .sale-pop.on{opacity:1;transform:none;pointer-events:auto}
+    .sale-pop .sp-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#25D366;box-shadow:0 0 0 4px #e3f8eb}
+    .sale-pop b{display:block;font-weight:600;color:var(--ink)}
+    .sale-pop small{color:var(--muted);font-size:12.5px}
+    .sale-pop button{flex:none;border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 6px}
+
     /* early price note */
     .early{margin:-8px 0 18px;padding:10px 14px;border-radius:12px;background:var(--red-soft);color:var(--red);font-size:16px;line-height:1.45;border:1px dashed rgba(184,50,42,.45)}
     .early b{font-weight:700}
@@ -317,7 +336,7 @@
     :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
   </style>
 </head>
-<body data-live-product="thalar-hisab">
+<body data-live-product="thalar-hisab" data-social="on">
 
 <header class="top" id="top">
   <div class="wrap">
@@ -357,6 +376,8 @@
         <a class="btn" data-buy="thalar-hisab" href="#buy">এখনই কিনুন <span class="arr">→</span></a>
         <a class="btn btn-ghost" href="#inside">ভেতরটা দেখি</a>
       </div>
+      <p class="paysafe"><span class="chip">UPI</span><span class="chip">GPay</span><span class="chip">PhonePe</span><span class="chip">Card</span>Razorpay-র সুরক্ষিত পেমেন্ট · ফাইল না পেলে বা না খুললে <a href="refund.html">পুরো টাকা ফেরত</a></p>
+      <p class="sold" data-sold hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12l3 3 6-6"/></svg>এখন পর্যন্ত <b></b> কিনেছেন</p>
       <div class="revs">
         <figure class="rev"><div class="stars" aria-label="5 star">★★★★★</div><blockquote>সত্যিই অনেক সাজানো আছে, আমি ট্রাই করবো।</blockquote><figcaption>WhatsApp রিভিউ</figcaption></figure>
         <figure class="rev"><div class="stars" aria-label="5 star">★★★★★</div><blockquote>PDF-টা অনেকটাই helpful। কাল থেকেই শুরু করছি। Thank you sus.lessons</blockquote><figcaption>WhatsApp রিভিউ</figcaption></figure>
@@ -585,7 +606,7 @@
   <div class="wrap narrow">
     <div class="value rv" id="valueTable"></div>
     <p class="perday rv">৩০ দিনে ভাগ করলে <b data-perday>রোজ ৬ টাকার মতো</b>। এক কাপ চায়ের চেয়েও কম।</p>
-    <div class="center rv" style="margin-top:18px"><a class="btn" data-buy="thalar-hisab" href="#buy"><span data-price>₹179</span>-এ বান্ডেলটা নিন <span class="arr">→</span></a></div>
+    <div class="center rv" style="margin-top:18px"><a class="btn" data-buy="thalar-hisab" href="#buy"><span data-price>₹179</span>-এ বান্ডেলটা নিন <span class="arr">→</span></a><p class="paysafe" style="justify-content:center"><span class="chip">UPI</span><span class="chip">GPay</span><span class="chip">PhonePe</span><span class="chip">Card</span>Razorpay-র সুরক্ষিত পেমেন্ট · ফাইল না পেলে বা না খুললে <a href="refund.html">পুরো টাকা ফেরত</a></p></div>
   </div>
 </section>
 
@@ -617,6 +638,7 @@
       <details><summary>প্রিন্ট করা যাবে?</summary><div>হ্যাঁ, সব পাতা A4 মাপে। বিশেষ করে ট্র্যাকার আর বাজারের লিস্ট প্রিন্ট করে ফ্রিজে লাগিয়ে রাখলে সবচেয়ে কাজে দেয়।</div></details>
       <details><summary>ক্যালোরির সংখ্যাগুলো কোথা থেকে?</summary><div>ভারতীয় খাবারের পুষ্টি টেবিল ধরে, ঘরের রান্নার সাধারণ মাপে হিসেব করা। রান্নার তেল আর মাপের ওপর একটু এদিক-ওদিক হয়, তাই সব সংখ্যা আনুমানিক।</div></details>
     </div>
+    <div class="center"><a class="wa-help" href="https://wa.me/918016215407?text=%E0%A6%A5%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%B0%20%E0%A6%B9%E0%A6%BF%E0%A6%B8%E0%A7%87%E0%A6%AC%20%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%20%E0%A6%8F%E0%A6%95%E0%A6%9F%E0%A6%BE%20%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%B6%E0%A7%8D%E0%A6%A8%20%E0%A6%86%E0%A6%9B%E0%A7%87" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.3 2.2 2.2 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>আরো প্রশ্ন? WhatsApp-এ জিজ্ঞেস করুন</a></div>
   </div>
 </section>
 
@@ -629,6 +651,7 @@
       <div class="price-row" style="justify-content:center"><span class="price" data-price>₹179</span><span class="was">₹2000</span></div>
       <a class="btn" data-buy="thalar-hisab" href="#buy" style="font-size:20px;padding:17px 34px">থালার হিসেব কিনুন <span class="arr">→</span></a>
       <p style="margin:16px 0 0;font-size:15px;opacity:.75">৭টা PDF · তাৎক্ষণিক ডাউনলোড · মোবাইল ও প্রিন্ট</p>
+      <p class="paysafe"><span class="chip">UPI</span><span class="chip">GPay</span><span class="chip">PhonePe</span><span class="chip">Card</span>Razorpay-র সুরক্ষিত পেমেন্ট · ফাইল না পেলে বা না খুললে <a href="refund.html">পুরো টাকা ফেরত</a></p>
     </div>
     <p class="disclaimer">এটা সাধারণ সুস্থ বড় মানুষের জন্য খাবারের গাইড, চিকিৎসা নয়। ডায়াবেটিস, থাইরয়েড, কিডনি, হার্টের সমস্যা বা গর্ভাবস্থায় শুরুর আগে ডাক্তারের পরামর্শ নাও। সব ক্যালোরি ও প্রোটিনের সংখ্যা আনুমানিক।</p>
   </div>
@@ -642,14 +665,14 @@
 <!-- FLOATING BUY BAR -->
 <div class="fbar" role="region" aria-label="কিনুন">
   <img src="assets/img/thalar/cover.webp" alt="">
-  <div class="fi"><b>থালার হিসেব · ৭টা PDF</b><span><s>₹2000</s><span class="fp" data-price>₹179</span></span></div>
+  <div class="fi"><b>থালার হিসেব · ৭টা PDF</b><span><s>₹2000</s><span class="fp" data-price>₹179</span></span><span class="fl" data-left hidden></span></div>
   <a class="btn" data-buy="thalar-hisab" href="#buy">এখনই কিনুন</a>
 </div>
 
 <div class="lb" id="lb" role="dialog" aria-label="পাতার ছবি"><img alt=""></div>
 
 <!-- কেনা: Razorpay পপআপ → supabase/functions/shop → thanks.html -->
-<script type="module" src="assets/js/shop.js?v=202612081"></script>
+<script type="module" src="assets/js/shop.js?v=202612082"></script>
 <!-- ভিজিট গোনা (admin → ড্যাশবোর্ড): supabase আগে, তারপর track.js -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script type="module" src="assets/js/track.js?v=202612072"></script>

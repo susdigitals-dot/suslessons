@@ -66,8 +66,66 @@ export function applyPrice(p, worth = 2000) {
     } else note.hidden = true;
   }
 }
+// [data-left] → নিচের বারে "আর মাত্র N জন ₹179-এ" (অফার না থাকলে লুকোনো)
+// [data-sold] → "এখন পর্যন্ত N জন কিনেছেন" (আসল সংখ্যা; SOLD_MIN-এর কম হলে দেখায় না)
+const SOLD_MIN = 10;
+function applySocial(p) {
+  document.querySelectorAll("[data-left]").forEach((el) => {
+    el.hidden = !(p.left > 0 && p.early);
+    if (!el.hidden) el.textContent = `আর মাত্র ${bnNum(p.left)} জন ₹${p.early}-এ`;
+  });
+  document.querySelectorAll("[data-sold]").forEach((el) => {
+    el.hidden = !(p.sold >= SOLD_MIN);
+    if (!el.hidden) el.querySelector("b").textContent = `${bnNum(p.sold)} জন`;
+  });
+  if (document.body.dataset.social === "on") recentPopups(p.recent || []);
+}
+
+// আসল বিক্রির ছোট খবর (শেষ ৩ দিনের, সার্ভার থেকে): "ভারত থেকে একজন কিনেছেন · ২ ঘণ্টা আগে"
+// কোনো নাম/শহর বানানো হয় না; বিক্রি না থাকলে কিছুই দেখায় না।
+const PLACE = { in: "ভারত থেকে", bd: "বাংলাদেশ থেকে", other: "বিদেশ থেকে", "": "" };
+function ago(m) {
+  if (m < 60) return `${bnNum(m)} মিনিট আগে`;
+  if (m < 1440) return `${bnNum(Math.round(m / 60))} ঘণ্টা আগে`;
+  return `${bnNum(Math.round(m / 1440))} দিন আগে`;
+}
+let popStarted = false;
+function recentPopups(list) {
+  if (popStarted || !list.length) return;
+  try { if (sessionStorage.getItem("sl_pop_off") === "1") return; } catch {}
+  popStarted = true;
+  const t0 = Date.now();
+  const el = document.createElement("div");
+  el.className = "sale-pop";
+  el.setAttribute("role", "status");
+  el.innerHTML = `<span class="sp-dot"></span><div class="sp-t"></div><button type="button" aria-label="বন্ধ করুন">×</button>`;
+  document.body.appendChild(el);
+  let i = 0, timer;
+  el.querySelector("button").onclick = () => {
+    el.classList.remove("on");
+    clearTimeout(timer);
+    try { sessionStorage.setItem("sl_pop_off", "1"); } catch {}
+  };
+  const show = () => {
+    if (i >= list.length) return;
+    const r = list[i++];
+    const mins = r.mins + Math.round((Date.now() - t0) / 60000);
+    el.querySelector(".sp-t").innerHTML = `<b>${PLACE[r.country] ?? ""} একজন থালার হিসেব কিনেছেন</b><small>${ago(mins)} · যাচাই করা পেমেন্ট</small>`;
+    el.classList.add("on");
+    timer = setTimeout(() => {
+      el.classList.remove("on");
+      timer = setTimeout(show, 18000);
+    }, 6000);
+  };
+  timer = setTimeout(show, 9000);
+}
+
 export async function loadPrice(product) {
-  try { applyPrice(await shopCall("price", { product })); } catch {}
+  try {
+    const p = await shopCall("price", { product });
+    applyPrice(p);
+    applySocial(p);
+  } catch {}
 }
 const priced = document.querySelector("[data-live-product]");
 if (priced) loadPrice(priced.dataset.liveProduct);

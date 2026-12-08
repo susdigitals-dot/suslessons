@@ -5,7 +5,9 @@
 // SUPABASE_URL আর SUPABASE_SERVICE_ROLE_KEY Supabase নিজেই দেয়।
 // ফাইল থাকে private bucket "products"-এ। দাম এখানেই লেখা, সাইট থেকে পাঠানো দাম মানা হয় না।
 //
-//   price    { product }                           → { price, full, early, left }   (পাতায় এখনকার দাম দেখানোর জন্য)
+//   price    { product }                           → { price, full, early, left, sold, recent }
+//                                                    (পাতায় এখনকার দাম; sold = মোট বিক্রি, recent = শেষ কয়েকটা বিক্রি
+//                                                     শুধু কতো মিনিট আগে আর কোন দেশ — নাম/ফোন/ইমেইল কখনো যায় না)
 //   order    { product, tz }                       → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
 //   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
 //   info     { token }                             → { name, left }
@@ -150,11 +152,37 @@ async function currentPrice(slug: string) {
   return { price: left > 0 ? e.price : full, full, early: e.price, left };
 }
 
+// আসল বিক্রি (টাকা দিয়ে, অফার-আনলক বাদ): মোট সংখ্যা আর শেষ ৩ দিনের কয়েকটা
+const RECENT_HOURS = 72;
+function countryOf(tz = "", contact = "") {
+  const c = String(contact).replace(/\s/g, "");
+  if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta" || /^\+?91\d{10}$/.test(c)) return "in";
+  if (tz === "Asia/Dhaka" || /^\+?880/.test(c)) return "bd";
+  return tz || c ? "other" : "";
+}
+async function sales(slug: string) {
+  const base = `orders?product=eq.${encodeURIComponent(slug)}&status=eq.paid&amount=gt.0`;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${base}&select=id`, {
+    method: "HEAD",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Prefer: "count=exact", Range: "0-0" },
+  });
+  const sold = Number(res.headers.get("content-range")?.split("/")[1]) || 0;
+  const since = new Date(Date.now() - RECENT_HOURS * 3600e3).toISOString();
+  const rows = await db(`${base}&paid_at=gte.${encodeURIComponent(since)}&select=paid_at,tz,contact&order=paid_at.desc&limit=5`);
+  const now = Date.now();
+  const recent = (rows ?? []).map((r: any) => ({
+    mins: Math.max(1, Math.round((now - Date.parse(r.paid_at)) / 60000)),
+    country: countryOf(r.tz, r.contact),
+  }));
+  return { sold, recent };
+}
+
 // ── কাজগুলো ───────────────────────────
 async function price(b: any) {
   const slug = str(b.product, 40) || "thalar-hisab";
   if (!PRODUCTS[slug]) return [{ error: "unknown_product" }, 400] as const;
-  return [await currentPrice(slug), 200] as const;
+  const [p, s] = await Promise.all([currentPrice(slug), sales(slug).catch(() => ({ sold: 0, recent: [] }))]);
+  return [{ ...p, ...s }, 200] as const;
 }
 
 async function order(b: any) {
