@@ -8,10 +8,13 @@
 //   price    { product }                           → { price, full, early, left, sold, recent }
 //                                                    (পাতায় এখনকার দাম; sold = মোট বিক্রি, recent = শেষ কয়েকটা বিক্রি
 //                                                     শুধু কতো মিনিট আগে আর কোন দেশ — নাম/ফোন/ইমেইল কখনো যায় না)
-//   order    { product, tz }                       → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
+//   order    { product, tz, picks? }               → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
+//                                                    (picks = বাছা বইয়ের নম্বর [1,4,6]; শুধু `books` আছে এমন জিনিসে। না পাঠালে সব বই।
+//                                                     প্রতিটা বাদ দেওয়া বইয়ে দাম `off` টাকা কমে, হিসেবটা এখানেই হয়)
 //   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
 //   info     { token }                             → { name, left }
 //   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক, প্রতি অর্ডারে ১০ বার)
+//                                                    (`books` থাকলে { files: [{ n, name, url }], left }, ১ ঘণ্টার লিঙ্ক)
 //   recover  { payment_id, who }                   → { token }        (who = পেমেন্টের ইমেইল বা ফোন নম্বর)
 //   cpa_start { product, tz }                      → { claim }        (বাংলাদেশ: অফার দিয়ে আনলক, claim যায় locker-এর s1-এ)
 //   cpa_check { claim }                            → { token } | { pending } | { error }
@@ -22,7 +25,9 @@
 // admin → দাম থেকে বদলানো যায়: settings টেবিলের "price:<slug>" সারি { full, early, slots, since }।
 // সেই সারি না থাকলে (বা ভুল থাকলে) নিচের দামই চলে।
 type Early = { price: number; slots: number; since: string };
-const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string }> = {
+// একটা জিনিসে আলাদা আলাদা বই থাকলে (books): ক্রেতা বেছে নিতে পারে, বাদ দিলে প্রতিটায় `off` টাকা কম
+type Book = { name: string; file: string };
+const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; off?: number; books?: Book[] }> = {
   "thalar-hisab": {
     name: "থালার হিসেব",
     price: 349,
@@ -30,9 +35,33 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
     file: "thalar-hisab/Thalar_Hisab_Bundle.zip",
     download: "Thalar_Hisab_Bundle.zip",
   },
+  "takar-khata": {
+    name: "টাকার খাতা",
+    price: 179,
+    file: "",
+    download: "",
+    off: 10,
+    books: [
+      { name: "ছাত্রের বই", file: "1_Chhatro.pdf" },
+      { name: "চাকুরিজীবীর বই", file: "2_Chakurijibi.pdf" },
+      { name: "ক্ষুদ্র ব্যবসায়ীর বই", file: "3_Byabosayi.pdf" },
+      { name: "দোকানদারের বই", file: "4_Dokandar.pdf" },
+      { name: "শ্রমিকের বই", file: "5_Shromik.pdf" },
+      { name: "গৃহবধূর বই", file: "6_Grihobodhu.pdf" },
+      { name: "একা থাকে যারা, তাদের বই", file: "7_Eka.pdf" },
+      { name: "বয়স্কদের বই", file: "8_Boyosko.pdf" },
+    ],
+  },
+  "egiye-thaka": {
+    name: "এগিয়ে থাকার খাতা",
+    price: 179,
+    file: "egiye-thaka/Egiye_Thakar_Khata.pdf",
+    download: "Egiye_Thakar_Khata.pdf",
+  },
 };
 const MAX_DOWNLOADS = 10;
 const LINK_SECONDS = 600;
+const BOOK_LINK_SECONDS = 3600;   // কয়েকটা বই একে একে নামাতে সময় লাগে
 
 const KEY_ID = Deno.env.get("RAZORPAY_KEY_ID") ?? "";
 const KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET") ?? "";
@@ -177,6 +206,38 @@ async function sales(slug: string) {
   return { sold, recent };
 }
 
+// বাছা বইয়ের নম্বর (1 থেকে)। ভুল কিছু এলে null; না পাঠালে সব বই।
+function cleanPicks(v: unknown, count: number): number[] | null {
+  const all = Array.from({ length: count }, (_, i) => i + 1);
+  if (v === undefined || v === null) return all;
+  if (!Array.isArray(v) || !v.length || v.length > count) return null;
+  const set = new Set(v);
+  if (set.size !== v.length || !v.every((n) => Number.isInteger(n) && n >= 1 && n <= count)) return null;
+  return all.filter((n) => set.has(n));
+}
+
+// কোন বইগুলো কেনা হয়েছে: order() বানানোর সময় Razorpay-র notes.books-এ রাখা থাকে (সার্ভার লেখে, ক্রেতা বদলাতে পারে না)
+async function orderPicks(o: any): Promise<number[]> {
+  const count = PRODUCTS[o.product].books!.length;
+  const all = cleanPicks(undefined, count)!;
+  if (String(o.order_id).startsWith("cpa_")) return all;
+  const { ok, body } = await rzp(`/orders/${encodeURIComponent(o.order_id)}`);
+  if (!ok) throw new Error("order notes: " + JSON.stringify(body));
+  const raw = body.notes?.books;
+  return raw ? cleanPicks(String(raw).split(",").map(Number), count) ?? all : all;
+}
+
+async function signFile(file: string, download: string, seconds: number) {
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/products/${file}`, {
+    method: "POST",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ expiresIn: seconds }),
+  });
+  const s = await res.json().catch(() => ({}));
+  const signed = s.signedURL ?? s.signedUrl;
+  return res.ok && signed ? `${SUPABASE_URL}/storage/v1${signed}&download=${encodeURIComponent(download)}` : "";
+}
+
 // ── কাজগুলো ───────────────────────────
 async function price(b: any) {
   const slug = str(b.product, 40) || "thalar-hisab";
@@ -189,14 +250,21 @@ async function order(b: any) {
   const slug = str(b.product, 40);
   const prod = PRODUCTS[slug];
   if (!prod) return [{ error: "unknown_product" }, 400] as const;
-  const { price: amount } = await currentPrice(slug);
+  let { price: amount } = await currentPrice(slug);
+  const notes: Record<string, string> = { purpose: "shop", product: slug };
+  if (prod.books) {
+    const picks = cleanPicks(b.picks, prod.books.length);
+    if (!picks) return [{ error: "bad_picks" }, 400] as const;
+    amount = Math.max(1, amount - (prod.off ?? 0) * (prod.books.length - picks.length));
+    notes.books = picks.join(",");
+  }
   const { ok, body: o } = await rzp("/orders", {
     method: "POST",
     body: JSON.stringify({
       amount: amount * 100,
       currency: "INR",
       receipt: `${slug}_${Date.now()}`.slice(0, 40),
-      notes: { purpose: "shop", product: slug },
+      notes,
     }),
   });
   if (!ok) return [{ error: o?.error?.description ?? "order_failed" }, 502] as const;
@@ -234,7 +302,11 @@ async function paidByToken(b: any) {
 async function info(b: any) {
   const o = await paidByToken(b);
   if (!o) return [{ error: "not_found" }, 404] as const;
-  return [{ name: PRODUCTS[o.product].name, left: Math.max(0, MAX_DOWNLOADS - o.downloads) }, 200] as const;
+  const prod = PRODUCTS[o.product];
+  const left = Math.max(0, MAX_DOWNLOADS - o.downloads);
+  if (!prod.books) return [{ name: prod.name, left }, 200] as const;
+  const picks = await orderPicks(o);
+  return [{ name: prod.name, left, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })) }, 200] as const;
 }
 
 async function link(b: any) {
@@ -242,17 +314,21 @@ async function link(b: any) {
   if (!o) return [{ error: "not_found" }, 404] as const;
   if (o.downloads >= MAX_DOWNLOADS) return [{ error: "limit" }, 429] as const;
   const prod = PRODUCTS[o.product];
-  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/products/${prod.file}`, {
-    method: "POST",
-    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ expiresIn: LINK_SECONDS }),
-  });
-  const s = await res.json().catch(() => ({}));
-  const signed = s.signedURL ?? s.signedUrl;
-  if (!res.ok || !signed) return [{ error: "file_missing" }, 500] as const;
-  await db(`orders?id=eq.${o.id}`, { method: "PATCH", body: JSON.stringify({ downloads: o.downloads + 1 }) });
-  const url = `${SUPABASE_URL}/storage/v1${signed}&download=${encodeURIComponent(prod.download)}`;
-  return [{ url, left: MAX_DOWNLOADS - o.downloads - 1 }, 200] as const;
+  const left = MAX_DOWNLOADS - o.downloads - 1;
+  const count = () => db(`orders?id=eq.${o.id}`, { method: "PATCH", body: JSON.stringify({ downloads: o.downloads + 1 }) });
+  if (prod.books) {
+    const files = await Promise.all((await orderPicks(o)).map(async (n) => {
+      const bk = prod.books![n - 1];
+      return { n, name: bk.name, url: await signFile(`${o.product}/${bk.file}`, bk.file, BOOK_LINK_SECONDS) };
+    }));
+    if (files.some((f) => !f.url)) return [{ error: "file_missing" }, 500] as const;
+    await count();
+    return [{ files, left }, 200] as const;
+  }
+  const url = await signFile(prod.file, prod.download, LINK_SECONDS);
+  if (!url) return [{ error: "file_missing" }, 500] as const;
+  await count();
+  return [{ url, left }, 200] as const;
 }
 
 // ব্রাউজার বন্ধ হয়ে গেলে: Razorpay-র রসিদের payment ID + পেমেন্টে দেওয়া ইমেইল বা ফোন দিয়ে লিঙ্ক ফেরত

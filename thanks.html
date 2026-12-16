@@ -94,11 +94,15 @@
         return showRecover("", "এই লিঙ্কে কোনো কেনা পাওয়া গেলো না। পেমেন্ট সবে হয়ে থাকলে এক মিনিট পরে পাতাটা আবার খুলুন, অথবা নিচে payment ID দিয়ে খুঁজুন।");
       }
       rememberToken(token, info.name);
+      const khata = info.name === "টাকার খাতা";
+      const egiye = info.name === "এগিয়ে থাকার খাতা";
+      const DL = khata ? "বইগুলো দেখাও ↓" : "ডাউনলোড করো ↓";
       app.innerHTML = `
         <div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
         <h1>ধন্যবাদ! ${esc(info.name)} এখন তোমার।</h1>
-        <p class="muted">নিচের বোতাম চাপলেই ZIP ফাইলটা নামবে। ভেতরে ৭টা PDF।</p>
-        <button class="btn" id="dl">ডাউনলোড করো ↓</button>
+        <p class="muted">${khata ? `তোমার ${bn(info.books.length)}টা বই তৈরি। বোতাম চাপলে প্রতিটার আলাদা লিঙ্ক আসবে।` : egiye ? "নিচের বোতাম চাপলেই PDF-টা নামবে। ৩০টা দক্ষতা, একটাই বই।" : `নিচের বোতাম চাপলেই ZIP ফাইলটা নামবে। ভেতরে ৭টা PDF।`}</p>
+        <button class="btn" id="dl">${DL}</button>
+        <div class="list" id="files" style="margin-top:14px"></div>
         <div class="left" id="left">${info.left > 0 ? `আর ${bn(info.left)} বার ডাউনলোড করা যাবে` : ""}</div>
         <div id="dlErr"></div>
         <div class="save">
@@ -108,9 +112,13 @@
         <div class="tips">
           <b>এবার কী করবে</b>
           <ol>
-            <li>মোবাইলে: Files অ্যাপে Downloads খুলে ZIP-এ চাপ দাও, "Extract" করো।</li>
+            ${khata ? `<li><b>নিজের বইটা আগে নামাও।</b> মোবাইলে Files অ্যাপে Downloads খুলে PDF-টায় চাপ দাও।</li>
+            <li>আজ শুধু প্রথম গল্পটা পড়ো, আর তার শেষের কাজটা করো।</li>
+            ${info.books.length > 1 ? "<li>বাকি বইগুলো যার কাজে লাগবে, তাকে পাঠিয়ে দাও।</li>" : ""}` : egiye ? `<li>মোবাইলে: Files অ্যাপে Downloads খুলে PDF-টায় চাপ দাও।</li>
+            <li>প্রথমে পাতা ৩, <b>“তোমার রাস্তা”</b>। নিজের নামের সারির আটটা দক্ষতা আগে।</li>
+            <li>আজ শুধু একটা দক্ষতা, পনেরো মিনিট। QR কোড স্ক্যান করতে আর একটা ফোন বা বইটা ছেপে নিলে সুবিধে।</li>` : `<li>মোবাইলে: Files অ্যাপে Downloads খুলে ZIP-এ চাপ দাও, "Extract" করো।</li>
             <li>প্রথমে <b>০১_শুরু এখানে</b> পড়ো। ১৫ মিনিট লাগবে।</li>
-            <li>ট্র্যাকার আর বাজারের লিস্ট প্রিন্ট করে নাও, তারপর কাল থেকে দিন ১।</li>
+            <li>ট্র্যাকার আর বাজারের লিস্ট প্রিন্ট করে নাও, তারপর কাল থেকে দিন ১।</li>`}
           </ol>
         </div>`;
       if (info.left <= 0) {
@@ -125,12 +133,17 @@
         b.disabled = true; b.textContent = "লিঙ্ক তৈরি হচ্ছে…";
         try {
           const r = await shopCall("link", { token });
-          location.href = r.url;
-          b.textContent = "আবার ডাউনলোড করো ↓";
+          if (r.files) {
+            document.getElementById("files").innerHTML = r.files.map((f) => `<a href="${esc(f.url)}">${esc(f.name)} · নামাও ↓</a>`).join("") + `<p class="small">লিঙ্কগুলো ১ ঘণ্টা চলবে। পরে আবার বোতামটা চাপলেই নতুন লিঙ্ক আসবে।</p>`;
+            b.textContent = "নতুন লিঙ্ক আনো ↻";
+          } else {
+            location.href = r.url;
+            b.textContent = "আবার ডাউনলোড করো ↓";
+          }
           document.getElementById("left").textContent = r.left > 0 ? `আর ${bn(r.left)} বার ডাউনলোড করা যাবে` : "এটাই শেষ ডাউনলোড ছিল";
           b.disabled = r.left <= 0;
         } catch (err) {
-          b.textContent = "ডাউনলোড করো ↓"; b.disabled = err.code === "limit";
+          b.textContent = DL; b.disabled = err.code === "limit";
           document.getElementById("dlErr").innerHTML = `<div class="err">${errText(err)}</div>`;
         }
       };

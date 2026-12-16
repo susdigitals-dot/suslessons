@@ -1,6 +1,6 @@
 // বিক্রি — Razorpay পপআপ খোলে, পেমেন্টের পর supabase/functions/shop দিয়ে যাচাই করে thanks.html-এ পাঠায়।
 // পাতায় যেকোনো <a data-buy="thalar-hisab"> চাপলেই কাজ করে (পরে তৈরি হওয়া বোতামেও)।
-import { CONFIG } from "./config.js";
+import { CONFIG } from "./config.js?v=202612161136";
 
 const FN = `${CONFIG.supabaseUrl}/functions/v1/shop`;
 
@@ -52,12 +52,52 @@ function loadCheckout() {
 
 // ── এখনকার দাম পাতায় বসানো ───────────────────────────
 // [data-price] → ₹দাম, [data-save] → কতো % কম, [data-perday] → রোজ কতো টাকা, #earlyNote → "আর মাত্র N জন"
+// [data-picks="takar-khata"] data-off="10" → বই বাছার বাক্স: টিক তুললে প্রতিটায় ₹১০ কম।
+// পাতায় শুধু দেখানো হয়; আসল দাম shop function নিজে কষে।
+const pickBox = document.querySelector("[data-picks]");
+const picksOf = () => [...pickBox.querySelectorAll("input[data-pick]")].filter((x) => x.checked).map((x) => Number(x.dataset.pick));
+let fullPrice = Number(pickBox?.dataset.full) || 0;
+function paintPicks(changed) {
+  if (!pickBox) return;
+  const all = [...pickBox.querySelectorAll("input[data-pick]")];
+  if (changed && !picksOf().length) {
+    changed.checked = true;
+    say("অন্তত একটা বই রাখতে হবে।");
+  }
+  const on = picksOf().length, cut = (all.length - on) * Number(pickBox.dataset.off);
+  document.querySelectorAll("[data-price]").forEach((el) => (el.textContent = `₹${fullPrice - cut}`));
+  document.querySelectorAll("[data-pickcount]").forEach((el) => (el.textContent = `${bnNum(on)}টা বই`));
+  document.querySelectorAll("[data-cut]").forEach((el) => {
+    el.hidden = !cut;
+    el.textContent = `${bnNum(all.length - on)}টা বাদ, ₹${bnNum(cut)} কম`;
+  });
+  const keep = pickBox.querySelector("[data-all]");
+  if (keep) keep.textContent = `আটটাই রাখো, ₹${bnNum(fullPrice)}`;
+  const nudge = pickBox.querySelector("[data-nudge]");
+  if (!nudge) return;
+  const off = all.filter((x) => !x.checked);
+  nudge.hidden = !off.length;
+  if (!off.length) return;
+  // সবে যেটা বাদ দিল তার কথা; সেটা আবার টিক দিলে বাদ থাকা শেষটার কথা
+  const x = changed && !changed.checked ? changed : off[off.length - 1];
+  nudge.querySelector("[data-why]").textContent = x.dataset.why;
+}
+pickBox?.addEventListener("change", (e) => e.target.matches("input[data-pick]") && paintPicks(e.target));
+pickBox?.querySelector("[data-all]")?.addEventListener("click", () => {
+  pickBox.querySelectorAll("input[data-pick]").forEach((x) => (x.checked = true));
+  paintPicks();
+});
+
 const bnNum = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
 export function applyPrice(p, worth = 2000) {
   if (!p || !p.price) return;
   document.querySelectorAll("[data-price]").forEach((el) => (el.textContent = `₹${p.price}`));
   document.querySelectorAll("[data-save]").forEach((el) => (el.textContent = `${bnNum(Math.round((1 - p.price / worth) * 100))}% কম`));
   document.querySelectorAll("[data-perday]").forEach((el) => (el.textContent = `রোজ ${bnNum(Math.round(p.price / 30))} টাকার মতো`));
+  if (pickBox) {
+    fullPrice = p.price;
+    paintPicks();
+  }
   const note = document.getElementById("earlyNote");
   if (note) {
     if (p.left > 0 && p.early) {
@@ -139,7 +179,7 @@ export async function buy(product) {
   try {
     let tz = "";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
-    [order] = await Promise.all([shopCall("order", { product, tz }), loadCheckout()]);
+    [order] = await Promise.all([shopCall("order", { product, tz, ...(pickBox?.dataset.picks === product ? { picks: picksOf() } : {}) }), loadCheckout()]);
   } catch {
     busy = false;
     say("পেমেন্ট এখন খোলা গেলো না। একটু পরে আবার চেষ্টা করুন।");
@@ -193,5 +233,7 @@ document.addEventListener("click", (e) => {
   if (!a || !a.dataset.buy) return;
   e.preventDefault();
   if (inBangladesh() && BD_PAGE[a.dataset.buy]) return void (location.href = BD_PAGE[a.dataset.buy]);
+  // যে জিনিসের বাংলাদেশের পাতা নেই: পেমেন্ট খুলে আটকে যাওয়ার বদলে আগে বলে দাও
+  if (inBangladesh()) return void say("বাংলাদেশ থেকে এখনও এটা কেনা যাচ্ছে না। ভারতীয় পেমেন্ট লাগে।");
   buy(a.dataset.buy);
 });
