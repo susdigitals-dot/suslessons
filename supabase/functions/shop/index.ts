@@ -8,9 +8,7 @@
 //   price    { product }                           → { price, full, early, left, sold, recent }
 //                                                    (পাতায় এখনকার দাম; sold = মোট বিক্রি, recent = শেষ কয়েকটা বিক্রি
 //                                                     শুধু কতো মিনিট আগে আর কোন দেশ — নাম/ফোন/ইমেইল কখনো যায় না)
-//   order    { product, tz, picks? }               → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
-//                                                    (picks = বাছা বইয়ের নম্বর [1,4,6]; শুধু `books` আছে এমন জিনিসে। না পাঠালে সব বই।
-//                                                     প্রতিটা বাদ দেওয়া বইয়ে দাম `off` টাকা কমে, হিসেবটা এখানেই হয়)
+//   order    { product, tz }                       → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
 //   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
 //   info     { token }                             → { name, left }
 //   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক, প্রতি অর্ডারে ১০ বার)
@@ -25,10 +23,10 @@
 // admin → দাম থেকে বদলানো যায়: settings টেবিলের "price:<slug>" সারি { full, early, slots, since }।
 // সেই সারি না থাকলে (বা ভুল থাকলে) নিচের দামই চলে।
 type Early = { price: number; slots: number; since: string };
-// একটা জিনিসে আলাদা আলাদা বই থাকলে (books): ক্রেতা বেছে নিতে পারে, বাদ দিলে প্রতিটায় `off` টাকা কম
+// একটা জিনিসে আলাদা আলাদা বই থাকলে (books): এক দামে সবগুলো যায় (আগের অর্ডারে কম বই বাছা থাকলে সেগুলোই)
 type Book = { name: string; file: string };
-// bonus: যে ক'টা বই-ই নিক, এটা সবার সঙ্গে যায়। closed: আলাদা করে আর বিক্রি হয় না, আগের কেনা থাকলে নামানো যায়।
-const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; off?: number; books?: Book[]; bonus?: Book; closed?: boolean }> = {
+// bonus: এটা সবার সঙ্গে যায়। closed: আলাদা করে আর বিক্রি হয় না, আগের কেনা থাকলে নামানো যায়।
+const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; books?: Book[]; bonus?: Book; closed?: boolean }> = {
   "thalar-hisab": {
     name: "থালার হিসেব",
     price: 349,
@@ -41,7 +39,6 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
     price: 179,
     file: "",
     download: "",
-    off: 10,
     books: [
       { name: "ছাত্রের বই", file: "takar-khata/1_Chhatro.pdf" },
       { name: "চাকুরিজীবীর বই", file: "takar-khata/2_Chakurijibi.pdf" },
@@ -256,10 +253,7 @@ async function order(b: any) {
   let { price: amount } = await currentPrice(slug);
   const notes: Record<string, string> = { purpose: "shop", product: slug };
   if (prod.books) {
-    const picks = cleanPicks(b.picks, prod.books.length);
-    if (!picks) return [{ error: "bad_picks" }, 400] as const;
-    amount = Math.max(1, amount - (prod.off ?? 0) * (prod.books.length - picks.length));
-    notes.books = picks.join(",");
+    notes.books = cleanPicks(undefined, prod.books.length)!.join(",");
   }
   const { ok, body: o } = await rzp("/orders", {
     method: "POST",
