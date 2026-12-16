@@ -100,7 +100,7 @@
       app.innerHTML = `
         <div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
         <h1>ধন্যবাদ! ${esc(info.name)} এখন তোমার।</h1>
-        <p class="muted">${khata ? `তোমার ${bn(info.books.length)}টা বই তৈরি। বোতাম চাপলে প্রতিটার আলাদা লিঙ্ক আসবে।` : egiye ? "নিচের বোতাম চাপলেই PDF-টা নামবে। ৩০টা দক্ষতা, একটাই বই।" : `নিচের বোতাম চাপলেই ZIP ফাইলটা নামবে। ভেতরে ৭টা PDF।`}</p>
+        <p class="muted">${khata ? `তোমার ${bn(info.books.length)}টা বই তৈরি। বোতাম চাপলে প্রতিটার আলাদা লিঙ্ক আসবে।${info.gift ? ` <b>সঙ্গে “${esc(info.gift)}” ফ্রি পেয়েছ।</b>` : ""}` : egiye ? "নিচের বোতাম চাপলেই PDF-টা নামবে। ৩০টা দক্ষতা, একটাই বই।" : `নিচের বোতাম চাপলেই ZIP ফাইলটা নামবে। ভেতরে ৭টা PDF।`}</p>
         <button class="btn" id="dl">${DL}</button>
         <div class="list" id="files" style="margin-top:14px"></div>
         <div class="left" id="left">${info.left > 0 ? `আর ${bn(info.left)} বার ডাউনলোড করা যাবে` : ""}</div>
@@ -134,7 +134,7 @@
         try {
           const r = await shopCall("link", { token });
           if (r.files) {
-            document.getElementById("files").innerHTML = r.files.map((f) => `<a href="${esc(f.url)}">${esc(f.name)} · নামাও ↓</a>`).join("") + `<p class="small">লিঙ্কগুলো ১ ঘণ্টা চলবে। পরে আবার বোতামটা চাপলেই নতুন লিঙ্ক আসবে।</p>`;
+            document.getElementById("files").innerHTML = r.files.map((f) => `<a href="${esc(f.url)}">${esc(f.name)}${f.n === 0 ? " (ফ্রি)" : ""} · নামাও ↓</a>`).join("") + `<p class="small">লিঙ্কগুলো ১ ঘণ্টা চলবে। পরে আবার বোতামটা চাপলেই নতুন লিঙ্ক আসবে।</p>`;
             b.textContent = "নতুন লিঙ্ক আনো ↻";
           } else {
             location.href = r.url;

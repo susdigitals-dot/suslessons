@@ -1,8 +1,8 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202612161136";
-import { SEED } from "../assets/js/seed.js?v=202612161136";
-import { live, sb } from "../assets/js/data.js?v=202612161136";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612161136";
+import { CONFIG } from "../assets/js/config.js?v=202612161242";
+import { SEED } from "../assets/js/seed.js?v=202612161242";
+import { live, sb } from "../assets/js/data.js?v=202612161242";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612161242";
 
 const app = $("#app");
 let user = null;
@@ -762,6 +762,46 @@ async function donationsList() {
 // (সারি না থাকলে ফাংশনের কোডে লেখা দাম চলে — নিচের PRICE_DEFAULT সেটার সঙ্গে মেলানো)।
 const PRICE_PRODUCT = "thalar-hisab";
 const PRICE_DEFAULT = { full: 349, early: 179, slots: 1, since: "2026-12-08T16:14:00Z" };
+// টাকার খাতার সঙ্গে "এগিয়ে থাকার খাতা" ফ্রি: settings-এর "gift:<slug>" সারি { slots, since }
+// (GIFT_DEFAULT = shop function-এর PRODUCTS-এ লেখা gift; সারি না থাকলে সেটাই চলে)
+const GIFT_PRODUCT = "takar-khata";
+const GIFT_DEFAULT = { slots: 1, since: "2026-12-16T07:11:00Z" };
+async function giftPanel() {
+  const { data, error } = await sb.from("settings").select("value").eq("key", "gift:" + GIFT_PRODUCT).maybeSingle();
+  if (error) return fail(error);
+  const v = { ...GIFT_DEFAULT, ...(data?.value || {}) };
+  let left = 0;
+  if (v.slots > 0) {
+    const r = await sb.from("orders").select("id", { count: "exact", head: true })
+      .eq("product", GIFT_PRODUCT).eq("status", "paid").gt("amount", 0).gte("created_at", new Date(v.since).toISOString());
+    if (r.error) return fail(r.error);
+    left = Math.max(0, v.slots - (r.count || 0));
+  }
+  const box = $("#gift");
+  if (!box) return;
+  box.innerHTML = `
+    <h2>🎁 টাকার খাতার সঙ্গে "এগিয়ে থাকার খাতা" ফ্রি</h2>
+    <p style="margin:0 0 12px">${left ? `এখন চালু: <b>আর ${num(left)} জন ফ্রি পাবে</b>।` : v.slots > 0 ? "<b>সব ফ্রি কপি শেষ</b>, সাইটে অফারটা আর দেখাচ্ছে না।" : "<b>অফার বন্ধ আছে।</b>"}</p>
+    <form id="gf">
+      <label class="field"><span>এখন থেকে আর কতজন ফ্রি পাবে</span><input type="number" name="slots" min="1" max="1000" step="1" required value="1"></label>
+      <div class="acts" style="margin-top:12px"><button class="btn btn-maroon" type="submit">চালু করো</button>${left ? `<button class="btn btn-ghost" type="button" id="goff">অফার বন্ধ করো</button>` : ""}</div>
+    </form>
+    <small style="color:var(--muted)">যে আগে ফ্রি পেয়েছে, তার বই থেকেই যাবে।</small>`;
+  const save = async (slots) => {
+    const { error } = await sb.from("settings").upsert({ key: "gift:" + GIFT_PRODUCT, value: { slots, since: new Date().toISOString() } });
+    if (error) return fail(error);
+    toast(slots ? `${num(slots)} জনের জন্য চালু হলো ✓` : "অফার বন্ধ হলো ✓");
+    giftPanel();
+  };
+  $("#gf").onsubmit = (e) => {
+    e.preventDefault();
+    const n = Number(new FormData(e.target).get("slots"));
+    if (!(Number.isInteger(n) && n >= 1 && n <= 1000)) return toast("১ থেকে ১০০০-এর মধ্যে লেখো");
+    save(n);
+  };
+  if ($("#goff")) $("#goff").onclick = () => save(0);
+}
+
 async function priceForm() {
   main().innerHTML = `<div class="skeleton"></div>`;
   const key = "price:" + PRICE_PRODUCT;
@@ -798,7 +838,9 @@ async function priceForm() {
       <label class="field"><span>কবে থেকে গোনা (এর পরের বিক্রিগুলো গোনা হয়)</span><input type="datetime-local" name="since" value="${esc(localInput(new Date(v.since).toISOString()))}"></label>
       <label class="check"><input type="checkbox" name="restart"> এখন থেকে নতুন করে গোনো (আগের বিক্রি ধরবে না)</label>
       <div class="savebar"><button class="btn btn-maroon" type="submit">💾 সেভ করো</button></div>
-    </form>`;
+    </form>
+    <div class="panel" id="gift" style="margin-top:28px"></div>`;
+  giftPanel();
   $("#reload").onclick = () => priceForm();
   const f = $("#f");
   f.onsubmit = async (e) => {
