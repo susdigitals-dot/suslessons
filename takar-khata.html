@@ -101,13 +101,15 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
 @media(max-width:860px){.mo .both>.mv{--from:0;transform:translateY(50px)}.mo .both>.in{transform:none}}
 @media(prefers-reduced-motion:reduce){details[open] p{animation:none}}
 
-.vid{position:relative;max-width:980px;margin:0 auto 64px;border-radius:18px;overflow:hidden;border:4px solid var(--gada);box-shadow:0 18px 40px rgba(0,0,0,.35);background:#1C2340;aspect-ratio:16/9}
+.vid{position:relative;width:100%;margin:0;border-radius:18px;overflow:hidden;border:4px solid var(--gada);box-shadow:0 18px 40px rgba(0,0,0,.35);background:#1C2340;aspect-ratio:16/9}
 .vid video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
-.snd{position:absolute;left:20.8%;top:58%;white-space:nowrap;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;font:inherit;font-weight:800;font-size:22px;color:#2A1500;background:var(--gada);border:0;border-radius:999px;padding:14px 30px 14px 24px;box-shadow:0 5px 0 #B47C08,0 10px 30px rgba(0,0,0,.35);cursor:pointer;animation:snd 1.6s ease-in-out infinite}
+.snd{position:absolute;left:50%;top:50%;white-space:nowrap;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;font:inherit;font-weight:800;font-size:20px;color:#2A1500;background:var(--gada);border:0;border-radius:999px;padding:14px 30px 14px 24px;box-shadow:0 5px 0 #B47C08,0 10px 30px rgba(0,0,0,.35);cursor:pointer;animation:snd 1.6s ease-in-out infinite}
 .snd svg{width:30px;height:30px}.snd[hidden]{display:none}
 @keyframes snd{50%{transform:translate(-50%,-50%) scale(1.06)}}
-@media(max-width:860px){.vid{margin:28px -6px 34px;border-radius:12px;border-width:3px}.snd{left:50%;top:50%;font-size:14px;gap:6px;padding:7px 12px 7px 9px;box-shadow:0 3px 0 #B47C08,0 6px 16px rgba(0,0,0,.35)}.snd svg{width:17px;height:17px}}
+@media(max-width:860px){.vid{order:2;margin:16px 0 6px;border-radius:12px;border-width:3px}.duo2{margin:6px auto 40px!important}.snd{font-size:15px;gap:6px;padding:7px 12px 7px 9px;box-shadow:0 3px 0 #B47C08,0 6px 16px rgba(0,0,0,.35)}.snd svg{width:17px;height:17px}}
 @media(prefers-reduced-motion:reduce){.snd{animation:none}}
+
+.duo2{max-width:560px;margin:0 auto 64px}
 </style>
 </head>
 <body data-live-product="takar-khata">
@@ -121,11 +123,11 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
       <div class="pay"><b data-price>₹179</b><a class="btn" data-buy="takar-khata" href="#kena">আমি জীবন বদলাতে চাই</a></div>
       <p class="fine">একবারই টাকা, দুটোই পাবে। UPI বা কার্ডে দাও, সঙ্গে সঙ্গে ডাউনলোড।</p>
     </div>
-    <div class="duo"><a href="#taka"><img src="assets/img/khata/cover.webp" width="840" height="1190" alt="টাকার খাতা, সবার জন্য: আট রকম মানুষ"><span>৮টা বই</span></a><i aria-hidden="true">+</i><a href="#egiye"><img src="assets/img/egiye/cover2.webp" width="840" height="1190" alt="এগিয়ে থাকার খাতা: AI আর ফোন শেখো"><span>বোনাস, সবার জন্য</span></a></div>
+    <div class="vid" id="vid"><video id="vv" autoplay muted loop playsinline preload="auto" poster="assets/video/takar-khata-poster.webp" aria-label="টাকার খাতা: এক মিনিটে পুরোটা">
+      <source src="assets/video/takar-khata-1080.mp4" type="video/mp4" media="(min-width:1400px)"><source src="assets/video/takar-khata-720.mp4" type="video/mp4"></video>
+      <button class="snd" id="snd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>আওয়াজ চালু করো</button></div>
   </div>
-  <div class="vid" id="vid"><video id="vv" autoplay muted loop playsinline preload="auto" poster="assets/video/takar-khata-poster.webp" aria-label="টাকার খাতা: এক মিনিটে পুরোটা">
-    <source src="assets/video/takar-khata-1080.mp4" type="video/mp4" media="(min-width:900px)"><source src="assets/video/takar-khata-720.mp4" type="video/mp4"></video>
-    <button class="snd" id="snd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>আওয়াজ চালু করো</button></div>
+  <div class="duo duo2"><a href="#taka"><img src="assets/img/khata/cover.webp" width="840" height="1190" alt="টাকার খাতা, সবার জন্য: আট রকম মানুষ"><span>৮টা বই</span></a><i aria-hidden="true">+</i><a href="#egiye"><img src="assets/img/egiye/cover2.webp" width="840" height="1190" alt="এগিয়ে থাকার খাতা: AI আর ফোন শেখো"><span>বোনাস, সবার জন্য</span></a></div>
 </div></header>
 <main>
 <section class="jomao" id="jomao"><div class="stg"><div class="wrap">
@@ -175,9 +177,9 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
 </main>
 <footer><div class="wrap"><p>টাকার খাতা শেখার জিনিস। ব্যক্তিগত বিনিয়োগ, কর বা আইনের পরামর্শ নয়। গল্পের মানুষ বানানো, টাকার অঙ্ক আর সুদের হার উদাহরণ। এগিয়ে থাকার খাতায় যে অ্যাপ আর সাইটের নাম আছে, তাদের কারও সঙ্গে sus.lessons-এর যোগ নেই।</p><a href="refund.html">Refund</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div></footer>
 <div class="bar"><div><b data-price>₹179</b><span>৮টা বই + বোনাস</span></div><a class="btn" data-buy="takar-khata" href="#kena">আমি জীবন বদলাতে চাই</a></div>
-<script type="module" src="assets/js/shop.js?v=202612161946"></script>
+<script type="module" src="assets/js/shop.js?v=202612162000"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script type="module" src="assets/js/track.js?v=202612161946"></script>
+<script type="module" src="assets/js/track.js?v=202612162000"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -240,8 +242,9 @@ bs.forEach((b,i)=>b.addEventListener("click",()=>show(i)));show(0)})()
 const on=()=>{v.muted=false;v.currentTime=0;v.loop=false;v.controls=true;v.play();s.hidden=true};
 s.addEventListener("click",on);v.addEventListener("click",()=>{if(v.muted)on()});
 v.addEventListener("ended",()=>{v.muted=true;v.loop=true;v.controls=false;s.hidden=false;v.play()});
-const p=v.play();if(p)p.catch(()=>{});
-new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){if(v.muted)v.play().catch(()=>{})}else if(v.muted)v.pause()})},{threshold:.25}).observe(v)})()
+const go=()=>{if(v.paused&&v.muted)v.play().catch(()=>{})};go();v.addEventListener("loadeddata",go);
+["touchstart","scroll","pointerdown","keydown"].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)go()})})()
 </script>
 </body>
 </html>
