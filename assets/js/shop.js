@@ -1,6 +1,6 @@
 // বিক্রি — Razorpay পপআপ খোলে, পেমেন্টের পর supabase/functions/shop দিয়ে যাচাই করে thanks.html-এ পাঠায়।
 // পাতায় যেকোনো <a data-buy="thalar-hisab"> চাপলেই কাজ করে (পরে তৈরি হওয়া বোতামেও)।
-import { CONFIG } from "./config.js?v=202612161242";
+import { CONFIG } from "./config.js?v=202612161248";
 
 const FN = `${CONFIG.supabaseUrl}/functions/v1/shop`;
 
@@ -72,7 +72,7 @@ function paintPicks(changed) {
     el.textContent = `${bnNum(all.length - on)}টা বাদ, ₹${bnNum(cut)} কম`;
   });
   const keep = pickBox.querySelector("[data-all]");
-  if (keep) keep.textContent = `আটটাই রাখো, ₹${bnNum(fullPrice)}`;
+  if (keep) keep.textContent = `${bnNum(all.length)}টাই রাখো, ₹${bnNum(fullPrice)}`;
   const nudge = pickBox.querySelector("[data-nudge]");
   if (!nudge) return;
   const off = all.filter((x) => !x.checked);
@@ -105,17 +105,6 @@ export function applyPrice(p, worth = 2000) {
       note.hidden = false;
     } else note.hidden = true;
   }
-}
-// [data-gift] → "প্রথম কয়েকজন সঙ্গে আরেকটা বই ফ্রি" (জায়গা না থাকলে লুকোনো)
-let giftShown = false;
-function applyGift(g) {
-  giftShown = !!(g && g.left > 0);
-  document.querySelectorAll("[data-gift]").forEach((el) => {
-    el.hidden = !giftShown;
-    if (!giftShown) return;
-    el.querySelector("[data-gift-left]").textContent = `আর মাত্র ${bnNum(g.left)} জন পাবে`;
-    el.querySelector("[data-gift-worth]").textContent = `₹${g.worth}`;
-  });
 }
 // [data-left] → নিচের বারে "আর মাত্র N জন ₹179-এ" (অফার না থাকলে লুকোনো)
 // [data-sold] → "এখন পর্যন্ত N জন কিনেছেন" (আসল সংখ্যা; SOLD_MIN-এর কম হলে দেখায় না)
@@ -176,7 +165,6 @@ export async function loadPrice(product) {
     const p = await shopCall("price", { product });
     applyPrice(p);
     applySocial(p);
-    applyGift(p.gift);
   } catch {}
 }
 const priced = document.querySelector("[data-live-product]");
@@ -191,14 +179,9 @@ export async function buy(product) {
   try {
     let tz = "";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
-    [order] = await Promise.all([shopCall("order", { product, tz, ...(pickBox?.dataset.picks === product ? { picks: picksOf() } : {}), ...(giftShown ? { gift: true } : {}) }), loadCheckout()]);
-  } catch (e) {
+    [order] = await Promise.all([shopCall("order", { product, tz, ...(pickBox?.dataset.picks === product ? { picks: picksOf() } : {}) }), loadCheckout()]);
+  } catch {
     busy = false;
-    if (e?.code === "gift_gone") {
-      applyGift(null);
-      say("ফ্রি বইটা এইমাত্র অন্য একজন নিয়ে নিয়েছে। ফ্রি বই ছাড়া কিনতে চাইলে আবার বোতাম চাপো।");
-      return;
-    }
     say("পেমেন্ট এখন খোলা গেলো না। একটু পরে আবার চেষ্টা করুন।");
     return;
   }

@@ -5,7 +5,7 @@
 // SUPABASE_URL আর SUPABASE_SERVICE_ROLE_KEY Supabase নিজেই দেয়।
 // ফাইল থাকে private bucket "products"-এ। দাম এখানেই লেখা, সাইট থেকে পাঠানো দাম মানা হয় না।
 //
-//   price    { product }                           → { price, full, early, left, sold, recent, gift? }
+//   price    { product }                           → { price, full, early, left, sold, recent }
 //                                                    (পাতায় এখনকার দাম; sold = মোট বিক্রি, recent = শেষ কয়েকটা বিক্রি
 //                                                     শুধু কতো মিনিট আগে আর কোন দেশ — নাম/ফোন/ইমেইল কখনো যায় না)
 //   order    { product, tz, picks? }               → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
@@ -27,10 +27,7 @@
 type Early = { price: number; slots: number; since: string };
 // একটা জিনিসে আলাদা আলাদা বই থাকলে (books): ক্রেতা বেছে নিতে পারে, বাদ দিলে প্রতিটায় `off` টাকা কম
 type Book = { name: string; file: string };
-// একটা কিনলে প্রথম `slots` জন আরেকটা ফ্রি পাবে (`since`-এর পরের অর্ডার গোনা হয়)।
-// admin → দাম থেকে বদলানো যায়: settings-এর "gift:<slug>" সারি { slots, since }; সারি না থাকলে নিচেরটা চলে।
-type Gift = { product: string; slots: number; since: string };
-const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; off?: number; books?: Book[]; gift?: Gift }> = {
+const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; off?: number; books?: Book[] }> = {
   "thalar-hisab": {
     name: "থালার হিসেব",
     price: 349,
@@ -44,16 +41,16 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
     file: "",
     download: "",
     off: 10,
-    gift: { product: "egiye-thaka", slots: 1, since: "2026-12-16T07:11:00Z" },
     books: [
-      { name: "ছাত্রের বই", file: "1_Chhatro.pdf" },
-      { name: "চাকুরিজীবীর বই", file: "2_Chakurijibi.pdf" },
-      { name: "ক্ষুদ্র ব্যবসায়ীর বই", file: "3_Byabosayi.pdf" },
-      { name: "দোকানদারের বই", file: "4_Dokandar.pdf" },
-      { name: "শ্রমিকের বই", file: "5_Shromik.pdf" },
-      { name: "গৃহবধূর বই", file: "6_Grihobodhu.pdf" },
-      { name: "একা থাকে যারা, তাদের বই", file: "7_Eka.pdf" },
-      { name: "বয়স্কদের বই", file: "8_Boyosko.pdf" },
+      { name: "ছাত্রের বই", file: "takar-khata/1_Chhatro.pdf" },
+      { name: "চাকুরিজীবীর বই", file: "takar-khata/2_Chakurijibi.pdf" },
+      { name: "ক্ষুদ্র ব্যবসায়ীর বই", file: "takar-khata/3_Byabosayi.pdf" },
+      { name: "দোকানদারের বই", file: "takar-khata/4_Dokandar.pdf" },
+      { name: "শ্রমিকের বই", file: "takar-khata/5_Shromik.pdf" },
+      { name: "গৃহবধূর বই", file: "takar-khata/6_Grihobodhu.pdf" },
+      { name: "একা থাকে যারা, তাদের বই", file: "takar-khata/7_Eka.pdf" },
+      { name: "বয়স্কদের বই", file: "takar-khata/8_Boyosko.pdf" },
+      { name: "এগিয়ে থাকার খাতা", file: "egiye-thaka/Egiye_Thakar_Khata.pdf" },
     ],
   },
   "egiye-thaka": {
@@ -185,29 +182,6 @@ async function currentPrice(slug: string) {
   return { price: left > 0 ? e.price : full, full, early: e.price, left };
 }
 
-// ফ্রি বইয়ের জায়গা বাকি থাকলে { product, name, worth, left }, নইলে null।
-// অর্ডার তৈরির সময় জায়গা থাকলে Razorpay-র notes.gift-এ লেখা থাকে, তাই পরে admin সংখ্যা বদলালেও যে পেয়েছে সে পায়।
-async function currentGift(slug: string) {
-  const g = PRODUCTS[slug].gift;
-  if (!g) return null;
-  try {
-    const v = (await db(`settings?key=eq.${encodeURIComponent("gift:" + slug)}&select=value&limit=1`))?.[0]?.value;
-    const slots = v ? Number(v.slots) : g.slots;
-    const since = new Date(v ? v.since : g.since);
-    if (!Number.isInteger(slots) || slots < 1 || slots > 1000 || isNaN(since.getTime())) return null;
-    const used = await db(
-      `orders?product=eq.${encodeURIComponent(slug)}&status=eq.paid&amount=gt.0` +
-        `&created_at=gte.${encodeURIComponent(since.toISOString())}&select=id&limit=${slots}`,
-    );
-    const left = slots - (used?.length ?? 0);
-    if (left < 1) return null;
-    return { product: g.product, name: PRODUCTS[g.product].name, worth: (await currentPrice(g.product)).price, left };
-  } catch (e) {
-    console.error("gift", e);   // অফারের গোলমালে যেন বিক্রি না আটকায়
-    return null;
-  }
-}
-
 // আসল বিক্রি (টাকা দিয়ে, অফার-আনলক বাদ): মোট সংখ্যা আর শেষ ৩ দিনের কয়েকটা
 const RECENT_HOURS = 72;
 function countryOf(tz = "", contact = "") {
@@ -243,16 +217,17 @@ function cleanPicks(v: unknown, count: number): number[] | null {
   return all.filter((n) => set.has(n));
 }
 
-// কোন বইগুলো কেনা হয়েছে আর সঙ্গে ফ্রি কিছু আছে কি না: order() বানানোর সময় Razorpay-র notes.books-এ রাখা থাকে (সার্ভার লেখে, ক্রেতা বদলাতে পারে না)
-async function orderPicks(o: any): Promise<{ picks: number[]; gift: string }> {
+// কোন বইগুলো কেনা হয়েছে: order() বানানোর সময় Razorpay-র notes.books-এ রাখা থাকে (সার্ভার লেখে, ক্রেতা বদলাতে পারে না)
+async function orderPicks(o: any): Promise<number[]> {
   const count = PRODUCTS[o.product].books!.length;
   const all = cleanPicks(undefined, count)!;
-  if (String(o.order_id).startsWith("cpa_")) return { picks: all, gift: "" };
+  if (String(o.order_id).startsWith("cpa_")) return all;
   const { ok, body } = await rzp(`/orders/${encodeURIComponent(o.order_id)}`);
   if (!ok) throw new Error("order notes: " + JSON.stringify(body));
   const raw = body.notes?.books;
-  const gift = String(body.notes?.gift ?? "");
-  return { picks: raw ? cleanPicks(String(raw).split(",").map(Number), count) ?? all : all, gift: PRODUCTS[gift] ? gift : "" };
+  const picks = raw ? cleanPicks(String(raw).split(",").map(Number), count) ?? all : all;
+  // ১৬ ডিসেম্বর ২০২৬-এর "ফ্রি বই" অফারে নেওয়া অর্ডার: ৯ নম্বর বইটা তারও প্রাপ্য
+  return body.notes?.gift === "egiye-thaka" && !picks.includes(9) ? [...picks, 9] : picks;
 }
 
 async function signFile(file: string, download: string, seconds: number) {
@@ -270,8 +245,8 @@ async function signFile(file: string, download: string, seconds: number) {
 async function price(b: any) {
   const slug = str(b.product, 40) || "thalar-hisab";
   if (!PRODUCTS[slug]) return [{ error: "unknown_product" }, 400] as const;
-  const [p, s, gift] = await Promise.all([currentPrice(slug), sales(slug).catch(() => ({ sold: 0, recent: [] })), currentGift(slug)]);
-  return [{ ...p, ...s, gift }, 200] as const;
+  const [p, s] = await Promise.all([currentPrice(slug), sales(slug).catch(() => ({ sold: 0, recent: [] }))]);
+  return [{ ...p, ...s }, 200] as const;
 }
 
 async function order(b: any) {
@@ -283,13 +258,11 @@ async function order(b: any) {
   if (prod.books) {
     const picks = cleanPicks(b.picks, prod.books.length);
     if (!picks) return [{ error: "bad_picks" }, 400] as const;
+    // আগে থেকে খোলা পুরোনো পাতা (৮টা বই + "ফ্রি" ৯ নম্বর): সেখানে যা দেখাচ্ছিল, তা-ই পাক
+    if (b.gift === true && !picks.includes(9)) picks.push(9);
     amount = Math.max(1, amount - (prod.off ?? 0) * (prod.books.length - picks.length));
     notes.books = picks.join(",");
   }
-  const gift = await currentGift(slug);
-  if (gift) notes.gift = gift.product;
-  // পাতায় ফ্রি বই দেখাচ্ছিল, কিন্তু এর মধ্যে অন্য কেউ নিয়ে নিয়েছে: টাকা নেওয়ার আগেই জানাও
-  else if (b.gift === true) return [{ error: "gift_gone" }, 409] as const;
   const { ok, body: o } = await rzp("/orders", {
     method: "POST",
     body: JSON.stringify({
@@ -337,8 +310,8 @@ async function info(b: any) {
   const prod = PRODUCTS[o.product];
   const left = Math.max(0, MAX_DOWNLOADS - o.downloads);
   if (!prod.books) return [{ name: prod.name, left }, 200] as const;
-  const { picks, gift } = await orderPicks(o);
-  return [{ name: prod.name, left, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })), gift: gift ? PRODUCTS[gift].name : "" }, 200] as const;
+  const picks = await orderPicks(o);
+  return [{ name: prod.name, left, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })) }, 200] as const;
 }
 
 async function link(b: any) {
@@ -349,15 +322,10 @@ async function link(b: any) {
   const left = MAX_DOWNLOADS - o.downloads - 1;
   const count = () => db(`orders?id=eq.${o.id}`, { method: "PATCH", body: JSON.stringify({ downloads: o.downloads + 1 }) });
   if (prod.books) {
-    const { picks, gift } = await orderPicks(o);
-    const files = await Promise.all(picks.map(async (n) => {
+    const files = await Promise.all((await orderPicks(o)).map(async (n) => {
       const bk = prod.books![n - 1];
-      return { n, name: bk.name, url: await signFile(`${o.product}/${bk.file}`, bk.file, BOOK_LINK_SECONDS) };
+      return { n, name: bk.name, url: await signFile(bk.file, bk.file.split("/").pop()!, BOOK_LINK_SECONDS) };
     }));
-    if (gift) {
-      const g = PRODUCTS[gift];
-      files.push({ n: 0, name: g.name, url: await signFile(g.file, g.download, BOOK_LINK_SECONDS) });
-    }
     if (files.some((f) => !f.url)) return [{ error: "file_missing" }, 500] as const;
     await count();
     return [{ files, left }, 200] as const;
