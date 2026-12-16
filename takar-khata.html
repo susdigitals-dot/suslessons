@@ -110,6 +110,7 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
 @media(prefers-reduced-motion:reduce){.snd{animation:none}}
 
 .duo2{max-width:560px;margin:0 auto 64px}
+.vf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer}.vf[hidden]{display:none}
 </style>
 </head>
 <body data-live-product="takar-khata">
@@ -123,8 +124,7 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
       <div class="pay"><b data-price>₹179</b><a class="btn" data-buy="takar-khata" href="#kena">আমি জীবন বদলাতে চাই</a></div>
       <p class="fine">একবারই টাকা, দুটোই পাবে। UPI বা কার্ডে দাও, সঙ্গে সঙ্গে ডাউনলোড।</p>
     </div>
-    <div class="vid" id="vid"><video id="vv" autoplay muted loop playsinline preload="auto" poster="assets/video/takar-khata-poster.webp" aria-label="টাকার খাতা: এক মিনিটে পুরোটা">
-      <source src="assets/video/takar-khata-1080.mp4" type="video/mp4" media="(min-width:1400px)"><source src="assets/video/takar-khata-720.mp4" type="video/mp4"></video>
+    <div class="vid" id="vid"><video id="vv" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="assets/video/takar-khata-poster.webp" src="assets/video/takar-khata-preview.mp4" aria-label="টাকার খাতা: এক মিনিটে পুরোটা"></video><img id="vf" class="vf" alt="" hidden>
       <button class="snd" id="snd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>আওয়াজ চালু করো</button></div>
   </div>
   <div class="duo duo2"><a href="#taka"><img src="assets/img/khata/cover.webp" width="840" height="1190" alt="টাকার খাতা, সবার জন্য: আট রকম মানুষ"><span>৮টা বই</span></a><i aria-hidden="true">+</i><a href="#egiye"><img src="assets/img/egiye/cover2.webp" width="840" height="1190" alt="এগিয়ে থাকার খাতা: AI আর ফোন শেখো"><span>বোনাস, সবার জন্য</span></a></div>
@@ -177,9 +177,9 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
 </main>
 <footer><div class="wrap"><p>টাকার খাতা শেখার জিনিস। ব্যক্তিগত বিনিয়োগ, কর বা আইনের পরামর্শ নয়। গল্পের মানুষ বানানো, টাকার অঙ্ক আর সুদের হার উদাহরণ। এগিয়ে থাকার খাতায় যে অ্যাপ আর সাইটের নাম আছে, তাদের কারও সঙ্গে sus.lessons-এর যোগ নেই।</p><a href="refund.html">Refund</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div></footer>
 <div class="bar"><div><b data-price>₹179</b><span>৮টা বই + বোনাস</span></div><a class="btn" data-buy="takar-khata" href="#kena">আমি জীবন বদলাতে চাই</a></div>
-<script type="module" src="assets/js/shop.js?v=202612162000"></script>
+<script type="module" src="assets/js/shop.js?v=202612162005"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script type="module" src="assets/js/track.js?v=202612162000"></script>
+<script type="module" src="assets/js/track.js?v=202612162005"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -238,12 +238,15 @@ img.onload=re;re();document.fonts?.ready.then(re);
 const W=[["৯. ঠিক শব্দে খোঁজা", "১৩. AI অ্যাপ দিয়ে শুরু", "১৬. AI দিয়ে শেখা আর বোঝা", "১৮. Google Docs", "২০. রেজ্যুমে আর চাকরি খোঁজা", "২৭. YouTube থেকে ঠিকভাবে শেখা", "২৮. বিনা পয়সার কোর্স", "২৯. AI-এর সঙ্গে ইংরেজি বলা"], ["২. দুই ধাপের তালা", "১৭. Gmail ঠিকমতো", "১৮. Google Docs", "১৯. Google Sheets-এ হিসেব", "১৫. AI দিয়ে লেখা", "২০. রেজ্যুমে আর চাকরি খোঁজা", "২৯. AI-এর সঙ্গে ইংরেজি বলা", "৩০. ফোনটাকে সামলানো"], ["২৪. WhatsApp Business", "২১. Canva-তে পোস্টার আর কার্ড", "১৯. Google Sheets-এ হিসেব", "২২. ফোনে ভালো ছবি", "২৫. Facebook আর Instagram-এ বেচা", "২৬. অনলাইন বাজারে বিক্রেতা", "৪. UPI নিরাপদে", "১৫. AI দিয়ে লেখা"], ["৪. UPI নিরাপদে", "২৪. WhatsApp Business", "৭. বিল, রিচার্জ, গ্যাস বুকিং", "২২. ফোনে ভালো ছবি", "২৫. Facebook আর Instagram-এ বেচা", "১৯. Google Sheets-এ হিসেব", "২১. Canva-তে পোস্টার আর কার্ড", "৩. ঠকানোর ফোন আর মেসেজ চেনা"], ["৩. ঠকানোর ফোন আর মেসেজ চেনা", "৪. UPI নিরাপদে", "৬. আধার: নামানো আর ঠিক করা", "১০. Google Maps", "১২. বাংলায় লেখা আর বলে লেখা", "২০. রেজ্যুমে আর চাকরি খোঁজা", "৮. ট্রেনের টিকিট আর ডাক্তার দেখানো", "১৩. AI অ্যাপ দিয়ে শুরু"], ["১. ফোনের তালা আর পাসওয়ার্ড", "৩. ঠকানোর ফোন আর মেসেজ চেনা", "১২. বাংলায় লেখা আর বলে লেখা", "১৩. AI অ্যাপ দিয়ে শুরু", "২১. Canva-তে পোস্টার আর কার্ড", "২২. ফোনে ভালো ছবি", "২৪. WhatsApp Business", "১১. Google Lens"], ["১. ফোনের তালা আর পাসওয়ার্ড", "৩. ঠকানোর ফোন আর মেসেজ চেনা", "৭. বিল, রিচার্জ, গ্যাস বুকিং", "৮. ট্রেনের টিকিট আর ডাক্তার দেখানো", "১০. Google Maps", "১৩. AI অ্যাপ দিয়ে শুরু", "৩০. ফোনটাকে সামলানো", "৫. DigiLocker"], ["১. ফোনের তালা আর পাসওয়ার্ড", "৩. ঠকানোর ফোন আর মেসেজ চেনা", "৪. UPI নিরাপদে", "৫. DigiLocker", "৮. ট্রেনের টিকিট আর ডাক্তার দেখানো", "১১. Google Lens", "১২. বাংলায় লেখা আর বলে লেখা", "১৩. AI অ্যাপ দিয়ে শুরু"]],C=[["#1F7A50", "#5B3E8E", "#5B3E8E", "#B8620E", "#B8620E", "#2F7A8A", "#2F7A8A", "#2F7A8A"], ["#A5281B", "#B8620E", "#B8620E", "#B8620E", "#5B3E8E", "#B8620E", "#2F7A8A", "#2F7A8A"], ["#7A5A2A", "#B23A6E", "#B8620E", "#B23A6E", "#7A5A2A", "#7A5A2A", "#A5281B", "#5B3E8E"], ["#A5281B", "#7A5A2A", "#24527A", "#B23A6E", "#7A5A2A", "#B8620E", "#B23A6E", "#A5281B"], ["#A5281B", "#A5281B", "#24527A", "#1F7A50", "#1F7A50", "#B8620E", "#24527A", "#5B3E8E"], ["#A5281B", "#A5281B", "#1F7A50", "#5B3E8E", "#B23A6E", "#B23A6E", "#7A5A2A", "#1F7A50"], ["#A5281B", "#A5281B", "#24527A", "#24527A", "#1F7A50", "#5B3E8E", "#2F7A8A", "#24527A"], ["#A5281B", "#A5281B", "#A5281B", "#24527A", "#24527A", "#1F7A50", "#1F7A50", "#5B3E8E"]],bs=[...document.querySelectorAll(".ask button")];
 const show=i=>{bs.forEach((b,j)=>b.setAttribute("aria-pressed",j==i));$("mine").innerHTML=W[i].map((t,j)=>`<li style="--k:${C[i][j]}">${t}</li>`).join("")};
 bs.forEach((b,i)=>b.addEventListener("click",()=>show(i)));show(0)})()
-;(()=>{const v=document.getElementById("vv"),s=document.getElementById("snd");if(!v)return;
-const on=()=>{v.muted=false;v.currentTime=0;v.loop=false;v.controls=true;v.play();s.hidden=true};
-s.addEventListener("click",on);v.addEventListener("click",()=>{if(v.muted)on()});
-v.addEventListener("ended",()=>{v.muted=true;v.loop=true;v.controls=false;s.hidden=false;v.play()});
-const go=()=>{if(v.paused&&v.muted)v.play().catch(()=>{})};go();v.addEventListener("loadeddata",go);
-["touchstart","scroll","pointerdown","keydown"].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
+;(()=>{const v=document.getElementById("vv"),s=document.getElementById("snd"),f=document.getElementById("vf");if(!v)return;
+const PV="assets/video/takar-khata-preview.mp4",SD="assets/video/takar-khata-sound.mp4";let snd=false;
+const fall=()=>{if(snd)return;if(!f.src)f.src="assets/video/takar-khata-loop.webp";f.hidden=false};
+const go=()=>{if(snd||!v.paused)return;v.muted=true;const p=v.play();if(p)p.then(()=>{f.hidden=true}).catch(e=>{if(e&&e.name==="NotAllowedError")fall()})};
+const on=()=>{snd=true;f.hidden=true;s.hidden=true;v.src=SD;v.muted=false;v.loop=false;v.controls=true;v.play().catch(()=>{})};
+s.addEventListener("click",on);v.addEventListener("click",()=>{if(!snd)on()});f.addEventListener("click",on);
+v.addEventListener("ended",()=>{if(!snd)return;snd=false;v.controls=false;v.src=PV;v.loop=true;s.hidden=false;go()});
+go();v.addEventListener("canplay",go);setTimeout(()=>{if(v.paused&&!snd)fall()},2500);
+["touchstart","pointerdown","scroll","keydown"].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)go()})})()
 </script>
 </body>
