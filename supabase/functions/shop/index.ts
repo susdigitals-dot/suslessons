@@ -27,7 +27,8 @@
 type Early = { price: number; slots: number; since: string };
 // একটা জিনিসে আলাদা আলাদা বই থাকলে (books): ক্রেতা বেছে নিতে পারে, বাদ দিলে প্রতিটায় `off` টাকা কম
 type Book = { name: string; file: string };
-const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; off?: number; books?: Book[] }> = {
+// bonus: যে ক'টা বই-ই নিক, এটা সবার সঙ্গে যায়। closed: আলাদা করে আর বিক্রি হয় না, আগের কেনা থাকলে নামানো যায়।
+const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; off?: number; books?: Book[]; bonus?: Book; closed?: boolean }> = {
   "thalar-hisab": {
     name: "থালার হিসেব",
     price: 349,
@@ -50,12 +51,13 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
       { name: "গৃহবধূর বই", file: "takar-khata/6_Grihobodhu.pdf" },
       { name: "একা থাকে যারা, তাদের বই", file: "takar-khata/7_Eka.pdf" },
       { name: "বয়স্কদের বই", file: "takar-khata/8_Boyosko.pdf" },
-      { name: "এগিয়ে থাকার খাতা", file: "egiye-thaka/Egiye_Thakar_Khata.pdf" },
     ],
+    bonus: { name: "এগিয়ে থাকার খাতা", file: "egiye-thaka/Egiye_Thakar_Khata.pdf" },
   },
   "egiye-thaka": {
     name: "এগিয়ে থাকার খাতা",
     price: 179,
+    closed: true,
     file: "egiye-thaka/Egiye_Thakar_Khata.pdf",
     download: "Egiye_Thakar_Khata.pdf",
   },
@@ -225,9 +227,7 @@ async function orderPicks(o: any): Promise<number[]> {
   const { ok, body } = await rzp(`/orders/${encodeURIComponent(o.order_id)}`);
   if (!ok) throw new Error("order notes: " + JSON.stringify(body));
   const raw = body.notes?.books;
-  const picks = raw ? cleanPicks(String(raw).split(",").map(Number), count) ?? all : all;
-  // ১৬ ডিসেম্বর ২০২৬-এর "ফ্রি বই" অফারে নেওয়া অর্ডার: ৯ নম্বর বইটা তারও প্রাপ্য
-  return body.notes?.gift === "egiye-thaka" && !picks.includes(9) ? [...picks, 9] : picks;
+  return raw ? cleanPicks(String(raw).split(",").map(Number), count) ?? all : all;
 }
 
 async function signFile(file: string, download: string, seconds: number) {
@@ -252,14 +252,12 @@ async function price(b: any) {
 async function order(b: any) {
   const slug = str(b.product, 40);
   const prod = PRODUCTS[slug];
-  if (!prod) return [{ error: "unknown_product" }, 400] as const;
+  if (!prod || prod.closed) return [{ error: "unknown_product" }, 400] as const;
   let { price: amount } = await currentPrice(slug);
   const notes: Record<string, string> = { purpose: "shop", product: slug };
   if (prod.books) {
     const picks = cleanPicks(b.picks, prod.books.length);
     if (!picks) return [{ error: "bad_picks" }, 400] as const;
-    // আগে থেকে খোলা পুরোনো পাতা (৮টা বই + "ফ্রি" ৯ নম্বর): সেখানে যা দেখাচ্ছিল, তা-ই পাক
-    if (b.gift === true && !picks.includes(9)) picks.push(9);
     amount = Math.max(1, amount - (prod.off ?? 0) * (prod.books.length - picks.length));
     notes.books = picks.join(",");
   }
@@ -311,7 +309,7 @@ async function info(b: any) {
   const left = Math.max(0, MAX_DOWNLOADS - o.downloads);
   if (!prod.books) return [{ name: prod.name, left }, 200] as const;
   const picks = await orderPicks(o);
-  return [{ name: prod.name, left, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })) }, 200] as const;
+  return [{ name: prod.name, left, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })), bonus: prod.bonus?.name ?? "" }, 200] as const;
 }
 
 async function link(b: any) {
@@ -326,6 +324,10 @@ async function link(b: any) {
       const bk = prod.books![n - 1];
       return { n, name: bk.name, url: await signFile(bk.file, bk.file.split("/").pop()!, BOOK_LINK_SECONDS) };
     }));
+    if (prod.bonus) {
+      const bk = prod.bonus;
+      files.push({ n: 0, name: bk.name, url: await signFile(bk.file, bk.file.split("/").pop()!, BOOK_LINK_SECONDS) });
+    }
     if (files.some((f) => !f.url)) return [{ error: "file_missing" }, 500] as const;
     await count();
     return [{ files, left }, 200] as const;

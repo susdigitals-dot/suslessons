@@ -100,7 +100,7 @@
       app.innerHTML = `
         <div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
         <h1>ধন্যবাদ! ${esc(info.name)} এখন তোমার।</h1>
-        <p class="muted">${khata ? `তোমার ${bn(info.books.length)}টা বই তৈরি। বোতাম চাপলে প্রতিটার আলাদা লিঙ্ক আসবে।` : egiye ? "নিচের বোতাম চাপলেই PDF-টা নামবে। ৩০টা দক্ষতা, একটাই বই।" : `নিচের বোতাম চাপলেই ZIP ফাইলটা নামবে। ভেতরে ৭টা PDF।`}</p>
+        <p class="muted">${khata ? `তোমার ${bn(info.books.length)}টা বই তৈরি${info.bonus ? `, সঙ্গে বোনাস <b>“${esc(info.bonus)}”</b>` : ""}। বোতাম চাপলে প্রতিটার আলাদা লিঙ্ক আসবে।` : egiye ? "নিচের বোতাম চাপলেই PDF-টা নামবে। ৩০টা দক্ষতা, একটাই বই।" : `নিচের বোতাম চাপলেই ZIP ফাইলটা নামবে। ভেতরে ৭টা PDF।`}</p>
         <button class="btn" id="dl">${DL}</button>
         <div class="list" id="files" style="margin-top:14px"></div>
         <div class="left" id="left">${info.left > 0 ? `আর ${bn(info.left)} বার ডাউনলোড করা যাবে` : ""}</div>
@@ -114,6 +114,7 @@
           <ol>
             ${khata ? `<li><b>নিজের বইটা আগে নামাও।</b> মোবাইলে Files অ্যাপে Downloads খুলে PDF-টায় চাপ দাও।</li>
             <li>আজ শুধু প্রথম গল্পটা পড়ো, আর তার শেষের কাজটা করো।</li>
+            ${info.bonus ? "<li>বোনাস বইটার পাতা ৩ খোলো, <b>“তোমার রাস্তা”</b>। নিজের নামের সারির প্রথম দক্ষতাটা কাল শেখো, পনেরো মিনিট।</li>" : ""}
             ${info.books.length > 1 ? "<li>বাকি বইগুলো যার কাজে লাগবে, তাকে পাঠিয়ে দাও।</li>" : ""}` : egiye ? `<li>মোবাইলে: Files অ্যাপে Downloads খুলে PDF-টায় চাপ দাও।</li>
             <li>প্রথমে পাতা ৩, <b>“তোমার রাস্তা”</b>। নিজের নামের সারির আটটা দক্ষতা আগে।</li>
             <li>আজ শুধু একটা দক্ষতা, পনেরো মিনিট। QR কোড স্ক্যান করতে আর একটা ফোন বা বইটা ছেপে নিলে সুবিধে।</li>` : `<li>মোবাইলে: Files অ্যাপে Downloads খুলে ZIP-এ চাপ দাও, "Extract" করো।</li>
@@ -134,7 +135,7 @@
         try {
           const r = await shopCall("link", { token });
           if (r.files) {
-            document.getElementById("files").innerHTML = r.files.map((f) => `<a href="${esc(f.url)}">${esc(f.name)} · নামাও ↓</a>`).join("") + `<p class="small">লিঙ্কগুলো ১ ঘণ্টা চলবে। পরে আবার বোতামটা চাপলেই নতুন লিঙ্ক আসবে।</p>`;
+            document.getElementById("files").innerHTML = r.files.map((f) => `<a href="${esc(f.url)}">${f.n === 0 ? "বোনাস: " : ""}${esc(f.name)} · নামাও ↓</a>`).join("") + `<p class="small">লিঙ্কগুলো ১ ঘণ্টা চলবে। পরে আবার বোতামটা চাপলেই নতুন লিঙ্ক আসবে।</p>`;
             b.textContent = "নতুন লিঙ্ক আনো ↻";
           } else {
             location.href = r.url;
