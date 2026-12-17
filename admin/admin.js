@@ -1,8 +1,8 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202612162005";
-import { SEED } from "../assets/js/seed.js?v=202612162005";
-import { live, sb } from "../assets/js/data.js?v=202612162005";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612162005";
+import { CONFIG } from "../assets/js/config.js?v=202612171255";
+import { SEED } from "../assets/js/seed.js?v=202612171255";
+import { live, sb } from "../assets/js/data.js?v=202612171255";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612171255";
 
 const app = $("#app");
 let user = null;
@@ -107,6 +107,7 @@ function shell() {
         <button data-view="books">📚 বই</button>
         <button data-view="products">🛍️ দোকান</button>
         <button data-view="messages">📩 মেসেজ</button>
+        <button data-view="bd">🇧🇩 BD খাতা</button>
         <button data-view="orders">🧾 অর্ডার</button>
         <button data-view="prices">💰 দাম</button>
         <button data-view="donations">☕ চা</button>
@@ -129,7 +130,7 @@ function go(v) {
   view = v;
   if (liveCh) sb.removeChannel(liveCh), (liveCh = null);
   $$(".side [data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === v));
-  ({ dashboard, stories: storiesList, books: booksList, products: productsList, messages: messagesList, orders: ordersList, prices: priceForm, donations: donationsList, settings: settingsForm })[v]();
+  ({ dashboard, stories: storiesList, books: booksList, products: productsList, messages: messagesList, bd: bdList, orders: ordersList, prices: priceForm, donations: donationsList, settings: settingsForm })[v]();
 }
 
 const main = () => $("#main");
@@ -633,6 +634,61 @@ async function messagesList() {
     if (!confirm("মেসেজটা মুছে ফেলবে?")) return;
     const { error } = await sb.from("messages").delete().eq("id", b.dataset.delmsg);
     error ? fail(error) : go("messages");
+  }));
+}
+
+// ── বাংলাদেশ থেকে টাকার খাতা: YouTube স্ক্রিনশট রিভিউ (takar-khata-bd.html) ───────────────────────────
+async function bdList() {
+  main().innerHTML = `<div class="skeleton"></div>`;
+  const { data, error } = await sb.from("bd_claims").select("*").order("created_at", { ascending: false }).limit(200);
+  if (error) return fail(error, true);
+  const when = (t) => new Date(t).toLocaleString("bn-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const paths = data.flatMap((c) => c.shots || []);
+  const urls = {};
+  if (paths.length) {
+    const { data: signed } = await sb.storage.from("claims").createSignedUrls(paths, 3600);
+    (signed || []).forEach((x) => x.signedUrl && (urls[x.path] = x.signedUrl));
+  }
+  const dupes = {};
+  data.forEach((c) => (dupes[c.whatsapp] = (dupes[c.whatsapp] || 0) + 1));
+  const wa = (c) => `https://wa.me/${c.whatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent(`নমস্কার ${c.yt_name}, sus.lessons থেকে বলছি। আপনার YouTube স্ক্রিনশট দেখা হয়েছে, ধন্যবাদ! এই নিন আপনার টাকার খাতা:`)}`;
+  const LBL = ["Subscribe", "Like", "Comment"];
+  const STAT = { new: ["off", "রিভিউ বাকি"], sent: ["on", "পাঠানো হয়েছে"], rejected: ["fail", "বাতিল"] };
+  const open = data.filter((c) => c.status === "new").length;
+  main().innerHTML = `
+    <div class="top"><h1>🇧🇩 BD টাকার খাতা</h1><span>${open ? `${num(open)}টা রিভিউ বাকি` : "সব রিভিউ করা হয়েছে ✓"}</span></div>
+    <p class="muted" style="margin:-6px 0 16px">স্ক্রিনশট দেখে ঠিক থাকলে “WhatsApp-এ পাঠাও” চাপো, চ্যাটে খাতার ফাইল দিয়ে দাও, তারপর “✓ পাঠানো হয়েছে”।</p>
+    <div class="msgs">
+      ${data.map((c) => `
+        <div class="panel msg${c.status !== "new" ? " done" : ""}">
+          <div class="msg-head">
+            <b>${esc(c.yt_name)}</b>
+            <a href="${esc(wa(c))}" target="_blank" rel="noopener">${esc(c.whatsapp)}</a>
+            <span class="status ${STAT[c.status][0]}">${STAT[c.status][1]}</span>
+            ${dupes[c.whatsapp] > 1 ? `<span class="status fail">এই নম্বরে ${num(dupes[c.whatsapp])}বার জমা</span>` : ""}
+            <small>${when(c.created_at)} · ${esc(c.tz || "")}</small>
+          </div>
+          ${c.comment ? `<p>কমেন্ট: “${esc(c.comment)}”</p>` : ""}
+          <div class="bd-shots">${(c.shots || []).map((p, i) => urls[p] ? `<a href="${esc(urls[p])}" target="_blank" rel="noopener"><img src="${esc(urls[p])}" alt="" loading="lazy"><span>${LBL[i] || ""}</span></a>` : `<span class="bd-miss">${LBL[i] || ""}: ছবি নেই</span>`).join("")}</div>
+          <div class="acts">
+            <a class="btn btn-gold btn-sm" href="${esc(wa(c))}" target="_blank" rel="noopener">WhatsApp-এ পাঠাও</a>
+            ${c.status !== "sent" ? `<button class="btn btn-ghost btn-sm" data-bd="${c.id}" data-st="sent">✓ পাঠানো হয়েছে</button>` : ""}
+            ${c.status !== "rejected" ? `<button class="btn btn-ghost btn-sm" data-bd="${c.id}" data-st="rejected">✕ বাতিল</button>` : ""}
+            ${c.status !== "new" ? `<button class="btn btn-ghost btn-sm" data-bd="${c.id}" data-st="new">↺ আবার খোলো</button>` : ""}
+            <button class="btn btn-danger btn-sm" data-delbd="${c.id}">মুছুন</button>
+          </div>
+        </div>`).join("") || `<p class="empty">এখনো কেউ জমা দেয়নি</p>`}
+    </div>`;
+  $$("[data-bd]").forEach((b) => (b.onclick = async () => {
+    const { error } = await sb.from("bd_claims").update({ status: b.dataset.st }).eq("id", b.dataset.bd);
+    error ? fail(error) : go("bd");
+  }));
+  $$("[data-delbd]").forEach((b) => (b.onclick = async () => {
+    if (!confirm("এই জমা আর তার স্ক্রিনশট মুছে ফেলবে?")) return;
+    const c = data.find((x) => String(x.id) === b.dataset.delbd);
+    if (c?.shots?.length) await sb.storage.from("claims").remove(c.shots);
+    const { error } = await sb.from("bd_claims").delete().eq("id", c.id);
+    error ? fail(error) : go("bd");
   }));
 }
 

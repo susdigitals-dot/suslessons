@@ -34,6 +34,12 @@ h1,h2{font-weight:800;font-stretch:84%;line-height:1.16;text-wrap:balance}h2{fon
 .list{background:var(--page);color:var(--ink);border-radius:10px;padding:26px 30px;margin:0;list-style:none}.list li{display:flex;gap:12px;padding:8px 0;line-height:1.45}.list li:before{content:"✓";color:var(--pata);font-weight:800}.list .no{color:var(--soft)}.list .no:before{content:"✕";color:var(--lal)}
 .pick{background:var(--page);color:var(--ink);border-radius:10px;padding:26px 28px}.pick h3{font-size:26px}.buy .pick p{color:var(--soft);margin:2px 0 16px}.pl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pl{list-style:none;margin:0;padding:0}.pl li{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;min-height:60px;padding:6px 12px;background:#fff;border:2px solid var(--line);border-radius:10px;font-weight:700;line-height:1.25;overflow:hidden}.pl img{width:46px;height:auto;align-self:end;margin-bottom:-6px}
+.bdm{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(20,12,14,.62);opacity:0;transition:opacity .25s}.bdm.on{opacity:1}
+.bdm>div{position:relative;width:min(100%,440px);background:var(--page);color:var(--ink);border-radius:16px;padding:30px 26px 24px;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:translateY(14px);transition:transform .25s}.bdm.on>div{transform:none}
+.bdm .fl{width:54px;height:36px;border-radius:5px;background:#006a4e;position:relative;margin:0 auto 14px}.bdm .fl::after{content:"";position:absolute;left:15px;top:8px;width:20px;height:20px;border-radius:50%;background:#f42a41}
+.bdm h2{font-size:30px;margin:0 0 8px}.bdm p{color:var(--soft);font-size:18px;line-height:1.5;margin-bottom:20px}.bdm p b{color:var(--ink)}.bdm .btn{width:100%;background:#006a4e;color:#fff;box-shadow:0 4px 0 #00402f}
+.bdm .no{display:block;width:100%;margin-top:12px;background:none;border:0;font:inherit;font-size:17px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+.bdm .x{position:absolute;right:8px;top:6px;width:40px;height:40px;border:0;background:none;font-size:28px;line-height:1;color:var(--soft);cursor:pointer}
 [hidden]{display:none!important}.fine a{color:inherit;text-underline-offset:3px}
 
 
@@ -177,9 +183,30 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
 </main>
 <footer><div class="wrap"><p>টাকার খাতা শেখার জিনিস। ব্যক্তিগত বিনিয়োগ, কর বা আইনের পরামর্শ নয়। গল্পের মানুষ বানানো, টাকার অঙ্ক আর সুদের হার উদাহরণ। এগিয়ে থাকার খাতায় যে অ্যাপ আর সাইটের নাম আছে, তাদের কারও সঙ্গে sus.lessons-এর যোগ নেই।</p><a href="refund.html">Refund</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div></footer>
 <div class="bar"><div><b data-price>₹179</b><span>৮টা বই + বোনাস</span></div><a class="btn" data-buy="takar-khata" href="#kena">আমি জীবন বদলাতে চাই</a></div>
-<script type="module" src="assets/js/shop.js?v=202612162005"></script>
+<!-- বাংলাদেশের ভিজিটর (টাইমজোন Asia/Dhaka, বা টেস্টে ?bd=1): YouTube-এ কাজ করে খাতা পাওয়ার পাতার খবর -->
+<div class="bdm" id="bdm" role="dialog" aria-modal="true" aria-labelledby="bdmH" hidden><div>
+  <button class="x" type="button" data-close aria-label="বন্ধ করুন">×</button>
+  <div class="fl" aria-hidden="true"></div>
+  <h2 id="bdmH">আপনি কি বাংলাদেশ থেকে?</h2>
+  <p>বাংলাদেশ থেকে ভারতীয় পেমেন্ট হয় না। তাহলে <b>টাকার খাতা এভাবে পাবেন</b>: YouTube-এ ছোট্ট কয়েকটা কাজ, আর খাতা চলে যাবে আপনার WhatsApp-এ।</p>
+  <a class="btn" href="takar-khata-bd.html">হ্যাঁ, কীভাবে পাব দেখুন →</a>
+  <button class="no" type="button" data-close>না, আমি ভারত থেকে</button>
+</div></div>
+<script>
+(()=>{const T=/[?&]bd=1\b/.test(location.search);let bd=T,seen="";
+try{bd=bd||Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Dhaka"||localStorage.getItem("sus-geo")==="BD";seen=T?"":sessionStorage.getItem("sl_bdm")||""}catch(e){}
+if(!bd||seen==="in")return;const m=document.getElementById("bdm");let back;
+const open=()=>{back=document.activeElement;m.hidden=false;requestAnimationFrame(()=>m.classList.add("on"));m.querySelector(".btn").focus({preventScroll:true})};
+const close=v=>{m.classList.remove("on");setTimeout(()=>m.hidden=true,250);try{sessionStorage.setItem("sl_bdm",v)}catch(e){}back&&back.focus&&back.focus({preventScroll:true})};
+m.querySelector(".x").addEventListener("click",()=>close("x"));m.querySelector(".no").addEventListener("click",()=>close("in"));
+m.addEventListener("click",e=>{if(e.target===m)close("x")});addEventListener("keydown",e=>{if(e.key==="Escape"&&!m.hidden)close("x")});
+if(!seen)setTimeout(open,900);
+// "কিনুন" চাপলে (যতক্ষণ না "আমি ভারত থেকে" বলছেন) পেমেন্টের বদলে আবার এটাই
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-buy]");if(!b||sessionStorage.getItem("sl_bdm")==="in")return;e.preventDefault();e.stopImmediatePropagation();open()},true)})();
+</script>
+<script type="module" src="assets/js/shop.js?v=202612171255"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script type="module" src="assets/js/track.js?v=202612162005"></script>
+<script type="module" src="assets/js/track.js?v=202612171255"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
