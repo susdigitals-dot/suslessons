@@ -76,8 +76,9 @@ footer{display:flex;gap:18px;justify-content:center;padding:26px 0 40px;font-siz
       <p>লাল <b>Subscribe</b> বোতামে চাপুন। বোতামটা ধূসর হয়ে “Subscribed” লেখা এলে একটা স্ক্রিনশট নিন।</p></li>
     <li><h2>ভিডিওতে Like দিন</h2>
       <p>ভিডিওর নিচের 👍 বোতামে চাপুন। বোতাম ভরাট হয়ে গেলে স্ক্রিনশট নিন।</p></li>
-    <li><h2>কমেন্টে ভালো কিছু লিখুন</h2>
-      <p>ভিডিওটা দেখে কী শিখলেন বা কেমন লাগল, নিজের ভাষায় ভালো কিছু লিখুন। কমেন্টটা পোস্ট হলে স্ক্রিনশট নিন।</p>
+    <li><h2>কমেন্টে টাকার খাতা নিয়ে ভালো কিছু লিখুন</h2>
+      <p><a href="takar-khata.html#taka">টাকার খাতার পাতাগুলো</a> দেখে কী ভালো লাগল, বা কোন বইটা আপনার সবচেয়ে কাজে লাগবে, নিজের ভাষায় লিখুন। কমেন্টটা পোস্ট হলে স্ক্রিনশট নিন।</p>
+      <span class="warn" style="background:var(--bd-soft);color:#0b4d3a">যেমন: “টাকার খাতায় দোকানদারের বইটা দেখে খুব ভালো লাগল, বাকির হিসেবটা আমার সত্যিই দরকার ছিল।”</span>
       <p>টাকার খাতায় সত্যিই অনেক কাজের জিনিস আছে: ৮টা টাকার বই, সঙ্গে AI আর ফোনের ৩০টা দক্ষতার বই। একটু সময় দিলে পুরোটা আপনার।</p></li>
     <li><h2>নিচে ৩টে স্ক্রিনশট আর WhatsApp নম্বর দিন</h2>
       <p>আমরা রিভিউ করব। সব ঠিক থাকলে টাকার খাতা আপনার WhatsApp-এ পাঠানো হবে।</p></li>
@@ -127,6 +128,8 @@ import { CONFIG } from "./assets/js/config.js?v=202612171255";
 const $ = (i) => document.getElementById(i);
 const f = $("f"), err = $("err"), btn = $("go");
 const files = {};
+// এখান থেকে টাকার খাতার পাতায় ফিরলে পপআপ আবার নিজে থেকে খুলবে না (কিনুন চাপলে খুলবে)
+try { if (!sessionStorage.getItem("sl_bdm")) sessionStorage.setItem("sl_bdm", "x"); } catch {}
 
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText("sus.lessons"); $("copy").textContent = "কপি হয়েছে ✓"; }
