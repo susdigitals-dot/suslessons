@@ -31,7 +31,7 @@ Until Supabase is connected, the site shows the sample content from `assets/js/s
 
 ## Selling a PDF bundle (`thalar-hisab.html` → Razorpay → `thanks.html`)
 
-Flow: buy button (`data-buy="thalar-hisab"`, handled by `assets/js/shop.js`) → `shop` function creates a Razorpay order at the price written in `supabase/functions/shop/index.ts` (the site cannot change it) → Razorpay popup → `shop` checks the signature and the payment with Razorpay → `thanks.html?t=<token>` → a 10-minute signed link to the ZIP in the **private** `products` bucket, 10 downloads per order. If the buyer's browser closes mid-way, `razorpay-webhook` still marks the order paid, and `thanks.html` lets them get the link back with the payment ID + the email/phone they paid with. A refund (`refund.processed`) turns the download off. Orders are in the `orders` table.
+Flow: buy button (`data-buy="thalar-hisab"`, handled by `assets/js/shop.js`) → `shop` function creates a Razorpay order at the price written in `supabase/functions/shop/index.ts` (the site cannot change it) → Razorpay popup → `shop` checks the signature and the payment with Razorpay → `thanks.html?t=<token>` → a 10-minute signed link to the ZIP in the **private** `products` bucket, as many downloads as the buyer wants (counted in `orders.downloads`, never blocked). If the buyer's browser closes mid-way, `razorpay-webhook` still marks the order paid, and `thanks.html` lets them get the link back with the payment ID + the email/phone they paid with. A refund (`refund.processed`) turns the download off. Orders are in the `orders` table.
 
 One-time setup:
 1. SQL Editor → run [`supabase/schema.sql`](supabase/schema.sql) again (safe to re-run; adds `orders` and the private `products` bucket).

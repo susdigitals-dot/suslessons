@@ -11,7 +11,7 @@
 //   order    { product, tz }                       → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
 //   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
 //   info     { token }                             → { name, left }
-//   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক, প্রতি অর্ডারে ১০ বার)
+//   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক; যতবার খুশি, downloads শুধু গোনা হয়)
 //                                                    (`books` থাকলে { files: [{ n, name, url }], left }, ১ ঘণ্টার লিঙ্ক)
 //   recover  { payment_id, who }                   → { token }        (who = পেমেন্টের ইমেইল বা ফোন নম্বর)
 //   cpa_start { product, tz }                      → { claim }        (বাংলাদেশ: অফার দিয়ে আনলক, claim যায় locker-এর s1-এ)
@@ -59,7 +59,6 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
     download: "Egiye_Thakar_Khata.pdf",
   },
 };
-const MAX_DOWNLOADS = 10;
 const LINK_SECONDS = 600;
 const BOOK_LINK_SECONDS = 3600;   // কয়েকটা বই একে একে নামাতে সময় লাগে
 
@@ -300,7 +299,7 @@ async function info(b: any) {
   const o = await paidByToken(b);
   if (!o) return [{ error: "not_found" }, 404] as const;
   const prod = PRODUCTS[o.product];
-  const left = Math.max(0, MAX_DOWNLOADS - o.downloads);
+  const left = 999;   // সীমা নেই
   if (!prod.books) return [{ name: prod.name, left }, 200] as const;
   const picks = await orderPicks(o);
   return [{ name: prod.name, left, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })), bonus: prod.bonus?.name ?? "" }, 200] as const;
@@ -309,9 +308,8 @@ async function info(b: any) {
 async function link(b: any) {
   const o = await paidByToken(b);
   if (!o) return [{ error: "not_found" }, 404] as const;
-  if (o.downloads >= MAX_DOWNLOADS) return [{ error: "limit" }, 429] as const;
   const prod = PRODUCTS[o.product];
-  const left = MAX_DOWNLOADS - o.downloads - 1;
+  const left = 999;   // সীমা নেই; পুরোনো পাতার জন্য সংখ্যাটা রাখা
   const count = () => db(`orders?id=eq.${o.id}`, { method: "PATCH", body: JSON.stringify({ downloads: o.downloads + 1 }) });
   if (prod.books) {
     const files = await Promise.all((await orderPicks(o)).map(async (n) => {

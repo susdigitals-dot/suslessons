@@ -19,60 +19,46 @@
     .top img{width:32px;height:32px;border-radius:50%}
     .top a{text-decoration:none;color:inherit;display:flex;align-items:center;gap:10px}
     main{max-width:640px;margin:0 auto;padding:12px 16px 60px}
-    .card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:28px 24px;box-shadow:0 1px 2px rgba(62,34,40,.06),0 10px 30px -12px rgba(62,34,40,.22)}
-    h1{font-size:clamp(26px,5vw,34px);line-height:1.25;margin:0 0 8px;color:var(--maroon)}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:26px 22px;box-shadow:0 1px 2px rgba(62,34,40,.06),0 10px 30px -12px rgba(62,34,40,.22);margin-bottom:16px}
+    h1{font-size:clamp(25px,5vw,32px);line-height:1.25;margin:0 0 6px;color:var(--maroon)}
+    h2{font-size:20px;line-height:1.3;margin:0 0 6px;color:var(--maroon)}
     p{margin:0 0 14px}
     .muted{color:var(--muted)}
-    .ok{width:60px;height:60px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center;margin-bottom:14px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+    .head{display:flex;gap:14px;align-items:flex-start}
+    .ok{flex:none;width:52px;height:52px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
     @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-    .btn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:19px;padding:15px 20px;border-radius:14px;background:var(--red);color:#fff;text-decoration:none;box-shadow:0 8px 20px -8px rgba(184,50,42,.6);transition:transform .15s,background .15s;text-align:center;line-height:1.3}
-    .btn:hover{transform:translateY(-2px);background:#a82b24}
-    .btn:disabled{opacity:.6;cursor:wait;transform:none}
+    .btn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:19px;padding:15px 20px;border-radius:14px;background:var(--red);color:#fff;text-decoration:none;box-shadow:0 8px 20px -8px rgba(184,50,42,.6);text-align:center;line-height:1.3}
+    .btn:disabled{opacity:.6;cursor:wait}
     .btn.alt{background:var(--maroon);box-shadow:none}
     .btn.wa{background:var(--wa);box-shadow:0 8px 20px -8px rgba(31,157,85,.6)}
-    .btn.wa:hover{background:#178a49}
-    .btn.ghost{background:#fff;color:var(--maroon);border:1.5px solid var(--line);box-shadow:none;font-size:17px;padding:12px 16px}
-    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    @media (max-width:420px){.row2{grid-template-columns:1fr}}
-    .left{font-size:15px;color:var(--muted);text-align:center;margin-top:10px}
-
-    /* ধাপ */
-    .steps{list-style:none;padding:0;margin:22px 0 0;counter-reset:st}
-    .step{position:relative;padding:0 0 22px 52px;counter-increment:st}
-    .step:before{content:counter(st,bengali);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
-    .step:not(:last-child):after{content:"";position:absolute;left:17px;top:40px;bottom:4px;width:2px;background:var(--line)}
-    .step.done:before{content:"✓";background:var(--teal)}
-    .step h3{margin:4px 0 4px;font-size:19px;color:var(--maroon);line-height:1.35}
-    .step p{font-size:16.5px;margin-bottom:10px}
-    .hint{font-size:15px;color:var(--muted);margin-top:8px}
+    .link{display:block;margin:10px auto 0;background:none;border:0;font:inherit;font-size:15.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
+    .hint{font-size:15px;color:var(--muted);margin:10px 0 0}
+    .howto{margin:20px 0 22px;padding:0;list-style:none;counter-reset:h}
+    .howto li{position:relative;padding-left:44px;margin-bottom:14px;font-size:17.5px;line-height:1.5;counter-increment:h}
+    .howto li:before{content:counter(h,bengali);position:absolute;left:0;top:-1px;width:30px;height:30px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+    .btn.big{font-size:20px;padding:18px 20px}
 
     /* বইয়ের তালিকা */
-    .files{margin-top:12px}
-    .file{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;margin-bottom:10px}
-    .file b{display:block;font-size:17px;margin-bottom:8px}
-    .file .acts{display:flex;gap:8px;flex-wrap:wrap}
-    .file .acts a,.file .acts button{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;font-size:16px;padding:10px 12px;border-radius:11px;text-decoration:none;cursor:pointer;border:0}
-    .file .get{background:var(--red);color:#fff}
-    .file .share{background:var(--wa);color:#fff}
-    .file .share:disabled{opacity:.7;cursor:wait}
+    .files{margin-top:18px}
+    .file{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 12px 12px 16px;margin-bottom:10px}
+    .file b{flex:1;font-size:17px;line-height:1.35}
+    .file a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:17px;padding:11px 18px;border-radius:11px;text-decoration:none;background:var(--red);color:#fff;min-width:118px}
     .file.got{border-color:#b9dccf;background:#f4faf7}
-    .bonus{background:#fff8e3;border-color:#efdca0}
+    .file.got a{background:var(--teal)}
+    .file.bonus{background:#fff8e3;border-color:#efdca0}
+    .where{margin-top:6px;background:var(--teal-soft);border-radius:12px;padding:10px 14px;font-size:15.5px}
 
-    /* Instagram / Facebook সতর্কতা */
-    .iab{background:#fff3d6;border:2px solid #e8b931;border-radius:20px;padding:20px 20px 18px;margin-bottom:16px}
-    .iab h2{margin:0 0 6px;font-size:21px;line-height:1.3;color:#7a4b00}
-    .iab p{font-size:16.5px;margin-bottom:12px}
-    .iab .or{text-align:center;font-size:14px;color:var(--muted);margin:10px 0}
-    .iab ol{margin:6px 0 0;padding-left:22px;font-size:16.5px}
-    .iab li{margin-bottom:6px}
+    /* Instagram / Facebook */
+    .iab{background:#fff3d6;border:2px solid #e8b931;border-radius:20px;padding:20px;margin-bottom:16px}
+    .iab h2{color:#7a4b00}
+    .iab p{font-size:16.5px}
+    .or{text-align:center;font-size:14px;color:var(--muted);margin:12px 0}
     .dots{display:inline-block;background:#2a1a1d;color:#fff;border-radius:6px;padding:0 7px;font-weight:800;letter-spacing:1px}
 
-    details{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 16px;margin-bottom:8px;font-size:16.5px}
+    details{border-top:1px solid var(--line);padding:12px 2px;font-size:16.5px}
+    details:last-child{border-bottom:1px solid var(--line)}
     summary{cursor:pointer;font-weight:700;color:var(--maroon)}
-    details p,details ol{margin:10px 0 4px}
-    details ol{padding-left:22px}
-    .faq{margin-top:22px}
-    .faq h3{font-size:18px;margin:0 0 10px;color:var(--maroon)}
+    details p{margin:8px 0 2px}
 
     label{display:block;font-weight:600;font-size:16px;margin:14px 0 6px}
     input{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
@@ -91,8 +77,8 @@
   <div class="top"><a href="/"><img src="assets/brand/avatar.jpg" alt="">sus.lessons</a></div>
   <main>
     <div id="iab" hidden></div>
-    <div class="card" id="app" aria-live="polite"><p class="muted">এক মুহূর্ত…</p></div>
-    <p class="help">সব চেষ্টার পরেও না হলে: <a href="https://wa.me/918016215407" target="_blank" rel="noopener" id="helpWa">WhatsApp +91 8016215407</a></p>
+    <div id="app" aria-live="polite"><div class="card"><p class="muted">এক মুহূর্ত…</p></div></div>
+    <p class="help">তাও না হলে: <a href="https://wa.me/918016215407" target="_blank" rel="noopener" id="helpWa">WhatsApp +91 8016215407</a></p>
   </main>
   <footer><a href="contact.html">যোগাযোগ</a><a href="refund.html">Refund</a></footer>
 
@@ -106,14 +92,14 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     const saved = () => { try { return JSON.parse(localStorage.getItem("sl_purchases") || "[]"); } catch { return []; } };
 
-    // লোকাল টেস্ট: localhost-এ ?demo=1 দিলে নকল কেনা দেখায়, ?ua=ig|fb দিলে Instagram/Facebook ভান করে (আসল সাইটে কিছুই বদলায় না)
+    // লোকাল টেস্ট: localhost-এ ?demo=1 দিলে নকল কেনা দেখায়, ?ua=ig|fb|ios দিলে Instagram/Facebook ভান করে (আসল সাইটে কিছুই বদলায় না)
     const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     const DEMO = LOCAL && q.get("demo");
     const shopCall = DEMO ? async (action) => {
-      await new Promise((r) => setTimeout(r, 300));
+      await new Promise((r) => setTimeout(r, 400));
       const books = ["ছাত্রের বই", "চাকুরিজীবীর বই", "ক্ষুদ্র ব্যবসায়ীর বই", "দোকানদারের বই", "শ্রমিকের বই", "গৃহবধূর বই", "একা থাকে যারা, তাদের বই", "বয়স্কদের বই"].map((name, i) => ({ n: i + 1, name }));
-      if (action === "info") return { name: "টাকার খাতা", left: 9, total: 8, books, bonus: "এগিয়ে থাকার খাতা" };
-      if (action === "link") return { files: [...books, { n: 0, name: "এগিয়ে থাকার খাতা" }].map((b) => ({ ...b, url: "assets/brand/avatar.jpg" })), left: 8 };
+      if (action === "info") return { name: "টাকার খাতা", total: 8, books, bonus: "এগিয়ে থাকার খাতা" };
+      if (action === "link") return { files: [...books, { n: 0, name: "এগিয়ে থাকার খাতা" }].map((b) => ({ ...b, url: "assets/brand/avatar.jpg" })) };
       throw Object.assign(new Error("not_found"), { code: "not_found" });
     } : realShopCall;
 
@@ -129,6 +115,7 @@
       : /Snapchat|Line\/|Twitter|TikTok|musical_ly|Bytedance/i.test(UA) ? "এই অ্যাপ"
       : IS_ANDROID && /; wv\)/.test(UA) ? "এই অ্যাপ" : "";
     const IN_APP = !!APP;
+    const BROWSER = IS_IOS ? "Safari" : "Chrome";
 
     const pageLink = (token) => `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}`;
     const chromeIntent = (url) => {
@@ -137,6 +124,7 @@
     };
     const waSelf = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`;
     const WA_ICON = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>`;
+    const WHERE = IS_IOS ? "<b>Files</b> অ্যাপ → <b>Downloads</b>" : "<b>Files</b> / <b>My Files</b> অ্যাপ → <b>Downloads</b>";
 
     async function copyText(text) {
       try { await navigator.clipboard.writeText(text); return true; } catch {}
@@ -148,76 +136,46 @@
       } catch { return false; }
     }
     function copyBtn(el, text) {
+      if (!el) return;
       el.onclick = async () => {
         const old = el.dataset.label || (el.dataset.label = el.textContent);
-        el.textContent = (await copyText(text)) ? "কপি হয়েছে ✓" : "কপি হলো না, ওপরের ঠিকানা-বার থেকে কপি করো";
+        el.textContent = (await copyText(text)) ? "কপি হয়েছে ✓" : "কপি হলো না, ঠিকানা-বার থেকে কপি করো";
         setTimeout(() => (el.textContent = old), 3500);
       };
     }
 
-    // ── Instagram / Facebook-এর ভেতরে খুললে: সবার ওপরে বড় করে বলা ───────────────────────────
+    // ── Instagram / Facebook-এর ভেতরে খুললে সবার ওপরে ───────────────────────────
     function showInAppBox(token) {
       if (!IN_APP) return;
       const box = document.getElementById("iab");
       const url = token ? pageLink(token) : location.href;
-      const waText = token ? `আমার কেনা বইয়ের ডাউনলোড পাতা (এই মেসেজটা মুছবো না):\n${url}` : url;
+      const android = IS_ANDROID || fakeUA === "ig" || fakeUA === "fb";
       box.hidden = false;
       box.innerHTML = `
         <div class="iab">
-          <h2>⚠️ আগে এটা করো: ${esc(APP)}-এর ভেতর থেকে ফাইল নামে না</h2>
-          <p>তুমি পাতাটা ${esc(APP)}-এর ভেতরে খুলেছো। এখানে ডাউনলোড বোতাম চাপলে অনেক ফোনে কিছুই হয় না। চিন্তা নেই, তোমার কেনা ঠিক আছে। পাতাটা ${IS_IOS ? "Safari" : "Chrome"}-এ খুলে নাও, ১০ সেকেন্ডের কাজ:</p>
-          ${IS_ANDROID || fakeUA === "ig" || fakeUA === "fb" ? `
-            <a class="btn alt" href="${esc(chromeIntent(url))}">Chrome-এ খোলো →</a>
-            <p class="hint">বোতাম চাপলে কিছু না হলে: ওপরে ডান দিকের <span class="dots">⋮</span> বা <span class="dots">⋯</span> চাপো → <b>“Open in Chrome”</b> / <b>“Open in external browser”</b> / <b>“ব্রাউজারে খুলুন”</b>।</p>`
-          : `
-            <a class="btn alt" href="${esc(url.replace(/^https:/, "x-safari-https:"))}">Safari-তে খোলো →</a>
-            <p class="hint">বোতাম চাপলে কিছু না হলে নিজে খোলো:</p>
-            <ol>
-              <li>ওপরে ডান দিকের <span class="dots">⋯</span> চাপো</li>
-              <li><b>“Open in external browser”</b> বা <b>“Open in Safari”</b> বা <b>“ব্রাউজারে খুলুন”</b> চাপো</li>
-            </ol>`}
-          <div class="or">— অথবা সবচেয়ে সহজ উপায় —</div>
-          <a class="btn wa" href="${esc(waSelf(waText))}" target="_blank" rel="noopener">${WA_ICON} লিঙ্কটা নিজের WhatsApp-এ পাঠাও</a>
-          <p class="hint">WhatsApp খুললে ওপরে নিজের নাম (<b>“You”</b> / <b>“Message yourself”</b> / <b>“নিজেকে”</b>) বেছে Send করো। তারপর WhatsApp-এ সেই লিঙ্কে চাপ দাও, পাতাটা ${IS_IOS ? "Safari" : "Chrome"}-এ খুলবে, সেখান থেকে নামাও।</p>
-          <button class="btn ghost" type="button" id="iabCopy" style="margin-top:10px">লিঙ্ক কপি করো</button>
+          <h2>${esc(APP)}-এর ভেতরে ফাইল নামে না</h2>
+          <p>পাতাটা ${BROWSER}-এ খোলো, তারপর নামাও। কেনা ঠিক আছে, চিন্তা নেই।</p>
+          ${android
+            ? `<a class="btn alt" href="${esc(chromeIntent(url))}">Chrome-এ খোলো →</a>`
+            : `<a class="btn alt" href="${esc(url.replace(/^https?:/, "x-safari-https:"))}">Safari-তে খোলো →</a>`}
+          <p class="hint">না খুললে: ওপরে ডান কোণে <span class="dots">${android ? "⋮" : "⋯"}</span> চাপো → <b>“Open in ${android ? "Chrome" : "external browser"}”</b></p>
+          <div class="or">অথবা</div>
+          <a class="btn wa" href="${esc(waSelf(`আমার কেনা বই নামানোর লিঙ্ক 👇\n${token ? url + "&w=1" : url}`))}" target="_blank" rel="noopener">${WA_ICON} লিঙ্কটা নিজের WhatsApp-এ পাঠাও</a>
+          <p class="hint">WhatsApp-এ নিজের নাম (“You”) বেছে Send করো, তারপর সেখান থেকে লিঙ্কে চাপ দাও।</p>
         </div>`;
-      copyBtn(document.getElementById("iabCopy"), url);
     }
 
     const ERR = {
       not_found: "এই তথ্যে কোনো কেনা খুঁজে পেলাম না। payment ID আর পেমেন্টের সময় দেওয়া ইমেইল বা ফোন নম্বর আবার মিলিয়ে দেখো।",
       not_captured: "পেমেন্টটা এখনো সম্পূর্ণ হয়নি। কয়েক মিনিট পরে আবার চেষ্টা করো।",
       refunded: "এই অর্ডারের টাকা ফেরত দেওয়া হয়েছে, তাই ডাউনলোড বন্ধ।",
-      limit: "এই অর্ডারে সব ডাউনলোড শেষ। আরো লাগলে WhatsApp-এ মেসেজ করো (+91 8016215407), payment ID সঙ্গে দিও।",
       file_missing: "ফাইলটা এই মুহূর্তে পাওয়া যাচ্ছে না। আমাদের জানাও, সঙ্গে সঙ্গে ঠিক করে দেব।",
       missing: "payment ID (pay_ দিয়ে শুরু) আর ইমেইল বা ফোন নম্বর দুটোই দাও।",
     };
-    const errText = (e) => ERR[e?.code] || "কিছু একটা গোলমাল হলো। ইন্টারনেট দেখে একটু পরে আবার চেষ্টা করো।";
+    const errText = (e) => ERR[e?.code] || "ইন্টারনেট দেখে পাতাটা আবার খোলো।";
 
-    // ফাইল সোজা WhatsApp-এ পাঠানো (Android Chrome / iPhone Safari-তে চলে)। প্রথম চাপে ফাইল আনে, দ্বিতীয় চাপে পাঠায়
-    // (একটা চাপের মধ্যেই আনতে গেলে ব্রাউজার শেয়ার আটকে দেয়)।
-    const CAN_SHARE_FILE = (() => {
-      try { return !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.pdf", { type: "application/pdf" })] }); } catch { return false; }
-    })();
-    function wireShare(btn, f) {
-      let file = null;
-      btn.onclick = async () => {
-        if (file) {
-          try { await navigator.share({ files: [file], title: f.name }); btn.textContent = "পাঠানো হয়েছে ✓"; }
-          catch (e) { if (e.name !== "AbortError") btn.textContent = "হলো না, “নামাও” চাপো"; }
-          return;
-        }
-        btn.disabled = true; btn.textContent = "ফাইল আনছি…";
-        try {
-          const res = await fetch(f.url);
-          if (!res.ok) throw new Error();
-          const blob = await res.blob();
-          file = new File([blob], `${f.name}.pdf`, { type: "application/pdf" });
-          btn.innerHTML = `${WA_ICON} এবার চাপো: পাঠাও`;
-        } catch { btn.textContent = "হলো না, “নামাও” চাপো"; }
-        btn.disabled = false;
-      };
-    }
+    // ডাউনলোড লিঙ্ক ১ ঘণ্টা চলে; পাতা অনেকক্ষণ খোলা থাকলে চাপার সময় নিজেই নতুন লিঙ্ক আনে
+    const FRESH_MS = 45 * 60 * 1000;
 
     async function showToken(token) {
       let info;
@@ -225,121 +183,118 @@
         info = await shopCall("info", { token });
       } catch (e) {
         showInAppBox("");
-        return showRecover("", "এই লিঙ্কে কোনো কেনা পাওয়া গেলো না। পেমেন্ট সবে হয়ে থাকলে এক মিনিট পরে পাতাটা আবার খোলো, অথবা নিচে payment ID দিয়ে খোঁজো।");
+        return showRecover("", e.code === "refunded" ? ERR.refunded : "এই লিঙ্কে কোনো কেনা পাওয়া গেলো না। পেমেন্ট সবে হয়ে থাকলে এক মিনিট পরে পাতাটা আবার খোলো, অথবা নিচে payment ID দিয়ে খোঁজো।");
       }
       rememberToken(token, info.name);
-      showInAppBox(token);
       document.getElementById("helpWa").href = `https://wa.me/918016215407?text=${encodeURIComponent(`নমস্কার, ${info.name} ডাউনলোড করতে সমস্যা হচ্ছে।`)}`;
+      // WhatsApp থেকে খোলা লিঙ্কে w=1 থাকে → সোজা বইয়ের তালিকা। নইলে শুধু “নিজের WhatsApp-এ পাঠাও”।
+      if (q.get("w") || q.get("here")) showBooks(token, info);
+      else showSend(token, info);
+    }
 
+    // ── প্রথম পাতা: একটাই কাজ, লিঙ্কটা নিজের WhatsApp-এ পাঠানো ───────────────────────────
+    function showSend(token, info) {
+      const dl = `${pageLink(token)}&w=1`;
+      const msg = `“${info.name}” নামানোর লিঙ্ক 👇\nএখানে চাপ দাও, একটা একটা করে সব বই নামাও।\n(মেসেজটা মুছবে না, পরে আবার লাগবে)\n\n${dl}`;
+      app.innerHTML = `
+        <div class="card">
+          <div class="head">
+            <div class="ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
+            <h1 style="margin-top:6px">“${esc(info.name)}” এখন তোমার</h1>
+          </div>
+          <ol class="howto">
+            <li>নিচের সবুজ বোতাম চাপো।</li>
+            <li>WhatsApp খুলবে। সবার ওপরে <b>“Message yourself”</b> (বা নিজের নাম) চাপো, তারপর <b>Send</b>।</li>
+            <li>WhatsApp-এ নিজের পাঠানো লিঙ্কে চাপ দাও। একটা একটা করে সব বই নামাতে পারবে।</li>
+          </ol>
+          <a class="btn wa big" href="${esc(waSelf(msg))}" target="_blank" rel="noopener">${WA_ICON} নিজের WhatsApp-এ লিঙ্ক পাঠাও</a>
+          <p class="hint" style="text-align:center">লিঙ্কটা WhatsApp-এ থেকে যাবে। যখন খুশি, যতবার খুশি আবার নামাতে পারবে।</p>
+        </div>
+        <p class="help"><a href="${esc(`${pageLink(token)}&here=1`)}" style="color:var(--muted);font-weight:500">WhatsApp নেই? এখানেই নামাও</a></p>`;
+    }
+
+    // ── বইয়ের তালিকা (WhatsApp-এর লিঙ্ক থেকে খুললে) ───────────────────────────
+    async function showBooks(token, info) {
+      showInAppBox(token);
       const many = !!info.books;
-      const url = pageLink(token);
-      const waText = `আমার “${info.name}” ডাউনলোডের পাতা (এই মেসেজটা মুছবো না, পরে আবার নামাতে লাগবে):\n${url}`;
-      const where = IS_IOS
-        ? `<b>Files</b> অ্যাপ খোলো → <b>Browse</b> → <b>Downloads</b>। (Safari-তে ওপরে ⬇︎ চিহ্নেও পাবে।)`
-        : `<b>Files</b> / <b>My Files</b> / <b>File Manager</b> অ্যাপ খোলো → <b>Downloads</b>। অথবা Chrome-এ <span class="dots">⋮</span> → <b>Downloads</b>।`;
+      const opens = many || info.name !== "থালার হিসেব" ? "PDF-এ চাপ দিলেই খুলবে।" : "ZIP-এ চাপ দিয়ে Extract করো।";
 
       app.innerHTML = `
-        <div class="ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
-        <h1>পেমেন্ট সফল! “${esc(info.name)}” এখন তোমার।</h1>
-        <p class="muted">${many ? `তোমার ${bn(info.books.length)}টা বই${info.bonus ? ` + বোনাস “${esc(info.bonus)}”` : ""} তৈরি।` : "ফাইল তৈরি।"} নিচের ধাপগুলো একে একে করো, কাউকে জিজ্ঞেস করতে হবে না।</p>
-
-        <ol class="steps">
-          <li class="step" id="s1">
-            <h3>এই পাতার লিঙ্ক নিজের WhatsApp-এ পাঠিয়ে রাখো</h3>
-            <p>ফোন বদলালে, ফাইল মুছে গেলে বা পাতা বন্ধ হয়ে গেলে, WhatsApp-এর এই লিঙ্ক থেকেই আবার নামাতে পারবে। তাই এটা আগে।</p>
-            <a class="btn wa" id="waSelf" href="${esc(waSelf(waText))}" target="_blank" rel="noopener">${WA_ICON} নিজের WhatsApp-এ পাঠাও</a>
-            <p class="hint">WhatsApp খুললে কাকে পাঠাবে জিজ্ঞেস করবে। সবার ওপরে নিজের নাম (<b>“You”</b> / <b>“Message yourself”</b> / <b>“নিজেকে”</b>) বেছে Send চাপো। তারপর এই পাতায় ফিরে এসো।</p>
-            <button class="btn ghost" type="button" id="copy" style="margin-top:8px">বা লিঙ্ক কপি করো</button>
-          </li>
-
-          <li class="step" id="s2">
-            <h3>${many ? "বইগুলোর ডাউনলোড বোতাম আনো" : "ডাউনলোড করো"}</h3>
-            <p>${many ? "নিচের বোতাম চাপলে প্রতিটা বইয়ের আলাদা “নামাও” বোতাম আসবে।" : "নিচের বোতাম চাপলেই ফাইল নামতে শুরু করবে।"}</p>
-            <button class="btn" id="dl">${many ? "বইগুলো দেখাও ↓" : "ডাউনলোড করো ↓"}</button>
-            <div class="left" id="left">${info.left > 0 ? `আরো ${bn(info.left)} বার বোতাম চাপা যাবে` : ""}</div>
-            <div id="dlErr"></div>
-          </li>
-
-          ${many ? `<li class="step" id="s3">
-            <h3>যে বই চাও, তার পাশে “নামাও” চাপো</h3>
-            <p>আগে নিজের বইটা নামাও। প্রতিটা আলাদা করে চাপতে হবে।${CAN_SHARE_FILE ? " সবুজ বোতাম চাপলে বইটা সোজা WhatsApp-এ (নিজেকে বা পরিবারকে) পাঠানো যাবে।" : ""}</p>
-            <div class="files" id="files"><p class="small">ওপরের ২ নম্বর বোতাম চাপলে বইগুলো এখানে আসবে।</p></div>
-          </li>` : ""}
-
-          <li class="step" id="s4">
-            <h3>নামানো ফাইল কোথায় পাবে</h3>
-            <p>${where} ${many ? "PDF-এর নামে চাপ দিলেই বই খুলবে।" : info.name === "থালার হিসেব" ? "ZIP-এ চাপ দিয়ে <b>Extract</b> করো, ভেতরে ৭টা PDF।" : "PDF-এর নামে চাপ দিলেই খুলবে।"}</p>
-            <p class="hint">সবচেয়ে নিরাপদ: নামানো PDF-টা WhatsApp-এ নিজেকে পাঠিয়ে রাখো, তাহলে কখনো হারাবে না।</p>
-          </li>
-        </ol>
-
-        <div class="faq">
-          <h3>ডাউনলোডে সমস্যা? এখানে উত্তর আছে</h3>
+        <div class="card">
+          <h1>${many ? "একটা একটা করে নামাও" : `“${esc(info.name)}” নামাও`}</h1>
+          <p class="muted" style="margin:0">${many ? "প্রতিটা বইয়ের পাশে <b>নামাও</b> চাপো। নামলে বোতাম সবুজ হবে।" : "নিচের বোতাম চাপো।"}</p>
+          <div class="files" id="files"><p class="muted">${many ? "বইগুলো আনছি…" : ""}</p></div>
+          <div id="dlErr"></div>
+          <div class="where">নামানো বই পাবে: ${WHERE}। ${opens}</div>
+        </div>
+        <div class="card">
+          <h2>নামছে না?</h2>
           <details${IN_APP ? " open" : ""}><summary>বোতাম চাপলে কিছুই হচ্ছে না</summary>
-            <p>Instagram বা Facebook-এর ভেতর থেকে খুললে এমন হয়। পাতাটা Chrome (iPhone-এ Safari)-এ খোলো:</p>
-            <ol><li>ওপরে ডান দিকের <span class="dots">⋮</span> বা <span class="dots">⋯</span> চাপো</li><li><b>“Open in Chrome”</b> / <b>“Open in external browser”</b> চাপো</li><li>নতুন পাতায় আবার “${many ? "বইগুলো দেখাও" : "ডাউনলোড করো"}” চাপো</li></ol>
-            <p>বা ১ নম্বর ধাপের সবুজ বোতামে লিঙ্কটা নিজের WhatsApp-এ পাঠাও, তারপর WhatsApp থেকে লিঙ্কে চাপ দাও।</p></details>
-          <details><summary>“লিঙ্কের মেয়াদ শেষ” / Error লেখা আসছে</summary>
-            <p>বইয়ের লিঙ্ক ১ ঘণ্টা চলে। এই পাতা আবার খুলে ২ নম্বর বোতাম চাপো, নতুন লিঙ্ক আসবে।</p></details>
+            <p>ওপরে ডান কোণে <span class="dots">⋮</span> বা <span class="dots">⋯</span> চাপো → <b>“Open in ${BROWSER}”</b> / <b>“Open in external browser”</b>, তারপর আবার নামাও।</p></details>
           <details><summary>নামানো হয়েছে, কিন্তু খুঁজে পাচ্ছি না</summary>
-            <p>${where} ফোনের সার্চে <b>pdf</b> লিখেও খুঁজতে পারো।</p></details>
+            <p>${WHERE}। ফোনের সার্চে <b>pdf</b> লিখেও খুঁজতে পারো।</p></details>
           <details><summary>PDF খুলছে না</summary>
-            <p>ফোনে PDF খোলার অ্যাপ না থাকলে Play Store থেকে <b>Google Drive</b> বা <b>Adobe Acrobat Reader</b> (ফ্রি) নামাও, তারপর ফাইলে চাপ দাও। iPhone-এ Files অ্যাপেই খোলে।</p></details>
-          <details><summary>অন্য ফোনে / কম্পিউটারে নামাতে চাই</summary>
-            <p>WhatsApp-এ নিজেকে পাঠানো লিঙ্কটা সেই ফোনে বা WhatsApp Web-এ খোলো, একই পাতা আসবে।</p></details>
-          <details><summary>পাতাটা হারিয়ে ফেলেছি</summary>
-            <p>Razorpay-র রসিদ ইমেইল/SMS-এ <b>payment ID</b> (pay_ দিয়ে শুরু) আছে। <a href="thanks.html">এই পাতায়</a> সেটা আর পেমেন্টের ইমেইল/ফোন দিলেই আবার পাবে।</p></details>
+            <p>Play Store থেকে ফ্রি <b>Google Drive</b> বা <b>Adobe Acrobat Reader</b> নামাও, তারপর ফাইলে চাপ দাও।</p></details>
         </div>`;
 
-      if (info.left <= 0) {
-        document.getElementById("dl").disabled = true;
-        document.getElementById("dlErr").innerHTML = `<div class="err">${ERR.limit}</div>`;
-      }
-      copyBtn(document.getElementById("copy"), url);
-      document.getElementById("waSelf").addEventListener("click", () => document.getElementById("s1").classList.add("done"));
+      const box = document.getElementById("files");
+      const errBox = document.getElementById("dlErr");
+      let got = 0, files = null;
 
-      const DL = many ? "বইগুলো দেখাও ↓" : "ডাউনলোড করো ↓";
-      document.getElementById("dl").onclick = async (e) => {
-        const b = e.currentTarget;
-        b.disabled = true; b.textContent = "তৈরি হচ্ছে…";
-        try {
-          const r = await shopCall("link", { token });
-          document.getElementById("s2").classList.add("done");
-          if (r.files) {
-            const box = document.getElementById("files");
-            box.innerHTML = r.files.map((f, i) => `
-              <div class="file${f.n === 0 ? " bonus" : ""}" data-i="${i}">
-                <b>${f.n === 0 ? "🎁 বোনাস: " : `${bn(i + 1)}. `}${esc(f.name)}</b>
-                <div class="acts">
-                  <a class="get" href="${esc(f.url)}" download>নামাও ↓</a>
-                  ${CAN_SHARE_FILE && !IN_APP ? `<button class="share" type="button">${WA_ICON} WhatsApp-এ পাঠাও</button>` : ""}
-                </div>
-              </div>`).join("") + `<p class="small">লিঙ্কগুলো ১ ঘণ্টা চলবে। পরে লাগলে ২ নম্বর বোতাম আবার চাপো।</p>`;
-            box.querySelectorAll(".file").forEach((el) => {
-              const f = r.files[+el.dataset.i];
-              el.querySelector(".get").addEventListener("click", () => { el.classList.add("got"); document.getElementById("s3").classList.add("done"); });
-              const sh = el.querySelector(".share");
-              if (sh) wireShare(sh, f);
-            });
-            box.scrollIntoView({ behavior: "smooth", block: "start" });
-            b.textContent = "নতুন লিঙ্ক আনো ↻";
-          } else {
-            location.href = r.url;
-            b.textContent = "আবার ডাউনলোড করো ↓";
-          }
-          document.getElementById("left").textContent = r.left > 0 ? `আরো ${bn(r.left)} বার বোতাম চাপা যাবে` : "এটাই শেষবার ছিল";
-          b.disabled = r.left <= 0;
-        } catch (err) {
-          b.textContent = DL; b.disabled = err.code === "limit";
-          document.getElementById("dlErr").innerHTML = `<div class="err">${errText(err)}</div>`;
-        }
-      };
+      async function fetchLinks() {
+        const r = await shopCall("link", { token });
+        got = Date.now();
+        return r;
+      }
+      function showErr(err) { errBox.innerHTML = `<div class="err">${errText(err)}</div>`; }
+
+      if (!many) {
+        // একটা ফাইল: চাপলে তখনই নতুন লিঙ্ক এনে নামায়
+        box.innerHTML = `<button class="btn" id="dl">নামাও ↓</button>`;
+        document.getElementById("dl").onclick = async (e) => {
+          const b = e.currentTarget;
+          b.disabled = true; b.textContent = "নামছে…"; errBox.innerHTML = "";
+          try { location.href = (await fetchLinks()).url; b.textContent = "আবার নামাও ↓"; }
+          catch (err) { b.textContent = "নামাও ↓"; showErr(err); }
+          b.disabled = false;
+        };
+        return;
+      }
+
+      function render() {
+        box.innerHTML = files.map((f, i) => `
+          <div class="file${f.n === 0 ? " bonus" : ""}" data-i="${i}">
+            <b>${f.n === 0 ? "🎁 বোনাস: " : ""}${esc(f.name)}</b>
+            <a href="${esc(f.url)}" download>নামাও ↓</a>
+          </div>`).join("");
+        box.querySelectorAll(".file").forEach((el) => {
+          const a = el.querySelector("a");
+          a.addEventListener("click", async (ev) => {
+            if (Date.now() - got < FRESH_MS) { el.classList.add("got"); a.textContent = "নেমেছে ✓"; return; }
+            ev.preventDefault();
+            a.textContent = "আনছি…";
+            try {
+              files = (await fetchLinks()).files;
+              const f = files[+el.dataset.i];
+              render();
+              location.href = f.url;
+            } catch (err) { a.textContent = "নামাও ↓"; showErr(err); }
+          });
+        });
+      }
+
+      try { files = (await fetchLinks()).files; render(); }
+      catch (err) {
+        box.innerHTML = `<button class="btn" id="retry">আবার চেষ্টা করো ↻</button>`;
+        showErr(err);
+        document.getElementById("retry").onclick = () => location.reload();
+      }
     }
 
     function showRecover(pid, lead) {
       const list = saved();
-      app.innerHTML = `
-        <h1>${pid ? "পেমেন্ট হয়েছে, ডাউনলোডটা নিয়ে নাও" : "কেনা ফাইল আবার নামাও"}</h1>
+      app.innerHTML = `<div class="card">
+        <h1>${pid ? "পেমেন্ট হয়েছে, বইটা নিয়ে নাও" : "কেনা বই আবার নামাও"}</h1>
         <p class="muted">${esc(lead || "Razorpay পেমেন্টের পর যে রসিদ ইমেইল/SMS পেয়েছো, তাতে payment ID (pay_ দিয়ে শুরু) আছে। সেটা আর পেমেন্টে দেওয়া ইমেইল বা ফোন নম্বর লেখো।")}</p>
         ${list.length ? `<div class="list"><p class="small" style="margin-bottom:6px">এই ফোনে আগে কেনা:</p>${list.map((x) => `<a href="thanks.html?t=${esc(x.token)}">${esc(x.name || "কেনা ফাইল")} →</a>`).join("")}</div>` : ""}
         <form id="rec" novalidate>
@@ -348,8 +303,8 @@
           <label for="who">পেমেন্টে দেওয়া ইমেইল বা ফোন নম্বর</label>
           <input id="who" name="who" placeholder="you@example.com বা 98XXXXXXXX" autocomplete="email" required>
           <div id="recErr"></div>
-          <button class="btn alt" style="margin-top:18px" type="submit">ডাউনলোড খুঁজে দাও</button>
-        </form>`;
+          <button class="btn alt" style="margin-top:18px" type="submit">বই খুঁজে দাও</button>
+        </form></div>`;
       document.getElementById("rec").onsubmit = async (e) => {
         e.preventDefault();
         const btn = e.target.querySelector("button");
@@ -358,7 +313,7 @@
           const { token } = await shopCall("recover", { payment_id: e.target.pid.value.trim(), who: e.target.who.value.trim() });
           location.href = `thanks.html?t=${token}`;
         } catch (err) {
-          btn.disabled = false; btn.textContent = "ডাউনলোড খুঁজে দাও";
+          btn.disabled = false; btn.textContent = "বই খুঁজে দাও";
           document.getElementById("recErr").innerHTML = `<div class="err">${errText(err)}</div>`;
         }
       };
