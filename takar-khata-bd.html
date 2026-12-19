@@ -34,6 +34,7 @@ img{max-width:100%;display:block}a{color:inherit}h1,h2,h3,p{margin:0}
 .search{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.search code{font:700 20px/1 "Anek Bangla",sans-serif;background:var(--bg);border:1.5px solid var(--line);border-radius:99px;padding:10px 18px}
 .ch{display:flex;align-items:center;gap:14px;margin-top:12px;background:var(--bg);border-radius:12px;padding:12px 14px}.ch img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}.ch b{font-size:20px}.ch span{display:block;color:var(--soft);font-size:16px;line-height:1.4}
 .vid{margin-top:12px;border-radius:12px;overflow:hidden;border:2px solid var(--line);width:100%;height:auto}
+.clock{display:flex;align-items:center;gap:14px;background:#FFF4D6;color:#6A4600;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:17px;line-height:1.45}.clock b{font-size:26px;font-weight:800;color:var(--lal);font-variant-numeric:tabular-nums;flex:none;min-width:84px;text-align:center}.clock.ok{background:var(--bd-soft);color:#0b4d3a}.clock.ok b{color:var(--pata)}.clock .chip{margin-top:8px}
 .chip{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:16px;border-radius:99px;padding:8px 16px;background:var(--ink);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}.chip.yt{background:var(--yt)}
 .form{background:var(--page);border-radius:16px;padding:28px 24px;margin:10px 0 50px;border:2px solid var(--line)}
 .form h2{font-size:clamp(26px,4vw,32px);font-weight:800;font-stretch:84%;margin-bottom:4px}.form>p{color:var(--soft);margin-bottom:20px}
@@ -70,7 +71,8 @@ footer{display:flex;gap:18px;justify-content:center;padding:26px 0 40px;font-siz
   <ol class="steps">
     <li><h2>YouTube খুলুন, সার্চ করুন sus.profits</h2>
       <p>YouTube অ্যাপ খুলে ওপরের সার্চে লিখুন:</p>
-      <div class="search"><code id="q">sus.profits</code><button class="chip" type="button" id="copy">কপি করুন</button><a class="chip yt" href="https://www.youtube.com/results?search_query=sus.profits" target="_blank" rel="noopener">▶ YouTube-এ খুলুন</a></div></li>
+      <div class="search"><code id="q">sus.profits</code><button class="chip" type="button" id="copy">কপি করুন</button><a class="chip yt" id="open" href="https://www.youtube.com/results?search_query=sus.profits" target="_blank" rel="noopener">▶ YouTube-এ খুলুন</a></div>
+      <span class="warn">⏱ এই বোতামে চাপলেই ১৫ মিনিটের ঘড়ি চালু হবে। ১৫ মিনিটের আগে স্ক্রিনশট জমা দেওয়া যাবে না, তাই ভিডিওটা পুরোটা দেখেই ফিরে আসুন।</span></li>
     <li><h2>এই লোগোর চ্যানেলটা খুঁজুন</h2>
       <p>সার্চের ফলে এই ছবির চ্যানেলটাই বেছে নিন, অন্য কোনোটা নয়:</p>
       <div class="ch"><img src="assets/img/khata/bd_logo.webp" width="142" height="111" alt="sus.profits চ্যানেলের লোগো"><div><b>sus.profits</b><span>সবুজ গোল ব্যাকগ্রাউন্ডে কালো কোট পরা ছেলের ছবি</span></div></div></li>
@@ -78,7 +80,7 @@ footer{display:flex;gap:18px;justify-content:center;padding:26px 0 40px;font-siz
       <p>চ্যানেলে ঢুকে এই ছবির ভিডিওটা খুঁজে শুরু থেকে শেষ পর্যন্ত দেখুন। টেনে এগিয়ে দেবেন না।</p>
       <img class="vid" src="assets/img/khata/bd_video.webp" width="800" height="450" alt="ভিডিওর ছবি: ₹4.5L BIKRI, ₹2L KARZ, মাথায় হাত দিয়ে বসে থাকা দোকানদার" loading="lazy">
       <p>ভিডিও একদম শেষ হলে (টাইমলাইন পুরো ভরা) একটা স্ক্রিনশট নিন।</p>
-      <span class="warn">⚠ পুরোটা না দেখলে PDF পাবেন না। আপনি পুরোটা দেখেছেন কি না, সেটা যাচাই করা হবে।</span></li>
+      <span class="warn">⚠ পুরোটা না দেখলে PDF পাবেন না। টেনে শেষে নিয়ে গিয়ে স্ক্রিনশট নিলেও লাভ নেই: ঘড়ি চালুর ১৫ মিনিট না পেরোলে জমা নেওয়াই হবে না।</span></li>
     <li><h2>ভিডিওতে Like দিন</h2>
       <p>ভিডিওর নিচের 👍 বোতামে চাপুন। বোতাম ভরাট হয়ে গেলে স্ক্রিনশট নিন।</p></li>
     <li><h2>ভালো কিছু একটা কমেন্ট করুন</h2>
@@ -103,6 +105,7 @@ footer{display:flex;gap:18px;justify-content:center;padding:26px 0 40px;font-siz
       <label class="f" for="wa">আপনার WhatsApp নম্বর</label>
       <div class="phone"><span>+880</span><input class="in" id="wa" name="wa" type="tel" inputmode="numeric" placeholder="1XXXXXXXXX" maxlength="16" autocomplete="tel-national" required></div>
       <label class="chk"><input type="checkbox" id="ok" required>আমি sus.profits চ্যানেলের ভিডিওটা পুরোটা দেখেছি, Like করেছি আর কমেন্ট করেছি।</label>
+      <div class="clock" id="clock" aria-live="polite"></div>
       <p class="err" id="err" role="alert" hidden></p>
       <button class="btn" type="submit" id="go">রিভিউয়ের জন্য পাঠান →</button>
     </div>
@@ -118,6 +121,7 @@ footer{display:flex;gap:18px;justify-content:center;padding:26px 0 40px;font-siz
     <h2>জেনে রাখুন</h2>
     <details><summary>কী কী পাব?</summary><p>টাকার খাতার ৮টা বই আর বোনাস “এগিয়ে থাকার খাতা”: সব বাংলা PDF। WhatsApp-এ ফাইল বা লিংক পাঠানো হবে।</p></details>
     <details><summary>কতক্ষণে পাব?</summary><p>প্রতিটা জমা হাতে দেখা হয়, তাই সাধারণত ২৪–৪৮ ঘণ্টা লাগে। একটু দেরি হলে চিন্তা করবেন না।</p></details>
+    <details><summary>১৫ মিনিট অপেক্ষা কেন?</summary><p>ভিডিওটা পুরো দেখতে এতটা সময় লাগে। তাই “YouTube-এ খুলুন” চাপার পর ১৫ মিনিট না হলে জমা দেওয়ার বোতাম চালু হয় না। এই পাতাটা বন্ধ করলেও ঘড়ি চলতে থাকে, একই ফোনে একই ব্রাউজারে ফিরে এলেই হবে।</p></details>
     <details><summary>কখন খাতা পাঠানো হবে না?</summary><p>ভিডিও পুরো না দেখলে, স্ক্রিনশট অন্য কারো বা পুরোনো হলে, কমেন্ট মুছে দিলে, বা একই মানুষ বারবার জমা দিলে।</p></details>
     <details><summary>WhatsApp নম্বর দিয়ে কী করবেন?</summary><p>শুধু খাতা পাঠাতে। নম্বর কাউকে দেওয়া হয় না, বিজ্ঞাপনের মেসেজও যাবে না।</p></details>
     <details><summary>সমস্যা হলে?</summary><p><a href="https://wa.me/918016215407" target="_blank" rel="noopener">WhatsApp-এ লিখুন</a>।</p></details>
@@ -134,7 +138,54 @@ const files = {};
 // এখান থেকে টাকার খাতার পাতায় ফিরলে পপআপ আবার নিজে থেকে খুলবে না (কিনুন চাপলে খুলবে)
 try { if (!sessionStorage.getItem("sl_bdm")) sessionStorage.setItem("sl_bdm", "x"); } catch {}
 
+const WAIT = 15 * 60 * 1000, PAD = 20 * 1000;   // ১৫ মিনিট (+২০ সেকেন্ড, সার্ভারের ঘড়ির সঙ্গে মিল রাখতে)
+let sbc = null;
+const client = () => sbc || (window.supabase && (sbc = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey)));
+let start = null;
+try { start = JSON.parse(localStorage.getItem("sl_bd_start") || "null"); } catch {}
+
+// ঘড়ি চালু: সার্ভারে একটা start সারি (সময় সার্ভার দেয়), ফোনে id আর সময় রাখা
+async function begin() {
+  if (start && start.ok) return;
+  if (!start) {
+    const id = crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
+    start = { id, t: Date.now(), ok: false };
+  }
+  try { localStorage.setItem("sl_bd_start", JSON.stringify(start)); } catch {}
+  tick();
+  const c = client(); if (!c) return;
+  const { error } = await c.from("bd_starts").insert({ id: start.id });
+  if (!error || error.code === "23505") { start.ok = true; try { localStorage.setItem("sl_bd_start", JSON.stringify(start)); } catch {} }
+}
+window.addEventListener("load", () => { if (start && !start.ok) begin(); });
+
+const mmss = (ms) => { const x = Math.ceil(ms / 1000); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`; };
+const bn = (t) => t.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+function tick() {
+  const box = $("clock");
+  if (!start) {
+    box.className = "clock";
+    box.innerHTML = `<div>আগে ওপরের ১ নম্বর ধাপে <b style="font-size:inherit;min-width:0;color:inherit">“YouTube-এ খুলুন”</b> চাপুন। তারপর ১৫ মিনিট পরে এখানে জমা দিতে পারবেন।<br><button class="chip yt" type="button" id="open2">▶ YouTube-এ খুলুন</button></div>`;
+    $("open2").onclick = () => { begin(); window.open($("open").href, "_blank", "noopener"); };
+    btn.disabled = true; btn.textContent = "আগে ভিডিওটা দেখুন";
+    return;
+  }
+  const left = start.t + WAIT + PAD - Date.now();
+  if (left > 0) {
+    box.className = "clock";
+    box.innerHTML = `<b>${bn(mmss(left))}</b><div>মিনিট পরে জমা দিতে পারবেন। এর মধ্যে ভিডিওটা পুরোটা দেখে Like আর কমেন্ট করে আসুন।</div>`;
+    btn.disabled = true; btn.textContent = `আর ${bn(mmss(left))} অপেক্ষা করুন`;
+  } else {
+    box.className = "clock ok";
+    box.innerHTML = `<b>✓</b><div>১৫ মিনিট হয়ে গেছে। এবার স্ক্রিনশট দিয়ে জমা দিন।</div>`;
+    if (btn.textContent !== "পাঠানো হচ্ছে…") { btn.disabled = false; btn.textContent = "রিভিউয়ের জন্য পাঠান →"; }
+  }
+}
+tick(); setInterval(tick, 1000);
+
+$("open").addEventListener("click", begin);
 $("copy").onclick = async () => {
+  begin();
   try { await navigator.clipboard.writeText("sus.profits"); $("copy").textContent = "কপি হয়েছে ✓"; }
   catch { getSelection().selectAllChildren($("q")); }
 };
@@ -172,11 +223,13 @@ f.addEventListener("submit", async (e) => {
   if (!yt) return show("YouTube-এ আপনার নামটা লিখুন");
   if (!/^1[3-9]\d{8}$/.test(wa)) return show("ঠিক WhatsApp নম্বর দিন, যেমন 01712345678");
   if (!$("ok").checked) return show("ওপরের ঘরে টিক দিন");
+  if (!start || Date.now() < start.t + WAIT + PAD) return show("১৫ মিনিট এখনও হয়নি। ভিডিওটা পুরোটা দেখে আসুন।");
   if (!window.supabase) return show("পাতাটা পুরো লোড হয়নি, একবার রিফ্রেশ করুন");
   btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…"; err.hidden = true;
   try {
-    const sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
-    const id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
+    const sb = client();
+    if (!start.ok) { await begin(); if (!start.ok) throw new Error("start not saved"); }
+    const id = start.id;
     const shots = [];
     for (const k of ["end", "like", "comment"]) {
       const b = files[k], ext = b.type === "image/png" ? "png" : b.type === "image/webp" ? "webp" : "jpg";
@@ -186,15 +239,18 @@ f.addEventListener("submit", async (e) => {
       shots.push(path);
     }
     let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
-    const { error } = await sb.from("bd_claims").insert({ yt_name: yt, whatsapp: "+880" + wa, comment: cm, shots, tz });
+    const { error } = await sb.from("bd_claims").insert({ yt_name: yt, whatsapp: "+880" + wa, comment: cm, shots, tz, start_id: start.id });
     if (error) throw error;
     $("doneWa").textContent = "+880 " + wa;
     $("body").hidden = true; $("done").hidden = false;
     $("done").scrollIntoView({ block: "center", behavior: "smooth" });
-    try { localStorage.setItem("sl_bd_claim", Date.now()); } catch {}
+    try { localStorage.setItem("sl_bd_claim", Date.now()); localStorage.removeItem("sl_bd_start"); } catch {}
   } catch (x) {
     console.error(x);
     btn.disabled = false; btn.textContent = "রিভিউয়ের জন্য পাঠান →";
+    const m = String(x && x.message || "");
+    if (/bd_too_early/.test(m)) return show("১৫ মিনিট এখনও হয়নি। ভিডিওটা পুরোটা দেখে একটু পরে আবার চেষ্টা করুন।");
+    if (/bd_no_start|duplicate|23505/.test(m)) { try { localStorage.removeItem("sl_bd_start"); } catch {} start = null; tick(); return show("ঘড়িটা নতুন করে চালু করতে হবে: “YouTube-এ খুলুন” চেপে ভিডিওটা দেখে ১৫ মিনিট পরে জমা দিন।"); }
     show("পাঠানো গেল না। নেট দেখে আবার চেষ্টা করুন, না হলে WhatsApp-এ লিখুন।");
   }
 });

@@ -1,8 +1,8 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202612191337";
-import { SEED } from "../assets/js/seed.js?v=202612191337";
-import { live, sb } from "../assets/js/data.js?v=202612191337";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612191337";
+import { CONFIG } from "../assets/js/config.js?v=202612191611";
+import { SEED } from "../assets/js/seed.js?v=202612191611";
+import { live, sb } from "../assets/js/data.js?v=202612191611";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612191611";
 
 const app = $("#app");
 let user = null;
@@ -667,7 +667,7 @@ async function bdList() {
             <a href="${esc(wa(c))}" target="_blank" rel="noopener">${esc(c.whatsapp)}</a>
             <span class="status ${STAT[c.status][0]}">${STAT[c.status][1]}</span>
             ${dupes[c.whatsapp] > 1 ? `<span class="status fail">এই নম্বরে ${num(dupes[c.whatsapp])}বার জমা</span>` : ""}
-            <small>${when(c.created_at)} · ${esc(c.tz || "")}</small>
+            <small>${when(c.created_at)} · ${esc(c.tz || "")}${c.watch_secs ? ` · ⏱ খোলার ${num(Math.round(c.watch_secs / 60))} মিনিট পরে জমা` : ""}</small>
           </div>
           ${c.comment ? `<p>কমেন্ট: “${esc(c.comment)}”</p>` : ""}
           <div class="bd-shots">${(c.shots || []).map((p, i) => urls[p] ? `<a href="${esc(urls[p])}" target="_blank" rel="noopener"><img src="${esc(urls[p])}" alt="" loading="lazy"><span>${lbl(p, i)}</span></a>` : `<span class="bd-miss">${lbl(p, i)}: ছবি নেই</span>`).join("")}</div>
