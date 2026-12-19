@@ -1,8 +1,8 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202612191213";
-import { SEED } from "../assets/js/seed.js?v=202612191213";
-import { live, sb } from "../assets/js/data.js?v=202612191213";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612191213";
+import { CONFIG } from "../assets/js/config.js?v=202612191337";
+import { SEED } from "../assets/js/seed.js?v=202612191337";
+import { live, sb } from "../assets/js/data.js?v=202612191337";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612191337";
 
 const app = $("#app");
 let user = null;
@@ -653,6 +653,7 @@ async function bdList() {
   data.forEach((c) => (dupes[c.whatsapp] = (dupes[c.whatsapp] || 0) + 1));
   const wa = (c) => `https://wa.me/${c.whatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent(`নমস্কার ${c.yt_name}, sus.lessons থেকে বলছি। আপনার YouTube স্ক্রিনশট দেখা হয়েছে, ধন্যবাদ! এই নিন আপনার টাকার খাতা:`)}`;
   const LBL = ["Subscribe", "Like", "Comment"];
+  const lbl = (p, i) => ({ end: "ভিডিও শেষ", sub: "Subscribe", like: "Like", comment: "Comment" })[(p.split("/").pop() || "").split(".")[0]] || LBL[i] || "";
   const STAT = { new: ["off", "রিভিউ বাকি"], sent: ["on", "পাঠানো হয়েছে"], rejected: ["fail", "বাতিল"] };
   const open = data.filter((c) => c.status === "new").length;
   main().innerHTML = `
@@ -669,7 +670,7 @@ async function bdList() {
             <small>${when(c.created_at)} · ${esc(c.tz || "")}</small>
           </div>
           ${c.comment ? `<p>কমেন্ট: “${esc(c.comment)}”</p>` : ""}
-          <div class="bd-shots">${(c.shots || []).map((p, i) => urls[p] ? `<a href="${esc(urls[p])}" target="_blank" rel="noopener"><img src="${esc(urls[p])}" alt="" loading="lazy"><span>${LBL[i] || ""}</span></a>` : `<span class="bd-miss">${LBL[i] || ""}: ছবি নেই</span>`).join("")}</div>
+          <div class="bd-shots">${(c.shots || []).map((p, i) => urls[p] ? `<a href="${esc(urls[p])}" target="_blank" rel="noopener"><img src="${esc(urls[p])}" alt="" loading="lazy"><span>${lbl(p, i)}</span></a>` : `<span class="bd-miss">${lbl(p, i)}: ছবি নেই</span>`).join("")}</div>
           <div class="acts">
             <a class="btn btn-gold btn-sm" href="${esc(wa(c))}" target="_blank" rel="noopener">WhatsApp-এ পাঠাও</a>
             ${c.status !== "sent" ? `<button class="btn btn-ghost btn-sm" data-bd="${c.id}" data-st="sent">✓ পাঠানো হয়েছে</button>` : ""}
