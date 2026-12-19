@@ -1,6 +1,6 @@
-import { getSettings, listStories } from "./data.js?v=202612171255";
-import "./track.js?v=202612171255";
-import { $, esc, chrome, storyCard } from "./ui.js?v=202612171255";
+import { getSettings, listStories } from "./data.js?v=202612191159";
+import "./track.js?v=202612191159";
+import { $, esc, chrome, storyCard } from "./ui.js?v=202612191159";
 
 const tag = new URLSearchParams(location.search).get("tag") || "";
 

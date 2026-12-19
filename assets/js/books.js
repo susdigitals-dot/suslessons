@@ -1,6 +1,6 @@
-import { getSettings, listBooks } from "./data.js?v=202612171255";
-import "./track.js?v=202612171255";
-import { $, chrome, bookCard } from "./ui.js?v=202612171255";
+import { getSettings, listBooks } from "./data.js?v=202612191159";
+import "./track.js?v=202612191159";
+import { $, chrome, bookCard } from "./ui.js?v=202612191159";
 
 const show = new URLSearchParams(location.search).get("show") || "";
 const settings = await getSettings();
