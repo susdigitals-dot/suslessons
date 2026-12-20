@@ -1,8 +1,8 @@
 // বাড়ির প্ল্যান: হিরোর বাড়ি, জমির লাইভ ছবি, ৫ ধাপের ফর্ম, আর পেমেন্ট (shop function → Razorpay)।
 // দাম আসলে ঠিক হয় supabase/functions/shop/index.ts-এ ("barir-plan"); এখানকার দাম শুধু সার্ভার না পেলে দেখানোর জন্য।
 // দাম বদলালে দু'জায়গাতেই বদলাও।
-import { shopCall, buy, inBangladesh } from "./shop.js?v=202612201839";
-import { LET, bn, area, clockwise, sides, sideDir, tangled, solve, toText, fit, px, ft, upright, drawPlan, NORTH } from "./plot.js?v=202612201839";
+import { shopCall, buy, inBangladesh } from "./shop.js?v=202612201847";
+import { LET, bn, area, clockwise, sides, sideDir, tangled, solve, toText, fit, px, ft, upright, drawPlan, NORTH } from "./plot.js?v=202612201847";
 
 const PRODUCT = "barir-plan";
 let TIERS = { 1: 2000, 2: 2500, 3: 3000, 4: 3500 };   // এখন কত তলা হবে → দাম
@@ -417,3 +417,15 @@ shopCall("price", { product: PRODUCT }).then((p) => {
   ADDONS.forEach((a) => { if (p.addons?.[a.id]) a.price = p.addons[a.id].price; });
   refresh();
 }).catch(() => {});
+
+// ── ভিডিও: আগে আওয়াজ ছাড়া ছোট ফাইল চলে, বোতাম চাপলে আওয়াজ সহ শুরু থেকে (টাকার খাতার পাতার মতোই)
+(()=>{const v=document.getElementById("vv"),s=document.getElementById("snd"),f=document.getElementById("vf");if(!v)return;
+const PV="assets/video/barir-plan-preview.mp4",SD="assets/video/barir-plan-sound.mp4";let snd=false;
+const fall=()=>{if(snd)return;if(!f.src)f.src="assets/video/barir-plan-loop.webp";f.hidden=false};
+const go=()=>{if(snd||!v.paused)return;v.muted=true;const p=v.play();if(p)p.then(()=>{f.hidden=true}).catch(e=>{if(e&&e.name==="NotAllowedError")fall()})};
+const on=()=>{snd=true;f.hidden=true;s.hidden=true;v.src=SD;v.muted=false;v.loop=false;v.controls=true;v.play().catch(()=>{})};
+s.addEventListener("click",on);v.addEventListener("click",()=>{if(!snd)on()});f.addEventListener("click",on);
+v.addEventListener("ended",()=>{if(!snd)return;snd=false;v.controls=false;v.src=PV;v.loop=true;s.hidden=false;go()});
+go();v.addEventListener("canplay",go);setTimeout(()=>{if(v.paused&&!snd)fall()},2500);
+["touchstart","pointerdown","scroll","keydown"].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)go()})})();
