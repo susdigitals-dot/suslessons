@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
 <script>if(matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&]motion=1\b/.test(location.search))document.documentElement.classList.add("calm")</script>
-<link rel="stylesheet" href="assets/css/barir-plan.css?v=202612201651">
+<link rel="stylesheet" href="assets/css/barir-plan.css?v=202612201839">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -162,9 +162,11 @@
 
         <fieldset data-step>
           <legend>জমিটা কেমন?</legend>
-          <div class="q first"><span id="l-shape">কোনটার মতো?</span><div class="chips" role="radiogroup" aria-labelledby="l-shape" id="shapes"></div></div>
-          <div class="q"><span>কোন পাশ কত ফুট?</span><div class="sides" id="sides"></div><p class="hint" id="size" aria-live="polite"></p></div>
-          <div class="q"><span id="l-road">রাস্তা জমির কোন দিকে?</span><div class="chips" role="radiogroup" aria-labelledby="l-road" data-dirs="road"></div></div>
+          <div class="q first"><span id="l-how">জমির মাপ কীভাবে দেবে?</span><div class="how" role="radiogroup" aria-labelledby="l-how" id="how"></div></div>
+          <p class="later" id="later" aria-live="polite" hidden></p>
+          <div class="q" data-here><span id="l-shape">কোনটার মতো?</span><div class="chips" role="radiogroup" aria-labelledby="l-shape" id="shapes"></div></div>
+          <div class="q" data-here><span>কোন পাশ কত ফুট?</span><div class="sides" id="sides"></div><p class="hint" id="size" aria-live="polite"></p></div>
+          <div class="q"><span id="l-road">রাস্তা জমির কোন দিকে? <small id="roadNote" hidden>জানা না থাকলে ফাঁকা রাখো</small></span><div class="chips" role="radiogroup" aria-labelledby="l-road" data-dirs="road"></div></div>
           <div class="q"><span id="l-face">বাড়ির মুখ কোন দিকে চাও?</span><div class="chips" role="radiogroup" aria-labelledby="l-face" data-dirs="face" data-any="তোমরা বলে দাও"></div></div>
         </fieldset>
 
@@ -200,7 +202,7 @@
           <label>আনুমানিক বাজেট<select name="budget"><option value="">এখনও ঠিক করিনি</option><option>১০ লাখের মধ্যে</option><option>১০ থেকে ২০ লাখ</option><option>২০ থেকে ৩৫ লাখ</option><option>৩৫ লাখের বেশি</option></select></label>
           <label>আর কিছু বলার আছে? <small>(না লিখলেও চলবে)</small><textarea name="note" rows="3" maxlength="600" placeholder="যেমন: মা সিঁড়ি ভাঙতে পারেন না, নিচেই একটা ঘর চাই"></textarea></label>
           <div class="bill" id="bill"></div>
-          <div class="worth"><h3>বেশি লাগছে?</h3><p>প্ল্যান হাতে না থাকলে এর কয়েক গুণ টাকা বেরিয়ে যেতে পারে। একটা দেওয়াল ভেঙে আবার গাঁথা, আন্দাজে কেনা বাড়তি রড, প্লাস্টার কেটে তার বসানো। আর ভিত বা রড কম পড়লে বাড়িটাই কমজোরি থেকে যেতে পারে, সেটা পরে টাকা দিয়েও সব সময় ঠিক হয় না।</p><p class="when"><b>২৪ ঘণ্টার মধ্যে</b> সব প্ল্যান তোমার WhatsApp-এ চলে যাবে।</p></div>
+          <div class="worth"><h3>বেশি লাগছে?</h3><p>প্ল্যান হাতে না থাকলে এর কয়েক গুণ টাকা বেরিয়ে যেতে পারে। একটা দেওয়াল ভেঙে আবার গাঁথা, আন্দাজে কেনা বাড়তি রড, প্লাস্টার কেটে তার বসানো। আর ভিত বা রড কম পড়লে বাড়িটাই কমজোরি থেকে যেতে পারে, সেটা পরে টাকা দিয়েও সব সময় ঠিক হয় না।</p><p class="when" id="when"><b>২৪ ঘণ্টার মধ্যে</b> সব প্ল্যান তোমার WhatsApp-এ চলে যাবে।</p></div>
           <div class="free2"><b>২ বার</b><p><strong>পছন্দ না হলে ফ্রিতে বদলে দেব</strong>প্ল্যান মনের মতো না হলে বা কোথাও সমস্যা থাকলে দু’বার পর্যন্ত বদল করাতে পারবে। আলাদা টাকা লাগবে না।</p></div>
           <label class="agree"><input type="checkbox" name="agree"><span>তথ্যগুলো ঠিক আছে। এগুলো আমার প্ল্যান বানানোর কাজে ব্যবহার করতে পারো। <a href="terms.html" target="_blank">Terms</a>, <a href="refund.html" target="_blank">Refund</a>, <a href="privacy.html" target="_blank">Privacy</a></span></label>
         </fieldset>
@@ -216,6 +218,7 @@
   <div class="wrap">
     <h2>যা জানতে চাইবে</h2>
     <details><summary>কত টাকা লাগবে?</summary><p>বাড়ি কত তলার আর সঙ্গে কী কী নিচ্ছ, তার ওপর। ফর্মের শেষ ধাপে পুরো হিসেব দেখাবে, টাকা দেওয়ার আগেই।</p></details>
+    <details><summary>জমির মাপ জানি না, আঁকতেও পারি না। তাহলে?</summary><p>অসুবিধে নেই। ফর্মের শুরুতেই “মাপ জানি না” বা “খাতায় এঁকে পাঠাব” বেছে নাও। বাকি উত্তর দিয়ে অর্ডার করো, মাপ বা খাতার ছবিটা পরে WhatsApp-এ পাঠিয়ে দিও। মাপ হাতে পাওয়ার ২৪ ঘণ্টার মধ্যে প্ল্যান চলে যাবে।</p></details>
     <details><summary>টাকা দেওয়ার পরে কী হবে?</summary><p>তোমার উত্তরগুলো আমাদের কাছে চলে আসবে। ২৪ ঘণ্টার মধ্যে প্ল্যানগুলো PDF হয়ে তোমার WhatsApp-এ যাবে। কিছু বোঝার বাকি থাকলে তার আগে ওখানেই জিজ্ঞেস করব।</p></details>
     <details><summary>প্ল্যান পছন্দ না হলে?</summary><p>কী বদলাতে চাও WhatsApp-এ লিখে দাও। দু’বার পর্যন্ত বদল ফ্রি।</p></details>
     <details><summary>জমির ঠিক মাপ জানি না, তাহলে?</summary><p>আকারটা এঁকে কাছাকাছি মাপ লিখে দাও। আঁকা শুরুর আগে দলিল, পর্চা বা ফিতে ধরে মাপটা মিলিয়ে নিতে হবে।</p></details>
@@ -230,9 +233,9 @@
 <footer><div class="wrap"><p>পাতার সব ছবি বোঝানোর জন্য আঁকা, মেপে বাড়ি করার জন্য নয়।</p><a href="https://wa.me/918016215407" target="_blank" rel="noopener">WhatsApp</a><a href="refund.html">Refund</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div></footer>
 <div class="dock" id="dock"><a class="btn" href="#form">স্বপ্নের বাড়ির নির্ভুল প্ল্যান চাই</a></div>
 
-<script type="module" src="assets/js/barir-plan.js?v=202612201651"></script>
-<script type="module" src="assets/js/barir-motion.js?v=202612201651"></script>
+<script type="module" src="assets/js/barir-plan.js?v=202612201839"></script>
+<script type="module" src="assets/js/barir-motion.js?v=202612201839"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script type="module" src="assets/js/track.js?v=202612201651"></script>
+<script type="module" src="assets/js/track.js?v=202612201839"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 // বাড়ির প্ল্যান: হিরোর বাড়ি, জমির লাইভ ছবি, ৫ ধাপের ফর্ম, আর পেমেন্ট (shop function → Razorpay)।
 // দাম আসলে ঠিক হয় supabase/functions/shop/index.ts-এ ("barir-plan"); এখানকার দাম শুধু সার্ভার না পেলে দেখানোর জন্য।
 // দাম বদলালে দু'জায়গাতেই বদলাও।
-import { shopCall, buy, inBangladesh } from "./shop.js?v=202612201651";
-import { LET, bn, area, clockwise, sides, sideDir, tangled, solve, toText, fit, px, ft, upright, drawPlan, NORTH } from "./plot.js?v=202612201651";
+import { shopCall, buy, inBangladesh } from "./shop.js?v=202612201839";
+import { LET, bn, area, clockwise, sides, sideDir, tangled, solve, toText, fit, px, ft, upright, drawPlan, NORTH } from "./plot.js?v=202612201839";
 
 const PRODUCT = "barir-plan";
 let TIERS = { 1: 2000, 2: 2500, 3: 3000, 4: 3500 };   // এখন কত তলা হবে → দাম
@@ -106,7 +106,33 @@ function mini(i) {
   };
   return `<polygon points="${Q.map((q) => q.map((n) => n.toFixed(1)).join()).join(" ")}"/><path d="M${Q[i].join()}L${Q[j].join()}"/>${tag(i)}${tag(j)}`;
 }
+// মাপ এখন না দিলে জমির ছবির জায়গায় একটা নমুনা: ঠিক এভাবে পাঠালেই চলবে
+const HOW = {
+  here: ["এখানেই দেব", "আকার বেছে মাপ লিখব"],
+  wa: ["মাপ জানি না", "পরে WhatsApp-এ জানাব", "জমির মাপ পরে WhatsApp-এ জানিও। ফিতে দিয়ে সব পাশ মেপে লিখলেই হবে, দলিলের ছবি দিলেও চলবে।", "পরে WhatsApp-এ জানাব"],
+  paper: ["খাতায় এঁকে পাঠাব", "ছবি তুলে WhatsApp-এ দেব", "জমিটা খাতায় এঁকে, পাশে পাশে মাপ লিখে, একটা ছবি তুলে পরে WhatsApp-এ পাঠিও। হাতে আঁকা বাঁকা হলেও অসুবিধে নেই।", "খাতায় এঁকে WhatsApp-এ ছবি পাঠাব"],
+};
+const later = () => (val("how") in HOW && val("how") !== "here" ? HOW[val("how")] : null);
+const SAMPLE = {
+  wa: `<rect width="400" height="400" fill="#E9E2D3"/><g class="s-h"><rect x="36" y="46" width="328" height="222" rx="20" fill="#D8F3C8"/><path d="M350 250l34 22-44-6z" fill="#D8F3C8"/>
+    <text x="62" y="84">উত্তর দিক ৩২ ফুট</text><text x="62" y="122">পুব দিক ৪৫ ফুট</text><text x="62" y="160">দক্ষিণ দিক ৩০ ফুট</text><text x="62" y="198">পশ্চিম দিক ৪৫ ফুট</text><text x="62" y="240" class="s-b">রাস্তা দক্ষিণ দিকে</text></g>
+    <g class="s-c"><rect x="60" y="304" width="280" height="56" rx="10" fill="#1F2E38"/><text x="200" y="333">এভাবে লিখলেই হবে</text></g>`,
+  paper: `<rect width="400" height="400" fill="#6B4A35"/><g transform="rotate(-2 200 180)"><rect x="34" y="20" width="332" height="292" fill="#FFFDF4"/><path d="M34 62H366M34 100H366M34 138H366M34 176H366M34 214H366M34 252H366M34 290H366" stroke="#C9D8E4" stroke-width="1.500"/><path d="M66 20V312" stroke="#E7A79A" stroke-width="2"/>
+    <g fill="none" stroke="#24407A" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M121 72C170 69 230 75 288 70M288 70C285 118 296 170 290 222M291 222C230 227 170 219 113 224M113 224C119 170 112 120 121 72"/><path d="M96 258C170 254 250 262 322 257M98 286C170 290 250 283 320 287" stroke-width="2.500"/></g>
+    <g class="s-h" fill="#24407A"><text x="200" y="52" text-anchor="middle">৩২ ফুট</text><text text-anchor="middle" transform="translate(318 148) rotate(90)">৪৫ ফুট</text><text x="200" y="204" text-anchor="middle">৩০ ফুট</text><text text-anchor="middle" transform="translate(94 150) rotate(-90)">৪৫ ফুট</text><text x="208" y="280" text-anchor="middle">রাস্তা</text></g></g>
+    <g class="s-c"><rect x="60" y="330" width="280" height="52" rx="10" fill="#1F2E38"/><text x="200" y="357">এভাবে আঁকলেই হবে</text></g>`,
+};
 function drawLive() {
+  if (later()) {
+    $("#tools").hidden = true; $("#sketchNote").hidden = false;
+    $("#sketchNote").textContent = "শুধু নমুনা। তোমার জমির মাপ আলাদা হবে।";
+    live.classList.remove("edit", "drawing");
+    live.setAttribute("aria-label", "মাপ কীভাবে পাঠাবে তার নমুনা");
+    $(".pic", live).innerHTML = SAMPLE[val("how")]; $(".hand", live).innerHTML = "";
+    return;
+  }
+  live.setAttribute("aria-label", "তোমার জমির ছবি");
+  $("#sketchNote").textContent = "আন্দাজের ছবি। আসল প্ল্যান আলাদা করে আঁকা হবে।";
   const edit = step === 0;
   $("#tools").hidden = !edit;
   live.classList.toggle("edit", edit);
@@ -157,7 +183,7 @@ function moved() { // টেনে বা তীর চেপে সরানো
 }
 live.addEventListener("pointerdown", (e) => {
   const k = e.target.closest("[data-v]");
-  if (!k || step || pad.drawing) return;
+  if (!k || step || pad.drawing || later()) return;
   e.preventDefault();
   drag = { i: +k.dataset.v };
   pad.sel = drag.i;
@@ -174,7 +200,7 @@ live.addEventListener("pointermove", (e) => {
 });
 ["pointerup", "pointercancel"].forEach((t) => live.addEventListener(t, () => { if (drag) { drag = null; refresh(); } }));
 live.addEventListener("click", (e) => {
-  if (step) return;
+  if (step || later()) return;
   const m = e.target.closest("[data-m]");
   if (m && !pad.drawing) {
     const i = +m.dataset.m, a = pad.P[i], b = pad.P[(i + 1) % pad.P.length];
@@ -207,6 +233,7 @@ $("#del").onclick = () => { const s = pad.shape; setShape(pad.P.filter((_, i) =>
 
 // ── ফর্ম বানানো ───────────────────────────
 const radio = (name, v, label, on) => `<label><input type="radio" name="${name}" value="${v}"${on ? " checked" : ""}><b>${label}</b></label>`;
+$("#how").innerHTML = Object.entries(HOW).map(([id, [n, t]]) => `<label><input type="radio" name="how" value="${id}"${id === "here" ? " checked" : ""}><b>${n}<small>${t}</small></b></label>`).join("");
 $("#shapes").innerHTML = Object.entries(SHAPES).map(([id, [n]]) => `<label><input type="radio" name="shape" value="${id}"${id === "rect" ? " checked" : ""}><b>${n}</b></label>`).join("");
 $$("[data-dirs]").forEach((el) => {
   const n = el.dataset.dirs;
@@ -234,6 +261,11 @@ const total = () => base() + picked().reduce((n, a) => n + a.price, 0);
 
 let lastTotal = 0;
 function refresh() {
+  const L = later();
+  $$("[data-here]").forEach((e) => (e.hidden = !!L));
+  $("#later").hidden = $("#roadNote").hidden = !L;
+  $("#later").textContent = L ? L[2] : "";
+  $("#when").innerHTML = L ? "জমির মাপ পাঠানোর <b>২৪ ঘণ্টার মধ্যে</b> সব প্ল্যান তোমার WhatsApp-এ চলে যাবে।" : "<b>২৪ ঘণ্টার মধ্যে</b> সব প্ল্যান তোমার WhatsApp-এ চলে যাবে।";
   NEAR.forEach((x) => ($("#m-" + x.id).hidden = !all("near").includes(x.id)));
   COUNTS.forEach(([id, , , lo, hi]) => {
     $("#c-" + id).textContent = bn(counts[id]);
@@ -278,7 +310,7 @@ const steps = $$("[data-step]"), LAST = steps.length - 1;
 let step = 0;
 const digits = (s) => s.replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g, "").replace(/^(?:91|0)(?=\d{10}$)/, "");
 const problem = () => {
-  if (step === 0) {
+  if (step === 0 && !later()) {
     if (pad.drawing) return [pad.dots.length < 3 ? "জমির অন্তত তিনটে কোণ বসাও।" : "সব কোণ বসানো হলে “আঁকা শেষ” চাপো।", "[name=shape]:checked"];
     const bad = pad.want.findIndex((w) => !(w >= 1 && w <= 1000));
     if (bad >= 0) return [`“${LET[bad]} থেকে ${LET[(bad + 1) % pad.P.length]}” পাশের মাপ ফুটে লেখো।`, `[data-side="${bad}"]`];
@@ -287,7 +319,7 @@ const problem = () => {
     if (area(pad.P) < 100) return ["জমিটা খুব ছোট দেখাচ্ছে। মাপগুলো আবার দেখো।", "[data-side]"];
     if (!val("road")) return ["রাস্তা জমির কোন দিকে, বেছে দাও।", "[name=road]"];
   }
-  if (step === 1) {
+  if (step === 1 && !later()) {
     const x = NEAR.find((x) => x.side && all("near").includes(x.id) && !val("side-" + x.id));
     if (x) return [`${x.name} জমির কোন দিকে, বেছে দাও।`, `[name=side-${x.id}]`];
   }
@@ -315,13 +347,15 @@ function go(n, move = true) {
 
 // admin → অর্ডার-এ ঠিক এভাবেই দেখা যায়
 function details() {
-  const s = state(), name = (list, id) => list.find((x) => x[0] === id)[1];
+  const s = state(), L = later(), name = (list, id) => list.find((x) => x[0] === id)[1];
   const d = {
     "নাম": val("name").trim(), "WhatsApp": digits(val("wa")), "জায়গা": val("place").trim(),
+    ...(L ? { "জমির মাপ": L[3] } : {
     "জমি": `${pad.P.length} কোণ, প্রায় ${Math.round(area(pad.P))} বর্গফুট`,
     "জমির পাশ": pad.want.map((w, i) => `${LET[i]}-${LET[(i + 1) % pad.P.length]} ${w} ফুট (${sideDir(pad.P, i)})`).join(", "),
     "জমির নকশা": toText(pad.P),   // admin এটা থেকে ছবি আঁকে
-    "রাস্তা": DIR[s.road], "বাড়ির মুখ": DIR[s.face] || "আমরা ঠিক করব",
+    }),
+    "রাস্তা": DIR[s.road] || "পরে জানাব", "বাড়ির মুখ": DIR[s.face] || "আমরা ঠিক করব",
     "চারপাশ": NEAR.filter((x) => s.near[x.id]).map((x) => x.name + (DIR[s.near[x.id]] ? ` (${DIR[s.near[x.id]]})` : "")).join(", ") || "কিছু নেই",
     "মাটি পরীক্ষা": val("soil"),
     "এখন কত তলা": String(s.floors), "ভিত কত তলার": val("future"),

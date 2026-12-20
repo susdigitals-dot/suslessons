@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/barir-plan.css?v=202612201651">
+<link rel="stylesheet" href="assets/css/barir-plan.css?v=202612201839">
 </head>
 <body>
 <main class="wrap" style="max-width:680px;padding-bottom:60px">
@@ -31,15 +31,19 @@ try { if (!token && !q.get("p")) token = localStorage.getItem("sl_bari_order"); 
 try { if (token) o = await shopCall("info", { token }); } catch {}
 if (o?.service) {
   try { sessionStorage.removeItem("sl_bari"); localStorage.setItem("sl_bari_order", token); } catch {}
-  app.innerHTML = `<h1>অর্ডার হয়েছে। তোমার জমির কথা আমাদের কাছে পৌঁছে গেছে।</h1>
-    <p class="lead">২৪ ঘণ্টার মধ্যে প্ল্যানগুলো তোমার WhatsApp-এ পাঠিয়ে দেব। কিছু বোঝার বাকি থাকলে তার আগে ওখানেই জিজ্ঞেস করব।</p>
+  // মাপ পরে দেবে বলেছিল: সেটা পাঠানোটাই এখন প্রথম কাজ
+  const how = o.form?.["জমির মাপ"], paper = /খাতায়/.test(how || "");
+  app.innerHTML = (how ? `<h1>অর্ডার হয়েছে। এবার শুধু জমির মাপটা পাঠাও।</h1>
+    <p class="lead">${paper ? "জমিটা খাতায় আঁকো, পাশে পাশে মাপ লেখো, রাস্তা কোন দিকে লিখে দাও। তারপর একটা ছবি তুলে পাঠাও।" : "ফিতে দিয়ে জমির সব পাশ মেপে লিখে পাঠাও, আর রাস্তা কোন দিকে সেটা জানাও। দলিল বা পর্চার ছবি দিলেও চলবে।"} মাপ পাওয়ার ২৪ ঘণ্টার মধ্যে প্ল্যানগুলো পাঠিয়ে দেব।</p>
+    ${btn(`বাড়ির প্ল্যানের অর্ডার ${o.order_id}। জমির ${paper ? "আঁকা ছবি" : "মাপ"} পাঠাচ্ছি।`, paper ? "খাতার ছবি WhatsApp-এ পাঠাও" : "জমির মাপ WhatsApp-এ পাঠাও")}` : `<h1>অর্ডার হয়েছে। তোমার জমির কথা আমাদের কাছে পৌঁছে গেছে।</h1>
+    <p class="lead">২৪ ঘণ্টার মধ্যে প্ল্যানগুলো তোমার WhatsApp-এ পাঠিয়ে দেব। কিছু বোঝার বাকি থাকলে তার আগে ওখানেই জিজ্ঞেস করব।</p>`) + `
     <div style="margin-top:22px"><div class="free2"><b>২ বার</b><p><strong>পছন্দ না হলে ফ্রিতে বদলে দেব</strong>প্ল্যান মনের মতো না হলে বা কোথাও সমস্যা থাকলে দু’বার পর্যন্ত বদল করাতে পারবে। আলাদা টাকা লাগবে না।</p></div></div>
     <ul class="list"><li><b>কী কী পাবে</b>স্ট্রাকচারাল ড্রয়িং আর প্ল্যান${o.addons.map((a) => ", " + esc(a.name)).join("")}</li><li><b>দিয়েছ</b>₹${Number(o.amount).toLocaleString("en-IN")}</li><li><b>অর্ডার নম্বর</b>${esc(o.order_id)}</li></ul>
     <section class="inv" aria-labelledby="invH"><h2 id="invH">তোমার ইনভয়েস</h2>
       <p>কী নিয়েছ, কত দিয়েছ, জমির মাপ আর তোমার সব উত্তর, সব এতে লেখা আছে।</p>
       <button class="btn" id="dl" type="button" disabled>ইনভয়েস তৈরি হচ্ছে…</button>
       <p class="hint" id="dlNote" role="status"></p><div id="shots"></div></section>
-    <p>জমির ছবি, দলিলের মাপ বা মাটি পরীক্ষার রিপোর্ট থাকলে এখনই পাঠিয়ে দাও।</p>${btn(`বাড়ির প্ল্যানের অর্ডার ${o.order_id}। জমির ছবি আর মাপ পাঠাচ্ছি।`, "WhatsApp-এ ছবি পাঠাও")}`;
+    ${how ? "" : `<p>জমির ছবি, দলিলের মাপ বা মাটি পরীক্ষার রিপোর্ট থাকলে এখনই পাঠিয়ে দাও।</p>${btn(`বাড়ির প্ল্যানের অর্ডার ${o.order_id}। জমির ছবি আর মাপ পাঠাচ্ছি।`,"WhatsApp-এ ছবি পাঠাও")}`}`;
   invoice();
 } else if (q.get("p")) {
   app.innerHTML = `<h1>টাকা এসেছে, মেলানো একটু বাকি।</h1><p class="lead">আবার টাকা দিও না। তোমার উত্তরগুলো জমা আছে। নিচের বোতাম চেপে payment নম্বরটা পাঠিয়ে দাও, আমরা মিলিয়ে নেব।</p>

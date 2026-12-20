@@ -64,6 +64,10 @@ form input:focus-visible,select:focus-visible,textarea:focus-visible{outline-off
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.unit{position:relative;display:block}.unit em{position:absolute;right:14px;top:13px;font-style:normal;font-weight:500;color:var(--soft);pointer-events:none}
 .unit input{-moz-appearance:textfield;appearance:textfield}.unit input::-webkit-inner-spin-button{display:none}
 .hint{font-size:17px;color:var(--soft);line-height:1.45;margin-top:8px}legend+.hint{margin:-8px 0 16px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.how label{display:block;position:relative;cursor:pointer}.how input{position:absolute;opacity:0;inset:0}.how b{display:block;height:100%;padding:12px 14px;border:2px solid #B9B3A4;border-radius:6px;background:#fff;font-weight:700;font-size:19px;line-height:1.3}.how small,.q>span small{display:block;font-weight:400;font-size:16px;color:var(--soft);line-height:1.35;margin-top:3px}.how input:checked+b{border-color:var(--ink);background:#FDE7B4;box-shadow:inset 0 0 0 1px var(--ink)}.how input:checked+b small{color:var(--ink)}.how input:focus-visible+b{outline:3px solid var(--brick);outline-offset:2px}
+.later{margin-top:16px;padding:14px 16px;border-radius:6px;background:#EAF5EE;border-left:5px solid #1F7A50;line-height:1.5}
+.s-h text{font:600 22px "Anek Bangla",sans-serif}.s-h .s-b{font-weight:800;fill:#1F7A50}.s-c text{font:700 22px "Anek Bangla",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+@media(max-width:560px){.how{grid-template-columns:1fr}.how b{padding:10px 14px}}
 .q{margin-top:24px}.q>span{display:block;font-weight:600;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{position:relative;cursor:pointer}.chips input,.rows .pick input,.adds input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .chips b{display:flex;align-items:center;min-height:48px;padding:6px 18px;border:2px solid #9DABAF;border-radius:8px;font-weight:600;line-height:1.25}

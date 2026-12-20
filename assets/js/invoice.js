@@ -1,7 +1,7 @@
 // বাড়ির প্ল্যানের ইনভয়েস: canvas-এ আঁকে (ব্রাউজারই বাংলা যুক্তাক্ষর ঠিক করে), তারপর সেই ছবি থেকে A4 PDF।
 // o = shop function-এর info (service): { invoice_no, order_id, payment_id, method, paid_at, amount, base, addons: [{name, price}], form }
 // biz = settings → site → business { name, owner, city, email }
-import { LET, bn, fit, fromText, px, sides } from "./plot.js?v=202612201651";
+import { LET, bn, fit, fromText, px, sides } from "./plot.js?v=202612201839";
 
 const W = 1240, H = 1754, M = 84, S = 1.5; // A4, আঁকার মাপ; S = ধার তীক্ষ্ণ রাখতে
 const INK = "#1F2E38", SOFT = "#55646D", LINE = "#CBD4D4", BRICK = "#AF3A23", GREEN = "#1F7A50";
@@ -121,7 +121,7 @@ export async function invoicePages(o, biz = {}) {
   // ── কথা দেওয়া আছে
   room(190);
   c.fillStyle = "#EAF5EE"; c.fillRect(M, y, W - 2 * M, 158);
-  ["২৪ ঘণ্টার মধ্যে সব প্ল্যান PDF হয়ে WhatsApp-এ যাবে।", "পছন্দ না হলে বা সমস্যা থাকলে ২ বার পর্যন্ত বদল ফ্রি।", "মাটি পরীক্ষা, সাইটে গিয়ে দেখা আর পঞ্চায়েত/পৌরসভার অনুমোদন এই দামে নেই।"].forEach((t, i) => {
+  [(d["জমির মাপ"] ? "জমির মাপ পাওয়ার " : "") + "২৪ ঘণ্টার মধ্যে সব প্ল্যান PDF হয়ে WhatsApp-এ যাবে।", "পছন্দ না হলে বা সমস্যা থাকলে ২ বার পর্যন্ত বদল ফ্রি।", "মাটি পরীক্ষা, সাইটে গিয়ে দেখা আর পঞ্চায়েত/পৌরসভার অনুমোদন এই দামে নেই।"].forEach((t, i) => {
     text(i < 2 ? "✓" : "•", M + 22, y + 42 + i * 42, { w: 800, color: GREEN }); text(t, M + 56, y + 42 + i * 42, { size: 23, w: i < 2 ? 600 : 400 });
   });
 
