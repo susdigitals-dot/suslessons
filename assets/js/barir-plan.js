@@ -1,8 +1,8 @@
 // বাড়ির প্ল্যান: হিরোর বাড়ি, জমির লাইভ ছবি, ৫ ধাপের ফর্ম, আর পেমেন্ট (shop function → Razorpay)।
 // দাম আসলে ঠিক হয় supabase/functions/shop/index.ts-এ ("barir-plan"); এখানকার দাম শুধু সার্ভার না পেলে দেখানোর জন্য।
 // দাম বদলালে দু'জায়গাতেই বদলাও।
-import { shopCall, buy, inBangladesh } from "./shop.js?v=202612201625";
-import { LET, bn, area, clockwise, sides, sideDir, tangled, solve, toText, fit, px, ft, upright, drawPlan, NORTH } from "./plot.js?v=202612201625";
+import { shopCall, buy, inBangladesh } from "./shop.js?v=202612201651";
+import { LET, bn, area, clockwise, sides, sideDir, tangled, solve, toText, fit, px, ft, upright, drawPlan, NORTH } from "./plot.js?v=202612201651";
 
 const PRODUCT = "barir-plan";
 let TIERS = { 1: 2000, 2: 2500, 3: 3000, 4: 3500 };   // এখন কত তলা হবে → দাম
@@ -89,13 +89,23 @@ function typeSide(i, v) {
   if (pad.want.every((w) => w > 0)) Object.assign(pad, solve(pad.base, pad.want));
 }
 function sideRows() {
-  $("#sides").innerHTML = pad.P.map((_, i) => `<label><span><b>${LET[i]} থেকে ${LET[(i + 1) % pad.P.length]}</b><small data-sd="${i}"></small></span><span class="unit"><input data-side="${i}" type="number" inputmode="decimal" min="1" max="1000" step="any" value="${pad.want[i]}"><em>ফুট</em></span></label>`).join("");
+  $("#sides").innerHTML = pad.P.map((_, i) => `<label><svg class="mini" data-mini="${i}" viewBox="150 150 100 100" aria-hidden="true"></svg><span><b>${LET[i]} থেকে ${LET[(i + 1) % pad.P.length]}</b><small data-sd="${i}"></small></span><span class="unit"><input data-side="${i}" type="number" inputmode="decimal" min="1" max="1000" step="any" value="${pad.want[i]}"><em>ফুট</em></span></label>`).join("");
 }
 
 const HINT = {
   draw: ["জমির একটা কোণ ধরে শুরু করো। ছবিতে চাপ দিলে বিন্দু বসবে। একটা ছোট ঘর মানে ১০ ফুট।", "পরের কোণে চাপ দাও। এভাবে জমির চারপাশ ঘুরে এসো।", "সব কোণ বসানো হলে “আঁকা শেষ” চাপো। ঠিক মাপ এর পরে লিখতে পারবে।"],
   edit: "কোণ ধরে টানলে আকার বদলায়। + চাপলে নতুন কোণ বসে।",
 };
+// মাপের ঘরের পাশে ছোট জমি: এই পাশটাই লাল, যাতে ওপরের ছবিতে ফিরে দেখতে না হয়
+function mini(i) {
+  const v = fit(pad.P, 56), Q = pad.P.map((p) => px(v, p)), j = (i + 1) % Q.length;
+  const mx = Q.reduce((s, q) => s + q[0], 0) / Q.length, my = Q.reduce((s, q) => s + q[1], 0) / Q.length;
+  const tag = (k) => {
+    const [x, y] = Q[k], d = Math.hypot(x - mx, y - my) || 1;
+    return `<g transform="translate(${(x + ((x - mx) / d) * 8).toFixed(1)} ${(y + ((y - my) / d) * 8).toFixed(1)})"><circle r="11"/><text y="5">${LET[k]}</text></g>`;
+  };
+  return `<polygon points="${Q.map((q) => q.map((n) => n.toFixed(1)).join()).join(" ")}"/><path d="M${Q[i].join()}L${Q[j].join()}"/>${tag(i)}${tag(j)}`;
+}
 function drawLive() {
   const edit = step === 0;
   $("#tools").hidden = !edit;
@@ -135,7 +145,8 @@ function drawLive() {
   if (pad.sel >= 0) $("#del").textContent = `“${LET[pad.sel]}” কোণ মুছে দাও`;
   $("#redo").hidden = pad.drawing || pad.shape !== "free";
   $("#sketchNote").hidden = edit;
-  $$("[data-sd]").forEach((e) => (e.textContent = sideDir(pad.P, +e.dataset.sd) + " দিকের পাশ"));
+  $$("[data-sd]").forEach((e) => (e.textContent = sideDir(pad.P, +e.dataset.sd) + " দিক"));
+  $$("[data-mini]").forEach((e) => (e.innerHTML = mini(+e.dataset.mini)));
   $("#size").textContent = pad.drawing || !pad.P.length ? "" : `জমি প্রায় ${bn(Math.round(area(pad.P)).toLocaleString("en-IN"))} বর্গফুট, মানে ${bn((area(pad.P) / 720).toFixed(1))} কাঠা বা ${bn((area(pad.P) / 435.6).toFixed(1))} শতক।`;
 }
 const at = (e) => { const r = live.getBoundingClientRect(); return ft(view, [((e.clientX - r.left) * 400) / r.width, ((e.clientY - r.top) * 400) / r.height]).map(Math.round); };
