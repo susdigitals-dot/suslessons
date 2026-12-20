@@ -1,8 +1,9 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202612191611";
-import { SEED } from "../assets/js/seed.js?v=202612191611";
-import { live, sb } from "../assets/js/data.js?v=202612191611";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612191611";
+import { CONFIG } from "../assets/js/config.js?v=202612201625";
+import { SEED } from "../assets/js/seed.js?v=202612201625";
+import { live, sb } from "../assets/js/data.js?v=202612201625";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612201625";
+import { fit, fromText, plotParts, px, LET, NORTH } from "../assets/js/plot.js?v=202612201625";
 
 const app = $("#app");
 let user = null;
@@ -722,6 +723,13 @@ const ORDER_STATUS = {
   created: ["পেন্ডিং", "off"],
   refunded: ["টাকা ফেরত", "off"],
 };
+// বাড়ির প্ল্যানের অর্ডারে কাস্টমারের আঁকা জমি ("জমির নকশা": ফুটে কোণগুলো)
+function plotSvg(text) {
+  const P = fromText(text);
+  if (P.length < 3 || P.length > LET.length || !P.every((p) => p.length === 2 && p.every(Number.isFinite))) return "";
+  const v = fit(P, 320);
+  return `<svg class="plot" viewBox="0 0 400 400" role="img" aria-label="জমির নকশা">${plotParts(P, v).join("")}${P.map((p, i) => { const [x, y] = px(v, p); return `<circle class="p-dot" cx="${x}" cy="${y}" r="11"/><text class="p-t p-n" x="${x}" y="${y}">${LET[i]}</text>`; }).join("")}${NORTH}</svg>`;
+}
 async function ordersList(filter = sessionStorage.getItem("orders-filter") || "all") {
   main().innerHTML = `<div class="skeleton"></div>`;
   const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(500);
@@ -775,7 +783,10 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
             <small>${when(o.paid_at || o.failed_at || o.created_at)}</small>
           </div>
           ${o.error ? (o.status === "failed" ? `<p class="err">কারণ: ${esc(o.error)}</p>` : `<p>${esc(o.error)}</p>`) : ""}
-          <p><small>${esc(o.payment_id || o.order_id)}${o.status === "paid" ? ` · ডাউনলোড ${num(o.downloads)} বার` : ""}</small></p>
+          ${o.details?.form ? `<details${o.status === "paid" ? " open" : ""}><summary><b>🏠 ${esc(o.details.form["নাম"])}</b> · <a href="${esc(wa(o.details.form.WhatsApp))}" target="_blank" rel="noopener">WhatsApp ${esc(o.details.form.WhatsApp)}</a></summary>
+            ${plotSvg(o.details.form["জমির নকশা"])}
+            <p>${Object.entries(o.details.form).filter(([k]) => !["নাম", "WhatsApp", "জমির নকশা"].includes(k)).map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join("<br>")}<br><b>অ্যাডঅন:</b> ${(o.details.addons || []).map((a) => `${esc(a.name)} (${price(a.price)})`).join(", ") || "নেয়নি"}</p>${o.status === "paid" ? `<p><a href="/barir-plan-thanks?t=${esc(o.token)}" target="_blank" rel="noopener">🧾 ইনভয়েস দেখো</a></p>` : ""}</details>` : ""}
+          <p><small>${esc(o.payment_id || o.order_id)}${o.status === "paid" && !o.details ? ` · ডাউনলোড ${num(o.downloads)} বার` : ""}</small></p>
         </div>`;
       }).join("") || `<p class="empty">${filter === "all" ? "এখনো কোনো অর্ডার নেই" : "এই তালিকায় কিছু নেই"}</p>`}
     </div>`;

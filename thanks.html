@@ -178,6 +178,7 @@
       } catch (e) {
         return showRecover("", e.code === "refunded" ? ERR.refunded : "এই লিঙ্কে কোনো কেনা পাওয়া গেলো না। পেমেন্ট সবে হয়ে থাকলে এক মিনিট পরে পাতাটা আবার খুলুন, অথবা নিচে payment ID দিয়ে খুঁজুন।");
       }
+      if (info.service) return void location.replace(`barir-plan-thanks.html?t=${token}`);
       rememberToken(token, info.name);
       document.getElementById("helpWa").href = `https://wa.me/918016215407?text=${encodeURIComponent(`নমস্কার, ${info.name} ডাউনলোড করতে সমস্যা হচ্ছে।`)}`;
       showReady(token, info);

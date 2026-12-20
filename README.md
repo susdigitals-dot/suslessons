@@ -42,6 +42,12 @@ One-time setup:
 
 New product: add it to `PRODUCTS` in the `shop` function, upload its file under `products/`, and use `data-buy="<slug>"` on its page.
 
+## Selling the house-plan service (`barir-plan.html`)
+
+A 5-step form (plot, drawn by the visitor with points: `assets/js/plot.js`; surroundings, rooms, add-ons, contact) → `shop` function (`"barir-plan"` in `PRODUCTS`: price by number of floors (`tiers`) + chosen add-ons, priced on the server) → Razorpay → `barir-plan-thanks.html`. The answers are stored in `orders.details` and shown in admin → অর্ডার. Nothing is downloaded: the drawing is sent by hand on WhatsApp.
+
+One-time setup: run `supabase/schema.sql` again (adds `orders.details`), then redeploy the `shop` function. Prices live in two places that must match: `PRODUCTS` in the function (what is charged) and `TIERS` / `ADDONS` in `assets/js/barir-plan.js` (shown until the server answers). The page shows no price until the last form step, on purpose.
+
 Local preview: `python tools/serve.py` (opens on port 5500 and serves `/free` like GitHub Pages does).
 
 After publishing or editing a story/book in admin, run `python tools/build.py` and push (the GitHub Action also runs it every night at 00:10 IST). It rebuilds `story/`, `book/`, the lists inside `index.html` / `stories.html` / `books.html`, and `sitemap.xml`. Don't edit files in `story/` or `book/` by hand. Stories under 1500 characters and books with no stories are built as `noindex` and left out of the sitemap (thin content).

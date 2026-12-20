@@ -461,6 +461,7 @@ urls = [
     ("/books.html", latest, "weekly", "0.8"),
     ("/favourite-books", "", "monthly", "0.7"),
     ("/free", "", "weekly", "0.6"),
+    ("/barir-plan", "", "monthly", "0.7"),
     ("/about.html", "", "monthly", "0.5"),
     ("/contact.html", "", "yearly", "0.3"),
     ("/privacy.html", "", "yearly", "0.2"),

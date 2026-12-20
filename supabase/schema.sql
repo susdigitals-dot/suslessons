@@ -258,6 +258,7 @@ alter table public.orders add column if not exists method text not null default 
 alter table public.orders add column if not exists error text not null default '';
 alter table public.orders add column if not exists failed_at timestamptz;
 alter table public.orders add column if not exists tz text not null default '';   -- কেনার লোকের টাইমজোন (দেশ বোঝার জন্য)
+alter table public.orders add column if not exists details jsonb;   -- বাড়ির প্ল্যান: { form: {প্রশ্ন: উত্তর}, addons: [{name, price}] }
 create index if not exists orders_time_idx on public.orders (created_at desc);
 create index if not exists orders_payment_idx on public.orders (payment_id);
 alter table public.orders enable row level security;

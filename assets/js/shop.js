@@ -1,6 +1,6 @@
 // বিক্রি — Razorpay পপআপ খোলে, পেমেন্টের পর supabase/functions/shop দিয়ে যাচাই করে thanks.html-এ পাঠায়।
 // পাতায় যেকোনো <a data-buy="thalar-hisab"> চাপলেই কাজ করে (পরে তৈরি হওয়া বোতামেও)।
-import { CONFIG } from "./config.js?v=202612191611";
+import { CONFIG } from "./config.js?v=202612201625";
 
 const FN = `${CONFIG.supabaseUrl}/functions/v1/shop`;
 
@@ -131,53 +131,58 @@ export async function loadPrice(product) {
 const priced = document.querySelector("[data-live-product]");
 if (priced) loadPrice(priced.dataset.liveProduct);
 
+// opt (কাজের অর্ডারে, যেমন barir-plan): { data: order-এর সঙ্গে পাঠানো তথ্য, description, prefill, page: পেমেন্টের পরের পাতা }
+// পেমেন্টের পপআপ খুললে true, না খুললে false ফেরত দেয়
 let busy = false;
-export async function buy(product) {
-  if (busy) return;
+export async function buy(product, opt = {}) {
+  if (busy) return true;
   busy = true;
   say("পেমেন্ট খুলছে…", true);
   let order;
   try {
     let tz = "";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
-    [order] = await Promise.all([shopCall("order", { product, tz }), loadCheckout()]);
+    [order] = await Promise.all([shopCall("order", { product, tz, ...opt.data }), loadCheckout()]);
   } catch {
     busy = false;
     say("পেমেন্ট এখন খোলা গেলো না। একটু পরে আবার চেষ্টা করুন।");
-    return;
+    return false;
   }
   note.style.opacity = "0";
   // দাম এর মধ্যে বদলে গিয়ে থাকলে পাতাতেও ঠিক দামটা দেখাও (পেমেন্ট পপআপেও এটাই থাকে)
-  loadPrice(product);
+  if (!opt.data) loadPrice(product);
+  const page = opt.page || "thanks.html";
   const rzp = new window.Razorpay({
     key: order.key || CONFIG.razorpayKey,
     order_id: order.order_id,
     amount: order.amount,
     currency: "INR",
     name: "sus.lessons",
-    description: `${order.name} · ডিজিটাল PDF বান্ডেল`,
+    description: opt.description || `${order.name} · ডিজিটাল PDF বান্ডেল`,
+    ...(opt.prefill ? { prefill: opt.prefill } : {}),
     image: `${CONFIG.siteUrl}/assets/brand/avatar.jpg`,
     notes: { purpose: "shop", product },
     theme: { color: "#3e2228" },
     modal: { ondismiss: () => (busy = false) },
     handler: async (r) => {
-      say("পেমেন্ট হয়েছে। ডাউনলোড তৈরি হচ্ছে…", true);
+      say(opt.page ? "পেমেন্ট হয়েছে। অর্ডার জমা হচ্ছে…" : "পেমেন্ট হয়েছে। ডাউনলোড তৈরি হচ্ছে…", true);
       try {
         const { token } = await shopCall("verify", {
           order_id: r.razorpay_order_id,
           payment_id: r.razorpay_payment_id,
           signature: r.razorpay_signature,
         });
-        rememberToken(token, order.name);
-        location.href = `thanks.html?t=${token}`;
+        if (!opt.page) rememberToken(token, order.name);
+        location.href = `${page}?t=${token}`;
       } catch {
         // টাকা কেটেছে কিন্তু যাচাই আটকে গেছে: payment ID নিয়ে thanks পাতায়, সেখান থেকে লিঙ্ক ফেরত পাওয়া যায়
-        location.href = `thanks.html?p=${encodeURIComponent(r.razorpay_payment_id || "")}`;
+        location.href = `${page}?p=${encodeURIComponent(r.razorpay_payment_id || "")}`;
       }
     },
   });
   rzp.on("payment.failed", () => say("পেমেন্ট হলো না। আবার চেষ্টা করুন, টাকা কাটলে ব্যাংক ফেরত দেবে।"));
   rzp.open();
+  return true;
 }
 
 // বাংলাদেশ থেকে Razorpay (INR) কাজ করে না — তাদের "কিনুন" চাপলে অফার দিয়ে ফ্রি আনলকের পাতা

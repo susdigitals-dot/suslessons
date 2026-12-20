@@ -8,7 +8,7 @@
 //   price    { product }                           → { price, full, early, left, sold, recent }
 //                                                    (পাতায় এখনকার দাম; sold = মোট বিক্রি, recent = শেষ কয়েকটা বিক্রি
 //                                                     শুধু কতো মিনিট আগে আর কোন দেশ — নাম/ফোন/ইমেইল কখনো যায় না)
-//   order    { product, tz }                       → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
+//   order    { product, tz, addons?, details? }    → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
 //   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
 //   info     { token }                             → { name, left }
 //   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক; যতবার খুশি, downloads শুধু গোনা হয়)
@@ -26,7 +26,26 @@ type Early = { price: number; slots: number; since: string };
 // একটা জিনিসে আলাদা আলাদা বই থাকলে (books): এক দামে সবগুলো যায় (আগের অর্ডারে কম বই বাছা থাকলে সেগুলোই)
 type Book = { name: string; file: string };
 // bonus: এটা সবার সঙ্গে যায়। closed: আলাদা করে আর বিক্রি হয় না, আগের কেনা থাকলে নামানো যায়।
-const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; books?: Book[]; bonus?: Book; closed?: boolean }> = {
+// addons: ফাইল নয়, কাজের অর্ডার (বাড়ির প্ল্যান)। দাম = তলা অনুযায়ী tiers + বাছা অ্যাডঅন; ফর্মের উত্তর orders.details-এ থাকে।
+type Addon = { name: string; price: number };
+const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; books?: Book[]; bonus?: Book; closed?: boolean; addons?: Record<string, Addon>; tiers?: Record<string, number> }> = {
+  // দাম বদলালে assets/js/barir-plan.js-এর TIERS আর ADDONS-ও বদলাও (ওখানেরটা শুধু দেখানোর)
+  "barir-plan": {
+    name: "বাড়ির প্ল্যান",
+    price: 2000,
+    file: "",
+    download: "",
+    tiers: { 1: 2000, 2: 2500, 3: 3000, 4: 3500 },   // এখন কত তলা হবে
+    addons: {
+      cost: { name: "কোন কাজে কত টাকা লাগবে", price: 49 },
+      electric: { name: "ইলেকট্রিকের প্ল্যান", price: 199 },
+      plumbing: { name: "জল আর পাইপের প্ল্যান", price: 199 },
+      colour: { name: "রঙের আইডিয়া", price: 99 },
+      front: { name: "সামনের আর চারপাশের 3D ছবি", price: 499 },
+      material: { name: "মালপত্রের হিসেব", price: 299 },
+      interior: { name: "ঘর সাজানোর প্ল্যান", price: 299 },
+    },
+  },
   "thalar-hisab": {
     name: "থালার হিসেব",
     price: 349,
@@ -237,12 +256,23 @@ async function signFile(file: string, download: string, seconds: number) {
   return res.ok && signed ? `${SUPABASE_URL}/storage/v1${signed}&download=${encodeURIComponent(download)}` : "";
 }
 
+// ফর্মের উত্তর: শুধু ছোট লেখা, সীমার মধ্যে। নাম আর WhatsApp না থাকলে null।
+function cleanDetails(v: unknown): Record<string, string> | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out: Record<string, string> = {};
+  for (const [k, x] of Object.entries(v).slice(0, 30)) {
+    const t = str(x, 600);
+    if (t) out[k.slice(0, 40)] = t;
+  }
+  return out["নাম"] && /^[6-9]\d{9}$/.test(out["WhatsApp"] ?? "") ? out : null;
+}
+
 // ── কাজগুলো ───────────────────────────
 async function price(b: any) {
   const slug = str(b.product, 40) || "thalar-hisab";
   if (!PRODUCTS[slug]) return [{ error: "unknown_product" }, 400] as const;
   const [p, s] = await Promise.all([currentPrice(slug), sales(slug).catch(() => ({ sold: 0, recent: [] }))]);
-  return [{ ...p, ...s }, 200] as const;
+  return [{ ...p, ...s, addons: PRODUCTS[slug].addons, tiers: PRODUCTS[slug].tiers }, 200] as const;
 }
 
 async function order(b: any) {
@@ -254,6 +284,20 @@ async function order(b: any) {
   if (prod.books) {
     notes.books = cleanPicks(undefined, prod.books.length)!.join(",");
   }
+  let details: Record<string, unknown> | null = null;
+  if (prod.addons) {
+    const form = cleanDetails(b.details);
+    const ids = Array.isArray(b.addons) ? [...new Set(b.addons)] : [];
+    if (!form || !ids.every((id) => typeof id === "string" && Object.hasOwn(prod.addons!, id))) return [{ error: "bad_details" }, 400] as const;
+    const chosen = (ids as string[]).map((id) => prod.addons![id]);
+    const floors = form["এখন কত তলা"] ?? "";
+    if (!Object.hasOwn(prod.tiers!, floors)) return [{ error: "bad_details" }, 400] as const;
+    amount = prod.tiers![floors] + chosen.reduce((n, a) => n + a.price, 0);
+    details = { form, addons: chosen };
+    notes.addons = ids.join(",");
+    // details ঘর না থাকলে টাকা নেওয়ার আগেই থামো, নইলে উত্তরগুলো হারিয়ে যাবে
+    await db("orders?select=details&limit=1");
+  }
   const { ok, body: o } = await rzp("/orders", {
     method: "POST",
     body: JSON.stringify({
@@ -264,7 +308,7 @@ async function order(b: any) {
     }),
   });
   if (!ok) return [{ error: o?.error?.description ?? "order_failed" }, 502] as const;
-  const row = { order_id: o.id, product: slug, amount, token: newToken() };
+  const row = { order_id: o.id, product: slug, amount, token: newToken(), ...(details ? { details } : {}) };
   const tz = str(b.tz, 60);
   try {
     await db("orders", { method: "POST", body: JSON.stringify(tz ? { ...row, tz } : row) });
@@ -299,6 +343,16 @@ async function info(b: any) {
   const o = await paidByToken(b);
   if (!o) return [{ error: "not_found" }, 404] as const;
   const prod = PRODUCTS[o.product];
+  if (prod.addons) {
+    // ইনভয়েসের জন্য সব: টোকেন শুধু ক্রেতার কাছে থাকে
+    const addons: Addon[] = o.details?.addons ?? [];
+    return [{
+      name: prod.name, service: true, amount: o.amount, order_id: o.order_id,
+      invoice_no: `SL-${new Date(Date.parse(o.paid_at ?? o.created_at) + 5.5 * 3600e3).getUTCFullYear()}-${String(o.id).padStart(5, "0")}`,
+      payment_id: o.payment_id ?? "", method: o.method ?? "", paid_at: o.paid_at ?? o.created_at,
+      base: o.amount - addons.reduce((n, a) => n + a.price, 0), addons, form: o.details?.form ?? {},
+    }, 200] as const;
+  }
   const left = 999;   // সীমা নেই
   if (!prod.books) return [{ name: prod.name, left }, 200] as const;
   const picks = await orderPicks(o);
@@ -309,6 +363,7 @@ async function link(b: any) {
   const o = await paidByToken(b);
   if (!o) return [{ error: "not_found" }, 404] as const;
   const prod = PRODUCTS[o.product];
+  if (prod.addons) return [{ error: "no_file" }, 400] as const;
   const left = 999;   // সীমা নেই; পুরোনো পাতার জন্য সংখ্যাটা রাখা
   const count = () => db(`orders?id=eq.${o.id}`, { method: "PATCH", body: JSON.stringify({ downloads: o.downloads + 1 }) });
   if (prod.books) {
@@ -351,7 +406,7 @@ async function recover(b: any) {
 // টাকা লাগে না, তাই Razorpay নেই; অর্ডারটা "created" থাকে যতক্ষণ না AdBlueMedia-র postback আসে।
 async function cpaStart(b: any) {
   const slug = str(b.product, 40) || "thalar-hisab";
-  if (!PRODUCTS[slug]) return [{ error: "unknown_product" }, 400] as const;
+  if (!PRODUCTS[slug] || PRODUCTS[slug].addons) return [{ error: "unknown_product" }, 400] as const;
   const claim = "cpa_" + newToken().slice(0, 24);
   const row = { order_id: claim, product: slug, amount: 0, token: newToken(), method: "cpa" };
   const tz = str(b.tz, 60);
