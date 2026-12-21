@@ -12,6 +12,7 @@
 //   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
 //   info     { token }                             → { name, left }
 //   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক; যতবার খুশি, downloads শুধু গোনা হয়)
+//   check    { token, file }                       → { ok, download }  (Cloudflare Worker sus-files জিজ্ঞেস করে: এই অর্ডারে এই ফাইল আছে কি না)
 //                                                    (`books` থাকলে { files: [{ n, name, url }], left }, ১ ঘণ্টার লিঙ্ক)
 //   recover  { payment_id, who }                   → { token }        (who = পেমেন্টের ইমেইল বা ফোন নম্বর)
 //   cpa_start { product, tz }                      → { claim }        (বাংলাদেশ: অফার দিয়ে আনলক, claim যায় locker-এর s1-এ)
@@ -80,6 +81,9 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
 };
 const LINK_SECONDS = 600;
 const BOOK_LINK_SECONDS = 3600;   // কয়েকটা বই একে একে নামাতে সময় লাগে
+// ফাইল এখন Cloudflare R2-তে (bucket sus-products), Worker sus-files দিয়ে নামে: ডাউনলোডের কোনো খরচ নেই।
+// খালি রাখলে আগের মতো Supabase Storage-এর signed লিংক (products bucket-এ ফাইলগুলো এখনও আছে)।
+const FILES_BASE = "https://sus-files.sus-digitals.workers.dev";
 
 const KEY_ID = Deno.env.get("RAZORPAY_KEY_ID") ?? "";
 const KEY_SECRET = Deno.env.get("RAZORPAY_KEY_SECRET") ?? "";
@@ -245,7 +249,8 @@ async function orderPicks(o: any): Promise<number[]> {
   return raw ? cleanPicks(String(raw).split(",").map(Number), count) ?? all : all;
 }
 
-async function signFile(file: string, download: string, seconds: number) {
+async function signFile(file: string, download: string, seconds: number, token = "") {
+  if (FILES_BASE && token) return `${FILES_BASE}/${file}?t=${token}`;
   const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/products/${file}`, {
     method: "POST",
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
@@ -369,20 +374,35 @@ async function link(b: any) {
   if (prod.books) {
     const files = await Promise.all((await orderPicks(o)).map(async (n) => {
       const bk = prod.books![n - 1];
-      return { n, name: bk.name, url: await signFile(bk.file, bk.file.split("/").pop()!, BOOK_LINK_SECONDS) };
+      return { n, name: bk.name, url: await signFile(bk.file, bk.file.split("/").pop()!, BOOK_LINK_SECONDS, o.token) };
     }));
     if (prod.bonus) {
       const bk = prod.bonus;
-      files.push({ n: 0, name: bk.name, url: await signFile(bk.file, bk.file.split("/").pop()!, BOOK_LINK_SECONDS) });
+      files.push({ n: 0, name: bk.name, url: await signFile(bk.file, bk.file.split("/").pop()!, BOOK_LINK_SECONDS, o.token) });
     }
     if (files.some((f) => !f.url)) return [{ error: "file_missing" }, 500] as const;
     await count();
     return [{ files, left }, 200] as const;
   }
-  const url = await signFile(prod.file, prod.download, LINK_SECONDS);
+  const url = await signFile(prod.file, prod.download, LINK_SECONDS, o.token);
   if (!url) return [{ error: "file_missing" }, 500] as const;
   await count();
   return [{ url, left }, 200] as const;
+}
+
+// Worker sus-files প্রতিটা ডাউনলোডে জিজ্ঞেস করে: অর্ডার paid (refund নয়) আর ফাইলটা এই অর্ডারের কি না
+async function check(b: any) {
+  const o = await paidByToken(b);
+  const file = str(b.file, 120);
+  if (!o || !file) return [{ ok: false }, 404] as const;
+  const prod = PRODUCTS[o.product];
+  if (prod.addons) return [{ ok: false }, 404] as const;
+  if (prod.books) {
+    const mine = (await orderPicks(o)).map((n) => prod.books![n - 1].file);
+    if (prod.bonus) mine.push(prod.bonus.file);
+    return mine.includes(file) ? [{ ok: true, download: file.split("/").pop() }, 200] as const : [{ ok: false }, 404] as const;
+  }
+  return prod.file === file ? [{ ok: true, download: prod.download }, 200] as const : [{ ok: false }, 404] as const;
 }
 
 // ব্রাউজার বন্ধ হয়ে গেলে: Razorpay-র রসিদের payment ID + পেমেন্টে দেওয়া ইমেইল বা ফোন দিয়ে লিঙ্ক ফেরত
@@ -430,7 +450,7 @@ async function cpaCheck(b: any) {
 }
 
 const ACTIONS: Record<string, (b: any) => Promise<readonly [unknown, number]>> = {
-  price, order, verify, info, link, recover, cpa_start: cpaStart, cpa_check: cpaCheck,
+  price, order, verify, info, link, check, recover, cpa_start: cpaStart, cpa_check: cpaCheck,
 };
 
 Deno.serve(async (req) => {
