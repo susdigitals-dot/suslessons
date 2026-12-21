@@ -183,19 +183,23 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
 </main>
 <footer><div class="wrap"><p>টাকার খাতা শেখার জিনিস। ব্যক্তিগত বিনিয়োগ, কর বা আইনের পরামর্শ নয়। গল্পের মানুষ বানানো, টাকার অঙ্ক আর সুদের হার উদাহরণ। এগিয়ে থাকার খাতায় যে অ্যাপ আর সাইটের নাম আছে, তাদের কারও সঙ্গে sus.lessons-এর যোগ নেই।</p><a href="refund.html">Refund</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div></footer>
 <div class="bar"><div><b data-price>₹179</b><span>৮টা বই + বোনাস</span></div><a class="btn" data-buy="takar-khata" href="#kena">আমি জীবন বদলাতে চাই</a></div>
-<!-- বাংলাদেশের ভিজিটর (টাইমজোন Asia/Dhaka, বা টেস্টে ?bd=1): YouTube-এ কাজ করে খাতা পাওয়ার পাতার খবর -->
+<!-- বাংলাদেশ (Asia/Dhaka, টেস্টে ?bd=1) বা ভারতের বাইরের অন্য দেশের ভিজিটর (টেস্টে ?bd=2): YouTube-এ কাজ করে খাতা Gmail-এ পাওয়ার পাতার খবর -->
 <div class="bdm" id="bdm" role="dialog" aria-modal="true" aria-labelledby="bdmH" hidden><div>
   <button class="x" type="button" data-close aria-label="বন্ধ করুন">×</button>
   <div class="fl" aria-hidden="true"></div>
-  <h2 id="bdmH">আপনি কি বাংলাদেশ থেকে?</h2>
-  <p>বাংলাদেশ থেকে ভারতীয় পেমেন্ট হয় না। তাহলে <b>টাকার খাতা এভাবে পাবেন</b>: YouTube-এ ছোট্ট কয়েকটা কাজ, আর খাতা চলে যাবে আপনার WhatsApp-এ।</p>
+  <h2 id="bdmH">আপনি কি <span class="bdw">বাংলাদেশ</span> থেকে?</h2>
+  <p><span class="bdw">বাংলাদেশ</span> থেকে ভারতীয় পেমেন্ট হয় না। তাহলে <b>টাকার খাতা এভাবে পাবেন</b>: YouTube-এ ছোট্ট কয়েকটা কাজ, আর খাতা চলে যাবে আপনার Gmail-এ।</p>
   <a class="btn" href="takar-khata-bd.html">হ্যাঁ, কীভাবে পাব দেখুন →</a>
   <button class="no" type="button" data-close>না, আমি ভারত থেকে</button>
 </div></div>
 <script>
-(()=>{const T=/[?&]bd=1\b/.test(location.search);let bd=T,seen="";
-try{bd=bd||Intl.DateTimeFormat().resolvedOptions().timeZone==="Asia/Dhaka"||localStorage.getItem("sus-geo")==="BD";seen=T?"":sessionStorage.getItem("sl_bdm")||""}catch(e){}
+(()=>{const T=/[?&]bd=[12]\b/.test(location.search),T2=/[?&]bd=2\b/.test(location.search);let bd=T,other=T2,seen="";
+try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"",g=localStorage.getItem("sus-geo")||"";
+// অজানা টাইমজোন (খালি / UTC) হলে কিছু দেখানো হয় না, ভারতীয়দের যেন ভুল করে না আটকায়
+if(!T&&(g?g!=="IN"&&g!=="BD":tz&&tz!=="Asia/Dhaka"&&!/^Asia\/(Kolkata|Calcutta)$/.test(tz)&&!/^(UTC|Etc\/)/.test(tz)))bd=other=true;
+bd=bd||tz==="Asia/Dhaka"||g==="BD";seen=T?"":sessionStorage.getItem("sl_bdm")||""}catch(e){}
 if(!bd||seen==="in")return;const m=document.getElementById("bdm");let back;
+if(other){m.querySelectorAll(".bdw").forEach(x=>x.textContent="ভারতের বাইরে");m.querySelector(".fl").outerHTML='<div style="font-size:44px;line-height:1;margin-bottom:12px" aria-hidden="true">🌐</div>'}
 const open=()=>{back=document.activeElement;m.hidden=false;requestAnimationFrame(()=>m.classList.add("on"));m.querySelector(".btn").focus({preventScroll:true})};
 const close=v=>{m.classList.remove("on");setTimeout(()=>m.hidden=true,250);try{sessionStorage.setItem("sl_bdm",v)}catch(e){}back&&back.focus&&back.focus({preventScroll:true})};
 m.querySelector(".x").addEventListener("click",()=>close("x"));m.querySelector(".no").addEventListener("click",()=>close("in"));

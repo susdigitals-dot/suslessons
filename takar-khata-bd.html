@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>টাকার খাতা · বাংলাদেশ থেকে পাওয়ার নিয়ম · sus.lessons</title>
-<meta name="description" content="বাংলাদেশ থেকে ভারতীয় পেমেন্ট হয় না। YouTube-এ sus.profits চ্যানেলের ভিডিওটা পুরো দেখে, Like আর Comment করে স্ক্রিনশট দিলে টাকার খাতা WhatsApp-এ পাঠানো হবে।">
+<meta name="description" content="বাংলাদেশ থেকে ভারতীয় পেমেন্ট হয় না। YouTube-এ sus.profits চ্যানেলের ভিডিওটা পুরো দেখে, Like আর Comment করে স্ক্রিনশট দিলে টাকার খাতা আপনার Gmail-এ পাঠানো হবে।">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#A5281B">
 <link rel="canonical" href="https://suslessons.in/takar-khata">
@@ -61,9 +61,9 @@ footer{display:flex;gap:18px;justify-content:center;padding:26px 0 40px;font-siz
 <header class="cloth"><div class="wrap">
   <div class="top"><a href="/"><img class="av" src="assets/brand/avatar.jpg" alt="">sus.lessons</a><a href="takar-khata.html" style="font-size:16px">← টাকার খাতা</a></div>
   <div class="hero">
-    <span class="flag"><i></i>বাংলাদেশের জন্য</span>
-    <h1><img src="assets/img/khata/word.webp" width="900" height="203" alt="টাকার খাতা">বাংলাদেশ থেকে এভাবে পাবেন</h1>
-    <p>বাংলাদেশ থেকে ভারতীয় টাকায় পেমেন্ট হয় না। তাই আপনার জন্য অন্য রাস্তা: YouTube-এ ছোট্ট কয়েকটা কাজ করুন, <b>টাকার খাতা WhatsApp-এ চলে যাবে</b>।</p>
+    <span class="flag" id="flag"><i></i>বাংলাদেশের জন্য</span>
+    <h1><img src="assets/img/khata/word.webp" width="900" height="203" alt="টাকার খাতা"><span id="from">বাংলাদেশ থেকে</span> এভাবে পাবেন</h1>
+    <p><span id="from2">বাংলাদেশ থেকে</span> ভারতীয় টাকায় পেমেন্ট হয় না। তাই আপনার জন্য অন্য রাস্তা: YouTube-এ ছোট্ট কয়েকটা কাজ করুন, <b>টাকার খাতা আপনার Gmail-এ চলে যাবে</b>।</p>
   </div>
 </div></header>
 
@@ -85,8 +85,8 @@ footer{display:flex;gap:18px;justify-content:center;padding:26px 0 40px;font-siz
       <p>ভিডিওর নিচের 👍 বোতামে চাপুন। বোতাম ভরাট হয়ে গেলে স্ক্রিনশট নিন।</p></li>
     <li><h2>ভালো কিছু একটা কমেন্ট করুন</h2>
       <p>ভিডিওর নিচে কমেন্টে ভালো কিছু লিখুন, যেমন <b>Nice</b>, <b>Awesome</b>, <b>Very helpful</b>, <b>খুব ভালো লাগল</b>। কমেন্টটা পোস্ট হলে স্ক্রিনশট নিন।</p></li>
-    <li><h2>নিচে ৩টে স্ক্রিনশট আর WhatsApp নম্বর দিন</h2>
-      <p>ভিডিও শেষের, Like-এর আর Comment-এর স্ক্রিনশট। আমরা রিভিউ করব, সব ঠিক থাকলে টাকার খাতা আপনার WhatsApp-এ পাঠানো হবে।</p></li>
+    <li><h2>নিচে ৩টে স্ক্রিনশট আর Gmail দিন</h2>
+      <p>ভিডিও শেষের, Like-এর আর Comment-এর স্ক্রিনশট। আমরা রিভিউ করব, সব ঠিক থাকলে টাকার খাতা আপনার Gmail-এ পাঠানো হবে।</p></li>
   </ol>
 
   <form class="form" id="f" novalidate>
@@ -102,8 +102,8 @@ footer{display:flex;gap:18px;justify-content:center;padding:26px 0 40px;font-siz
       <input class="in" id="yt" name="yt" maxlength="120" autocomplete="name" required>
       <label class="f" for="cm">কমেন্টে কী লিখেছেন <small>(ঐচ্ছিক, খুঁজে পেতে সুবিধা হয়)</small></label>
       <textarea class="in" id="cm" name="cm" maxlength="1000"></textarea>
-      <label class="f" for="wa">আপনার WhatsApp নম্বর</label>
-      <div class="phone"><span>+880</span><input class="in" id="wa" name="wa" type="tel" inputmode="numeric" placeholder="1XXXXXXXXX" maxlength="16" autocomplete="tel-national" required></div>
+      <label class="f" for="em">আপনার Gmail <small>(এখানেই খাতা পাঠানো হবে)</small></label>
+      <input class="in" id="em" name="em" type="email" inputmode="email" placeholder="apnar.nam@gmail.com" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" required>
       <label class="chk"><input type="checkbox" id="ok" required>আমি sus.profits চ্যানেলের ভিডিওটা পুরোটা দেখেছি, Like করেছি আর কমেন্ট করেছি।</label>
       <div class="clock" id="clock" aria-live="polite"></div>
       <p class="err" id="err" role="alert" hidden></p>
@@ -112,19 +112,19 @@ footer{display:flex;gap:18px;justify-content:center;padding:26px 0 40px;font-siz
     <div class="done" id="done" hidden>
       <div class="big">✓</div>
       <h2>জমা পড়েছে!</h2>
-      <p>আমরা আপনার স্ক্রিনশট রিভিউ করব। সব ঠিক থাকলে সাধারণত ২৪–৪৮ ঘণ্টার মধ্যে <b id="doneWa"></b> নম্বরে WhatsApp-এ টাকার খাতা পাঠানো হবে।</p>
+      <p>আমরা আপনার স্ক্রিনশট রিভিউ করব। সব ঠিক থাকলে সাধারণত ২৪–৪৮ ঘণ্টার মধ্যে <b id="doneEm"></b> ঠিকানায় টাকার খাতা পাঠানো হবে। Inbox-এ না পেলে Spam আর Promotions ফোল্ডারও দেখবেন।</p>
       <p style="margin-top:10px">ততক্ষণ Like আর কমেন্টটা মুছবেন না।</p>
     </div>
   </form>
 
   <section class="faq">
     <h2>জেনে রাখুন</h2>
-    <details><summary>কী কী পাব?</summary><p>টাকার খাতার ৮টা বই আর বোনাস “এগিয়ে থাকার খাতা”: সব বাংলা PDF। WhatsApp-এ ফাইল বা লিংক পাঠানো হবে।</p></details>
+    <details><summary>কী কী পাব?</summary><p>টাকার খাতার ৮টা বই আর বোনাস “এগিয়ে থাকার খাতা”: সব বাংলা PDF। আপনার Gmail-এ ফাইল বা ডাউনলোডের লিংক পাঠানো হবে।</p></details>
     <details><summary>কতক্ষণে পাব?</summary><p>প্রতিটা জমা হাতে দেখা হয়, তাই সাধারণত ২৪–৪৮ ঘণ্টা লাগে। একটু দেরি হলে চিন্তা করবেন না।</p></details>
     <details><summary>১৫ মিনিট অপেক্ষা কেন?</summary><p>ভিডিওটা পুরো দেখতে এতটা সময় লাগে। তাই “YouTube-এ খুলুন” চাপার পর ১৫ মিনিট না হলে জমা দেওয়ার বোতাম চালু হয় না। এই পাতাটা বন্ধ করলেও ঘড়ি চলতে থাকে, একই ফোনে একই ব্রাউজারে ফিরে এলেই হবে।</p></details>
     <details><summary>কখন খাতা পাঠানো হবে না?</summary><p>ভিডিও পুরো না দেখলে, স্ক্রিনশট অন্য কারো বা পুরোনো হলে, কমেন্ট মুছে দিলে, বা একই মানুষ বারবার জমা দিলে।</p></details>
-    <details><summary>WhatsApp নম্বর দিয়ে কী করবেন?</summary><p>শুধু খাতা পাঠাতে। নম্বর কাউকে দেওয়া হয় না, বিজ্ঞাপনের মেসেজও যাবে না।</p></details>
-    <details><summary>সমস্যা হলে?</summary><p><a href="https://wa.me/918016215407" target="_blank" rel="noopener">WhatsApp-এ লিখুন</a>।</p></details>
+    <details><summary>Gmail দিয়ে কী করবেন?</summary><p>শুধু খাতা পাঠাতে। ঠিকানা কাউকে দেওয়া হয় না, বিজ্ঞাপনের মেসেজও যাবে না।</p></details>
+    <details><summary>সমস্যা হলে?</summary><p><a href="mailto:sus.digitals@gmail.com">sus.digitals@gmail.com</a>-এ মেল করুন।</p></details>
   </section>
 </main>
 <footer><a href="/">sus.lessons</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
@@ -135,6 +135,8 @@ import { CONFIG } from "./assets/js/config.js?v=202612171255";
 const $ = (i) => document.getElementById(i);
 const f = $("f"), err = $("err"), btn = $("go");
 const files = {};
+// ভারত বা বাংলাদেশ ছাড়া অন্য দেশের ভিজিটর: একই রাস্তা, লেখা "ভারতের বাইরে থেকে"
+try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; if (/[?&]bd=2\b/.test(location.search) || (tz && tz !== "Asia/Dhaka" && !/^Asia\/(Kolkata|Calcutta)$/.test(tz) && !/^(UTC|Etc\/)/.test(tz))) { $("flag").innerHTML = "🌐 ভারতের বাইরের জন্য"; $("from").textContent = $("from2").textContent = "ভারতের বাইরে থেকে"; } } catch {}
 // এখান থেকে টাকার খাতার পাতায় ফিরলে পপআপ আবার নিজে থেকে খুলবে না (কিনুন চাপলে খুলবে)
 try { if (!sessionStorage.getItem("sl_bdm")) sessionStorage.setItem("sl_bdm", "x"); } catch {}
 
@@ -218,10 +220,12 @@ function show(t) { err.textContent = t; err.hidden = false; err.scrollIntoView({
 f.addEventListener("submit", async (e) => {
   e.preventDefault();
   const yt = $("yt").value.trim(), cm = $("cm").value.trim();
-  let wa = $("wa").value.replace(/[^\d]/g, "").replace(/^(00)?880/, "").replace(/^0/, "");
+  let em = $("em").value.trim().toLowerCase().replace(/\s+/g, "");
+  if (em && !em.includes("@")) em += "@gmail.com";            // শুধু নামটা লিখলে Gmail ধরে নেওয়া
+  em = em.replace(/@(gmial|gmal|gamil|gmai|gnail)\.com$/, "@gmail.com").replace(/@gmail\.(co|cm|con|om)$/, "@gmail.com");
   if (!files.end || !files.like || !files.comment) return show("৩টে স্ক্রিনশটই দিন: ভিডিও শেষ, Like আর Comment");
   if (!yt) return show("YouTube-এ আপনার নামটা লিখুন");
-  if (!/^1[3-9]\d{8}$/.test(wa)) return show("ঠিক WhatsApp নম্বর দিন, যেমন 01712345678");
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(em)) return show("ঠিক Gmail ঠিকানা দিন, যেমন apnar.nam@gmail.com");
   if (!$("ok").checked) return show("ওপরের ঘরে টিক দিন");
   if (!start || Date.now() < start.t + WAIT + PAD) return show("১৫ মিনিট এখনও হয়নি। ভিডিওটা পুরোটা দেখে আসুন।");
   if (!window.supabase) return show("পাতাটা পুরো লোড হয়নি, একবার রিফ্রেশ করুন");
@@ -239,9 +243,9 @@ f.addEventListener("submit", async (e) => {
       shots.push(path);
     }
     let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
-    const { error } = await sb.from("bd_claims").insert({ yt_name: yt, whatsapp: "+880" + wa, comment: cm, shots, tz, start_id: start.id });
+    const { error } = await sb.from("bd_claims").insert({ yt_name: yt, email: em, comment: cm, shots, tz, start_id: start.id });
     if (error) throw error;
-    $("doneWa").textContent = "+880 " + wa;
+    $("doneEm").textContent = em;
     $("body").hidden = true; $("done").hidden = false;
     $("done").scrollIntoView({ block: "center", behavior: "smooth" });
     try { localStorage.setItem("sl_bd_claim", Date.now()); localStorage.removeItem("sl_bd_start"); } catch {}
@@ -251,7 +255,7 @@ f.addEventListener("submit", async (e) => {
     const m = String(x && x.message || "");
     if (/bd_too_early/.test(m)) return show("১৫ মিনিট এখনও হয়নি। ভিডিওটা পুরোটা দেখে একটু পরে আবার চেষ্টা করুন।");
     if (/bd_no_start|duplicate|23505/.test(m)) { try { localStorage.removeItem("sl_bd_start"); } catch {} start = null; tick(); return show("ঘড়িটা নতুন করে চালু করতে হবে: “YouTube-এ খুলুন” চেপে ভিডিওটা দেখে ১৫ মিনিট পরে জমা দিন।"); }
-    show("পাঠানো গেল না। নেট দেখে আবার চেষ্টা করুন, না হলে WhatsApp-এ লিখুন।");
+    show("পাঠানো গেল না। নেট দেখে আবার চেষ্টা করুন, না হলে sus.digitals@gmail.com-এ মেল করুন।");
   }
 });
 </script>

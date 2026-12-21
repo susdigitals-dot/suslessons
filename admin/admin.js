@@ -651,29 +651,34 @@ async function bdList() {
     (signed || []).forEach((x) => x.signedUrl && (urls[x.path] = x.signedUrl));
   }
   const dupes = {};
-  data.forEach((c) => (dupes[c.whatsapp] = (dupes[c.whatsapp] || 0) + 1));
-  const wa = (c) => `https://wa.me/${c.whatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent(`নমস্কার ${c.yt_name}, sus.lessons থেকে বলছি। আপনার YouTube স্ক্রিনশট দেখা হয়েছে, ধন্যবাদ! এই নিন আপনার টাকার খাতা:`)}`;
+  // নতুন জমায় Gmail (21 Dec), পুরোনোগুলোয় WhatsApp নম্বর
+  const who = (c) => c.email || c.whatsapp || "";
+  data.forEach((c) => (dupes[who(c)] = (dupes[who(c)] || 0) + 1));
+  const msg = (c) => `নমস্কার ${c.yt_name}, sus.lessons থেকে বলছি। আপনার YouTube স্ক্রিনশট দেখা হয়েছে, ধন্যবাদ! এই নিন আপনার টাকার খাতা:`;
+  const send = (c) => c.email
+    ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(c.email)}&su=${encodeURIComponent("আপনার টাকার খাতা · sus.lessons")}&body=${encodeURIComponent(msg(c) + "\n\n")}`
+    : `https://wa.me/${String(c.whatsapp).replace(/[^\d]/g, "")}?text=${encodeURIComponent(msg(c))}`;
   const LBL = ["Subscribe", "Like", "Comment"];
   const lbl = (p, i) => ({ end: "ভিডিও শেষ", sub: "Subscribe", like: "Like", comment: "Comment" })[(p.split("/").pop() || "").split(".")[0]] || LBL[i] || "";
   const STAT = { new: ["off", "রিভিউ বাকি"], sent: ["on", "পাঠানো হয়েছে"], rejected: ["fail", "বাতিল"] };
   const open = data.filter((c) => c.status === "new").length;
   main().innerHTML = `
     <div class="top"><h1>🇧🇩 BD টাকার খাতা</h1><span>${open ? `${num(open)}টা রিভিউ বাকি` : "সব রিভিউ করা হয়েছে ✓"}</span></div>
-    <p class="muted" style="margin:-6px 0 16px">স্ক্রিনশট দেখে ঠিক থাকলে “WhatsApp-এ পাঠাও” চাপো, চ্যাটে খাতার ফাইল দিয়ে দাও, তারপর “✓ পাঠানো হয়েছে”।</p>
+    <p class="muted" style="margin:-6px 0 16px">স্ক্রিনশট দেখে ঠিক থাকলে “Gmail-এ পাঠাও” চাপো, মেলে খাতার PDF (বা ডাউনলোডের লিংক) জুড়ে Send করো, তারপর “✓ পাঠানো হয়েছে”। পুরোনো জমায় WhatsApp-এর বোতাম থাকবে।</p>
     <div class="msgs">
       ${data.map((c) => `
         <div class="panel msg${c.status !== "new" ? " done" : ""}">
           <div class="msg-head">
             <b>${esc(c.yt_name)}</b>
-            <a href="${esc(wa(c))}" target="_blank" rel="noopener">${esc(c.whatsapp)}</a>
+            <a href="${esc(send(c))}" target="_blank" rel="noopener">${esc(who(c))}</a>
             <span class="status ${STAT[c.status][0]}">${STAT[c.status][1]}</span>
-            ${dupes[c.whatsapp] > 1 ? `<span class="status fail">এই নম্বরে ${num(dupes[c.whatsapp])}বার জমা</span>` : ""}
+            ${dupes[who(c)] > 1 ? `<span class="status fail">${c.email ? "এই Gmail-এ" : "এই নম্বরে"} ${num(dupes[who(c)])}বার জমা</span>` : ""}
             <small>${when(c.created_at)} · ${esc(c.tz || "")}${c.watch_secs ? ` · ⏱ খোলার ${num(Math.round(c.watch_secs / 60))} মিনিট পরে জমা` : ""}</small>
           </div>
           ${c.comment ? `<p>কমেন্ট: “${esc(c.comment)}”</p>` : ""}
           <div class="bd-shots">${(c.shots || []).map((p, i) => urls[p] ? `<a href="${esc(urls[p])}" target="_blank" rel="noopener"><img src="${esc(urls[p])}" alt="" loading="lazy"><span>${lbl(p, i)}</span></a>` : `<span class="bd-miss">${lbl(p, i)}: ছবি নেই</span>`).join("")}</div>
           <div class="acts">
-            <a class="btn btn-gold btn-sm" href="${esc(wa(c))}" target="_blank" rel="noopener">WhatsApp-এ পাঠাও</a>
+            <a class="btn btn-gold btn-sm" href="${esc(send(c))}" target="_blank" rel="noopener">${c.email ? "Gmail-এ পাঠাও" : "WhatsApp-এ পাঠাও"}</a>
             ${c.status !== "sent" ? `<button class="btn btn-ghost btn-sm" data-bd="${c.id}" data-st="sent">✓ পাঠানো হয়েছে</button>` : ""}
             ${c.status !== "rejected" ? `<button class="btn btn-ghost btn-sm" data-bd="${c.id}" data-st="rejected">✕ বাতিল</button>` : ""}
             ${c.status !== "new" ? `<button class="btn btn-ghost btn-sm" data-bd="${c.id}" data-st="new">↺ আবার খোলো</button>` : ""}
