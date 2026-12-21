@@ -3,7 +3,7 @@ import { CONFIG } from "../assets/js/config.js?v=202612201847";
 import { SEED } from "../assets/js/seed.js?v=202612201847";
 import { live, sb } from "../assets/js/data.js?v=202612201847";
 import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612201847";
-import { fit, fromText, plotParts, px, LET, NORTH } from "../assets/js/plot.js?v=202612201847";
+import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612201847";
 
 const app = $("#app");
 let user = null;
@@ -735,6 +735,57 @@ function plotSvg(text) {
   const v = fit(P, 320);
   return `<svg class="plot" viewBox="0 0 400 400" role="img" aria-label="জমির নকশা">${plotParts(P, v).join("")}${P.map((p, i) => { const [x, y] = px(v, p); return `<circle class="p-dot" cx="${x}" cy="${y}" r="11"/><text class="p-t p-n" x="${x}" y="${y}">${LET[i]}</text>`; }).join("")}${NORTH}</svg>`;
 }
+// বাড়ির প্ল্যানের অর্ডার থেকে Claude-এর জন্য তৈরি প্রম্পট: কাস্টমার যা যা চেয়েছে আর কিনেছে, সব বানানোর নির্দেশ
+const ADDON_SPEC = [
+  [/কত টাকা/, "কাজ ধরে খরচের হিসেব: ভিত, কলাম-বিম, ছাদ ঢালাই, গাঁথনি, প্লাস্টার, মেঝে, দরজা-জানালা, ইলেকট্রিক, জল, রং। প্রতিটা ভাগে মাল + মজুরি, আজকের পশ্চিমবঙ্গের আন্দাজি দাম (₹), মোট, আর ±১৫% হাতে রাখার কথা। দাম আন্দাজ, সেটা স্পষ্ট লেখো।"],
+  [/ইলেকট্রিক/, "ইলেকট্রিকের প্ল্যান (আলাদা পাতা, প্রতি তলা): মিটার আর DB-র জায়গা, প্রতি ঘরে আলো, পাখা, 6A/16A সকেট, AC, গিজার, ফ্রিজ, মাইক্রোওয়েভ, ইনভার্টার, TV/ইন্টারনেট পয়েন্ট, সুইচবোর্ডের উচ্চতা, সার্কিট ভাগ আর তারের মাপ (1.5/2.5/4 sq mm), আর্থিং। চিহ্নের legend দাও। ঢালাইয়ের আগে কনসিল্ড পাইপ কোথায় বসবে, সেটা দেখাও।"],
+  [/জল আর পাইপ/, "জল আর পাইপের প্ল্যান (আলাদা পাতা): ছাদের ট্যাঙ্কের জায়গা আর লিটার, পাম্প, সাপ্লাই লাইন (CPVC/uPVC, মাপ), বাথরুম-রান্নাঘরের প্রতিটা ফিটিং, নিকাশির ঢাল, সেপটিক ট্যাঙ্ক আর সোক পিট (মাপসহ, কুয়ো বা পুকুর থেকে দূরত্ব), বৃষ্টির জলের পাইপ।"],
+  [/রঙের/, "রঙের আইডিয়া: বাইরে আর প্রতিটা ঘরের জন্য ২-৩টে রঙের জুটি, রঙের কোড আর নাম, কোন দেওয়ালে কোনটা, দিক আর আলো বুঝে। ছোট রঙিন ছবিতে দেখাও।"],
+  [/3D/, "সামনের আর চারপাশের 3D ছবি: সামনে থেকে, কোণ থেকে আর ওপর থেকে অন্তত ৩টে ছবি, প্ল্যানের মাপ মিলিয়ে। রাস্তা, গাছ, পাশের জিনিস আন্দাজে দেখাও।"],
+  [/ঘর সাজানো/, "ঘর সাজানোর প্ল্যান (প্রতি তলা): খাট, আলমারি, সোফা, ডাইনিং টেবিল, রান্নাঘরের তাক আর স্ল্যাব, ঠাকুরের আসন, TV-র জায়গা, মাপসহ ওপর থেকে দেখা ছবিতে; হাঁটার পথ কমপক্ষে ৩ ফুট; ছোট ঘরে জায়গা বাঁচানোর ২-৩টে বুদ্ধি।"],
+  [/মালপত্র/,"মালপত্রের হিসেব: সিমেন্ট (বস্তা), বালি, স্টোন চিপস (CFT), ইট (সংখ্যা), রড (প্রতিটা ব্যাস কত কেজি), বাঁধার তার, জল-নিরোধক, ১০% অপচয় ধরে। দোকানে মিলিয়ে কেনার মতো টেবিল।"],
+];
+function claudePrompt(o) {
+  const d = o.details?.form || {}, ad = o.details?.addons || [];
+  const P = fromText(d["জমির নকশা"]);
+  const drawn = P.length > 2 && P.every((p) => p.length === 2 && p.every(Number.isFinite));
+  const plot = drawn
+    ? [`কোণগুলো (ফুটে; x বাড়ে পুবে, y বাড়ে দক্ষিণে, ওপর = উত্তর): ${P.map((p, i) => `${LET[i]} (${p[0]}, ${p[1]})`).join(", ")}`,
+       `পাশগুলো: ${sides(P).map((len, i) => `${LET[i]}-${LET[(i + 1) % P.length]} ${len.toFixed(1)} ফুট, ${sideDir(P, i)} দিকে`).join("; ")}`,
+       `মোট জমি প্রায় ${Math.round(area(P))} বর্গফুট (${(area(P) / 720).toFixed(2)} কাঠা)`].join("\n")
+    : `কাস্টমার মাপ পরে দেবে বলেছে ("${d["জমির মাপ"] || "মাপ নেই"}")। WhatsApp-এ পাঠানো মাপ বা খাতার ছবি আমি এই মেসেজের সঙ্গে দেব। মাপ না পেলে কিছু আঁকবে না, আগে আমাকে জিজ্ঞেস করবে।`;
+  const skip = new Set(["নাম", "WhatsApp", "জায়গা", "জমির নকশা", "জমি", "জমির পাশ", "জমির মাপ"]);
+  const answers = Object.entries(d).filter(([k]) => !skip.has(k)).map(([k, v]) => `- ${k}: ${v}`).join("\n");
+  const spec = (name) => (ADDON_SPEC.find(([re]) => re.test(name)) || [null, `${name}: কাস্টমারের চাওয়া অনুযায়ী পুরোটা করে দাও।`])[1];
+  const extra = ad.map((a, i) => `${5 + i}. ${spec(a.name)}`).join("\n");
+  const floors = Number(d["এখন কত তলা"]) || 1, base = Math.max(floors, Number(d["ভিত কত তলার"]) || floors);
+  const more = d["আর চাই"] && d["আর চাই"] !== "কিছু না" ? `, সঙ্গে ${d["আর চাই"]}` : "";
+  return `তুমি পশ্চিমবঙ্গের অভিজ্ঞ সিভিল ইঞ্জিনিয়ার আর আর্কিটেক্ট। sus.lessons-এর "বাড়ির প্ল্যান" সার্ভিসে একজন কাস্টমার টাকা দিয়ে অর্ডার করেছে। নিচের তথ্য দিয়ে তার জন্য পুরো প্ল্যান সেট বানাও, যেটা সে মিস্ত্রির হাতে দিতে পারে।
+
+## অর্ডার
+- অর্ডার: ${o.order_id}${o.payment_id ? ` (payment ${o.payment_id})` : ""}, দিয়েছে ₹${Number(o.amount).toLocaleString("en-IN")}
+- কাস্টমার: ${d["নাম"] || "-"}, বাড়ি হবে: ${d["জায়গা"] || "-"}
+
+## জমি
+${plot}
+
+## কাস্টমারের উত্তর
+${answers}
+
+## যা যা বানাতে হবে
+1. মাপ দেওয়া ঘরের প্ল্যান, প্রতি তলা আলাদা পাতা: ${d["শোবার ঘর"] || "?"}টা শোবার ঘর, ${d["বাথরুম"] || "?"}টা বাথরুম, ${d["রান্নাঘর"] || "?"}টা রান্নাঘর${more}। প্রতিটা ঘরের মাপ (ফুট-ইঞ্চি), দেওয়ালের পুরুত্ব, দরজা-জানালার জায়গা আর মাপ, সিঁড়ি। বাড়ির মুখ: ${d["বাড়ির মুখ"] || "তুমি ঠিক করো"}, রাস্তা: ${d["রাস্তা"] || "?"}।
+2. ভিত আর কলামের ড্রয়িং: এখন ${floors} তলা, কিন্তু ভিত আর কলাম ${base} তলার ভার ধরে। মাটি পরীক্ষা: ${d["মাটি পরীক্ষা"] || "জানা নেই"}; চারপাশ: ${d["চারপাশ"] || "কিছু নেই"} (পুকুর বা ভরাট মাটি থাকলে সেই অনুযায়ী ভিত)। কলামের গ্রিড আর মাপ, ফুটিংয়ের মাপ আর গভীরতা, প্লিন্থ বিম।
+3. বিম, ছাদ আর রডের তালিকা: প্রতিটা ফুটিং, কলাম, বিম আর স্ল্যাবে রডের ব্যাস, সংখ্যা, দূরত্ব, স্টিরাপ; শেষে বার বেন্ডিং শিডিউল টেবিল (ব্যাস অনুযায়ী মোট কেজি)। M20 কংক্রিট, Fe500 রড, IS 456 আর ভূমিকম্পের জন্য IS 13920 মেনে।
+4. বাস্তু: কাস্টমার বলেছে "${d["বাস্তু"] || "-"}"। পশ্চিমবঙ্গে যা মানা হয় (মুখ, অগ্নিকোণে রান্নাঘর, ঈশান কোণে ঠাকুরঘর ইত্যাদি) সেই মতো সাজাও; "না" বললে বাদ।
+${extra ? `\n### কাস্টমার এগুলোও কিনেছে\n${extra}\n` : ""}
+## কীভাবে বানাবে
+- আগে জমির মাপ মিলিয়ে দেখো, আর পৌরসভা বা পঞ্চায়েতের সাধারণ নিয়মে চারপাশে কতটা জায়গা ছাড়তে হবে ধরে নাও। কোনো তথ্য না মিললে বা কম থাকলে আগে আমাকে প্রশ্ন করো, আন্দাজে এগিয়ো না।
+- প্রতিটা ড্রয়িং আলাদা SVG ফাইল: ফুট-ইঞ্চিতে মাপ, উত্তর দিকের তীর, স্কেল, আর নিচে টাইটেল ব্লক (sus.lessons · বাড়ির প্ল্যান · ${o.order_id} · ${d["নাম"] || ""} · পাতা নম্বর · তারিখ)। লেখা বাংলায়, সহজ ভাষায়, যাতে মিস্ত্রি বোঝে।
+- তারপর সব পাতা জুড়ে একটা A3 PDF। প্রথম পাতায় সূচি আর যা যা ধরে নিয়েছ (মাটির ভার, কংক্রিটের গ্রেড ইত্যাদি)।
+- শেষ পাতায় লেখো: এটা মাটি পরীক্ষা, সাইটে গিয়ে দেখা বা পঞ্চায়েত/পৌরসভার অনুমোদনের বদলি নয়; ঢালাইয়ের আগে স্থানীয় ইঞ্জিনিয়ারকে দেখিয়ে নিন।
+- শেষে কাস্টমারকে WhatsApp-এ পাঠানোর জন্য ছোট একটা বাংলা মেসেজ লিখে দাও: কী কী পাঠানো হল, আর দু'বার পর্যন্ত বিনা পয়সায় বদলানো যাবে।`;
+}
+
 async function ordersList(filter = sessionStorage.getItem("orders-filter") || "all") {
   main().innerHTML = `<div class="skeleton"></div>`;
   const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(500);
@@ -790,11 +841,16 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
           ${o.error ? (o.status === "failed" ? `<p class="err">কারণ: ${esc(o.error)}</p>` : `<p>${esc(o.error)}</p>`) : ""}
           ${o.details?.form ? `<details${o.status === "paid" ? " open" : ""}><summary><b>🏠 ${esc(o.details.form["নাম"])}</b> · <a href="${esc(wa(o.details.form.WhatsApp))}" target="_blank" rel="noopener">WhatsApp ${esc(o.details.form.WhatsApp)}</a></summary>
             ${plotSvg(o.details.form["জমির নকশা"])}
-            <p>${Object.entries(o.details.form).filter(([k]) => !["নাম", "WhatsApp", "জমির নকশা"].includes(k)).map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join("<br>")}<br><b>অ্যাডঅন:</b> ${(o.details.addons || []).map((a) => `${esc(a.name)} (${price(a.price)})`).join(", ") || "নেয়নি"}</p>${o.status === "paid" ? `<p><a href="/barir-plan-thanks?t=${esc(o.token)}" target="_blank" rel="noopener">🧾 ইনভয়েস দেখো</a></p>` : ""}</details>` : ""}
+            <p>${Object.entries(o.details.form).filter(([k]) => !["নাম", "WhatsApp", "জমির নকশা"].includes(k)).map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join("<br>")}<br><b>অ্যাডঅন:</b> ${(o.details.addons || []).map((a) => `${esc(a.name)} (${price(a.price)})`).join(", ") || "নেয়নি"}</p>${o.status === "paid" ? `<p class="acts"><button class="btn btn-gold btn-sm" type="button" data-prompt="${o.id}">🤖 Claude-এর প্রম্পট কপি করো</button> <a href="/barir-plan-thanks?t=${esc(o.token)}" target="_blank" rel="noopener">🧾 ইনভয়েস দেখো</a></p>` : ""}</details>` : ""}
           <p><small>${esc(o.payment_id || o.order_id)}${o.status === "paid" && !o.details ? ` · ডাউনলোড ${num(o.downloads)} বার` : ""}</small></p>
         </div>`;
       }).join("") || `<p class="empty">${filter === "all" ? "এখনো কোনো অর্ডার নেই" : "এই তালিকায় কিছু নেই"}</p>`}
     </div>`;
+  $$("[data-prompt]").forEach((b) => (b.onclick = async () => {
+    const o = data.find((x) => String(x.id) === b.dataset.prompt), t = claudePrompt(o);
+    try { await navigator.clipboard.writeText(t); b.textContent = "✓ কপি হয়েছে, Claude-এ পেস্ট করো"; }
+    catch { const a = Object.assign(document.createElement("textarea"), { value: t, rows: 12 }); a.style.width = "100%"; b.after(a); a.select(); b.textContent = "নিচের লেখাটা কপি করো"; }
+  }));
   $$("[data-of]").forEach((b) => (b.onclick = () => {
     sessionStorage.setItem("orders-filter", b.dataset.of);
     ordersList(b.dataset.of);
