@@ -15,8 +15,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<script>if(location.hash==="#form")location.replace("barir-plan-form")</script>
 <script>if(matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&]motion=1\b/.test(location.search))document.documentElement.classList.add("calm")</script>
-<link rel="stylesheet" href="assets/css/barir-plan.css?v=202612221200">
+<link rel="stylesheet" href="assets/css/barir-plan.css?v=202612221522">
 </head>
 <body>
 <!-- ভারতের বাইরের ভিজিটর (বাংলাদেশ বা অন্য দেশ; টেস্টে ?bd=1 বা ?bd=2): পরিষেবা এখন শুধু ভারতের জন্য, তাই পাতার বদলে দুঃখপ্রকাশ -->
@@ -35,14 +36,14 @@ document.addEventListener("DOMContentLoaded",()=>{const v=document.getElementByI
 <header class="hero">
   <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="wrap">
-    <div class="top"><a href="/"><img src="assets/brand/avatar.jpg" width="36" height="36" alt="">sus.lessons</a><a class="toplink" href="#form">প্ল্যান চাই</a></div>
+    <div class="top"><a href="/"><img src="assets/brand/avatar.jpg" width="36" height="36" alt="">sus.lessons</a><a class="toplink" href="barir-plan-form">প্ল্যান চাই</a></div>
     <div class="grid">
       <div class="say">
-        <h1>দেওয়াল ওঠার আগে বাড়িটা একবার কাগজে দেখে নাও।</h1>
+        <h1>তোমার জমির মাপে বাড়ির প্ল্যান, ২৪ ঘণ্টায় WhatsApp-এ</h1>
         <div class="vid" id="vid"><video id="vv" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="assets/video/barir-plan-poster.webp" src="assets/video/barir-plan-preview.mp4" aria-label="বাড়ির প্ল্যান: এক মিনিটে পুরোটা"></video><img id="vf" class="vf" alt="" hidden>
       <button class="snd" id="snd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>আওয়াজ চালু করো</button></div>
-        <p>ভিত কত তলার, রড কোথায় কতটা, মুখ কোন দিকে, পাশে পুকুর না রেললাইন। সব জেনে, শুধু তোমার জমির জন্য আঁকা স্ট্রাকচারাল ড্রয়িং।</p>
-        <div class="pay"><a class="btn" href="#form">স্বপ্নের বাড়ির নির্ভুল প্ল্যান চাই</a></div>
+        <p class="one">কয়েকটা সহজ প্রশ্নের উত্তর দাও। জমির মাপ এখন না জানলেও চলবে।</p>
+        <div class="pay"><a class="btn" href="barir-plan-form">স্বপ্নের বাড়ির নির্ভুল প্ল্যান চাই</a></div>
       </div>
       <div class="house">
         <svg id="house" data-layer="baire" viewBox="0 0 600 640" role="img" aria-label="একটা দোতলা বাড়ি আর তার দেওয়ালের ভেতরের রড, তার আর জলের পাইপ">
@@ -104,135 +105,54 @@ document.addEventListener("DOMContentLoaded",()=>{const v=document.getElementByI
 </header>
 
 <main>
-<section class="under">
-  <div class="fly" aria-hidden="true"><svg><use href="#it"/></svg><svg><use href="#kornik"/></svg><svg><use href="#fite"/></svg><svg><use href="#it"/></svg><svg><use href="#it"/></svg><svg><use href="#fite"/></svg><svg><use href="#kornik"/></svg><svg><use href="#it"/></svg></div>
+<section class="how3">
   <div class="wrap">
-    <div class="look">
-      <div class="tabs" role="group" aria-label="বাড়ির ভেতরটা দেখো">
-        <button type="button" data-l="baire" aria-pressed="true">বাইরে</button><button type="button" data-l="rod" aria-pressed="false">ভিত আর রড</button><button type="button" data-l="tar" aria-pressed="false">তার</button><button type="button" data-l="jol" aria-pressed="false">জল</button>
-      </div>
-      <p id="lookP" aria-live="polite">বাইরে থেকে সব নতুন বাড়িই সুন্দর। যা নিয়ে পরে পস্তাতে হয়, সেটা দেওয়ালের ভেতরে আর মাটির নিচে।</p>
-    </div>
-
-
-    <h2>বাড়ি হয়ে যাওয়ার পরে যে পাঁচটা কথা মনে পড়ে</h2>
-    <ol class="five">
-      <li><h3>“দোতলা তুলব ভেবেছিলাম, কিন্তু ভিত তো একতলার।”</h3><p>তখন ভিত আর কলাম জোরদার করতে হয়। খরচ অনেক, সব বাড়িতে করাও যায় না।</p><p class="ok">আগে জানলে ভিতটাই সেই হিসেবে হতো।</p></li>
-      <li><h3>“পাশে পুকুর, সেটা কেউ হিসেবেই ধরেনি।”</h3><p>নরম বা ভরাট মাটি বসে গেলে নতুন দেওয়ালেও ফাটল ধরে।</p><p class="ok">আগে জানলে মাটি বুঝে আলাদা ভিত হতো।</p></li>
-      <li><h3>“রড কতটা লাগবে, মিস্ত্রি আন্দাজে বলেছিল।”</h3><p>কোথাও বেশি পড়ে টাকা গেল, কোথাও কম পড়ে ভয় রয়ে গেল।</p><p class="ok">আগে জানলে তালিকা ধরে কেনা যেত।</p></li>
-      <li><h3>“নতুন দেওয়াল কেটে তার ঢোকাতে হলো।”</h3><p>এসি, গিজার, ফ্রিজের কথা মনে পড়ল প্লাস্টারের পরে। আবার ভাঙা, আবার মিস্ত্রি।</p><p class="ok">আগে জানলে ঢালাইয়ের সঙ্গেই পাইপ বসে যেত।</p></li>
-      <li><h3>“দিনের বেলাতেও ঘরে আলো জ্বালাতে হয়।”</h3><p>জানালা আর মুখ ভুল দিকে। রোদও আসে না, হাওয়াও না।</p><p class="ok">আগে জানলে দিক দেখে ঘর বসত।</p></li>
+    <h2>কীভাবে হবে</h2>
+    <ol>
+      <li><b>১</b><h3>প্রশ্নের উত্তর দাও</h3><p>কত তলা, কটা ঘর, জমি কেমন। একবারে একটাই প্রশ্ন, বেশির ভাগ শুধু চাপলেই হয়।</p></li>
+      <li><b>২</b><h3>হিসেব দেখে অর্ডার করো</h3><p>মোট কত টাকা, টাকা দেওয়ার আগেই পুরোটা দেখতে পাবে।</p></li>
+      <li><b>৩</b><h3>WhatsApp-এ প্ল্যান পাও</h3><p>২৪ ঘণ্টার মধ্যে। পছন্দ না হলে দু’বার পর্যন্ত ফ্রিতে বদলে দেব।</p></li>
     </ol>
   </div>
 </section>
-
-<section class="othe" id="othe"><div class="stg">
-  <div class="wrap">
-    <div class="txt"><h2>আগে কাগজে, তারপর ইটে</h2><div id="oSay"></div><div class="obar"><i id="oBar"></i></div></div>
-    <svg id="otheS" viewBox="0 0 400 420" role="img" aria-label="প্ল্যান ধরে ভিত থেকে ছাদ পর্যন্ত একটা বাড়ি তৈরি হচ্ছে">
-      <path class="og" d="M-1500 330H1900V1200H-1500z"/><path class="ogl" d="M-1500 330H1900"/>
-      <g id="oPlan"><path d="M60 150H340V330H60zM50 132H350V150H50zM100 210h80v60h-80zM260 230h40v100h-40zM36 372h56v20H36zM172 372h56v20h-56zM308 372h56v20h-56z"/></g>
-      <g id="oFoot"><path d="M58 326h14v40h16l8 26H34l8-26h16z"/><path d="M193 326h14v40h16l8 26h-62l8-26h16z"/><path d="M328 326h14v40h16l8 26h-62l8-26h16z"/></g>
-      <g id="oCol"><path d="M60 150h10v180H60zM63 134v196M67 134v196"/><path d="M195 150h10v180h-10zM198 134v196M202 134v196"/><path d="M330 150h10v180h-10zM333 134v196M337 134v196"/></g>
-      <g id="bks"></g>
-      <path id="oPaint" d="M60 150H340V330H300V230H260V330H60zM100 210V270H180V210z" fill-rule="evenodd"/>
-      <g id="oWin"><g><path class="w" d="M100 210h80v60h-80z"/><path class="l" d="M120 210v60M140 210v60M160 210v60M100 240h80"/><path class="t" d="M92 200h96v8H92z"/></g><g><path class="d" d="M260 230h40v100h-40z"/><path class="l" d="M280 230v100M266 244h8v30h-8zM286 244h8v30h-8z"/><path class="t" d="M250 218h60v9h-60z"/></g></g>
-      <g id="oSlab"><path d="M50 132h300v18H50z"/><path d="M60 112h280v20H60z"/></g>
-      <g id="oTank"><path d="M262 66h52v46h-52zM272 58h32v8h-32z"/></g>
-    </svg>
-  </div>
-</div></section>
 
 <section class="get">
   <div class="wrap two">
     <figure class="sheet"><svg id="sample" viewBox="0 0 400 400" role="img" aria-label="নমুনা: একটা জমিতে ঘরের সাজানো"></svg><figcaption>নমুনা। পুব দিকে রাস্তা, পাশে পুকুর, দুটো শোবার ঘর।</figcaption></figure>
     <div>
       <h2>কী হাতে পাবে</h2>
-      <p class="lead">মিস্ত্রিকে মুখে বোঝাতে হবে না। কাগজটা হাতে দেবে, আর নিজেও মিলিয়ে নেবে। আগে ঠিক হয়ে গেলে ভাঙাভাঙি আর বাড়তি কেনাকাটা, দুটোরই খরচ কমে। অর্ডারের ২৪ ঘণ্টার মধ্যে WhatsApp-এ পেয়ে যাবে।</p>
       <ul class="list">
-        <li><b>মাপ দেওয়া ঘরের প্ল্যান</b>কোন ঘর কোথায়, কত ফুট বাই কত ফুট, দরজা-জানালা কোন দিকে।</li>
-        <li><b>ভিত আর কলামের ড্রয়িং</b>তোমার মাটি, চারপাশ আর যত তলা তুলতে চাও, সেই হিসেবে।</li>
-        <li><b>বিম, ছাদ আর রডের তালিকা</b>কোথায় কোন রড, কতটা। দোকানে আর সাইটে মিলিয়ে নেওয়ার মতো।</li>
-        <li><b>বাস্তু মেনে সাজানো</b>পশ্চিমবঙ্গে যে বাস্তু মানা হয়, সেই মতো মুখ, রান্নাঘর, ঠাকুরঘর। না চাইলে বাদ।</li>
+        <li><b>মাপ দেওয়া ঘরের প্ল্যান</b>কোন ঘর কোথায়, কত ফুট বাই কত ফুট।</li>
+        <li><b>ভিত আর কলামের ড্রয়িং</b>যত তলা তুলতে চাও, সেই হিসেবে।</li>
+        <li><b>বিম, ছাদ আর রডের তালিকা</b>কোথায় কোন রড, কতটা।</li>
+        <li><b>বাস্তু মেনে সাজানো</b>মুখ, রান্নাঘর, ঠাকুরঘর। না চাইলে বাদ।</li>
       </ul>
       <div class="free2"><b>২ বার</b><p><strong>পছন্দ না হলে ফ্রিতে বদলে দেব</strong>প্ল্যান মনের মতো না হলে বা কোথাও সমস্যা থাকলে দু’বার পর্যন্ত বদল করাতে পারবে। আলাদা টাকা লাগবে না।</p></div>
-      <p class="not"><b>এই দামে যা নেই:</b> মাটি পরীক্ষা, সাইটে গিয়ে দেখা, আর পঞ্চায়েত বা পৌরসভার অনুমোদন।</p>
+      <p class="not"><b>এতে যা নেই:</b> মাটি পরীক্ষা, সাইটে গিয়ে দেখা, আর পঞ্চায়েত বা পৌরসভার অনুমোদন।</p>
     </div>
   </div>
 </section>
 
-<section class="order" id="form">
+<section class="under">
+  <div class="fly" aria-hidden="true"><svg><use href="#it"/></svg><svg><use href="#kornik"/></svg><svg><use href="#fite"/></svg><svg><use href="#it"/></svg><svg><use href="#it"/></svg><svg><use href="#fite"/></svg><svg><use href="#kornik"/></svg><svg><use href="#it"/></svg></div>
   <div class="wrap">
-    <h2>তোমার জমির কথা বলো</h2>
-    <p class="lead">জমি চারকোনা না হলেও চলবে, বিন্দু বসিয়ে নিজেই এঁকে নাও। মিনিট তিনেক লাগে।</p>
-    <div class="desk">
-      <aside class="sketch"><svg id="live" viewBox="0 0 400 400" role="group" aria-label="তোমার জমির ছবি"><g class="pic"></g><g class="hand"></g></svg><div id="tools"><p id="plotHint" aria-live="polite"></p><div class="chips"><button type="button" id="done" class="go">আঁকা শেষ</button><button type="button" id="undo">শেষ বিন্দু মুছো</button><button type="button" id="del"></button><button type="button" id="redo">আবার আঁকব</button></div></div><p id="sketchNote">আন্দাজের ছবি। আসল প্ল্যান আলাদা করে আঁকা হবে।</p></aside>
-      <form id="f" novalidate>
-        <div class="tape" aria-hidden="true"><i id="tape"></i></div>
-        <p class="stepno" id="stepno" aria-live="polite"></p>
-
-        <fieldset data-step>
-          <legend>জমিটা কেমন?</legend>
-          <div class="q first"><span id="l-how">জমির মাপ কীভাবে দেবে?</span><div class="how" role="radiogroup" aria-labelledby="l-how" id="how"></div></div>
-          <p class="later" id="later" aria-live="polite" hidden></p>
-          <div class="q" data-here><span id="l-shape">কোনটার মতো?</span><div class="chips" role="radiogroup" aria-labelledby="l-shape" id="shapes"></div></div>
-          <div class="q" data-here><span>কোন পাশ কত ফুট?</span><div class="sides" id="sides"></div><p class="hint" id="size" aria-live="polite"></p></div>
-          <div class="q"><span id="l-road">রাস্তা জমির কোন দিকে? <small id="roadNote" hidden>জানা না থাকলে ফাঁকা রাখো</small></span><div class="chips" role="radiogroup" aria-labelledby="l-road" data-dirs="road"></div></div>
-          <div class="q"><span id="l-face">বাড়ির মুখ কোন দিকে চাও?</span><div class="chips" role="radiogroup" aria-labelledby="l-face" data-dirs="face" data-any="তোমরা বলে দাও"></div></div>
-        </fieldset>
-
-        <fieldset data-step hidden>
-          <legend>চারপাশে কী আছে?</legend>
-          <p class="hint">যা যা আছে সব বাছো। এর ওপর ভিতের হিসেব বদলায়।</p>
-          <div id="near" class="rows"></div>
-          <div class="q"><span id="l-soil">মাটি পরীক্ষা করিয়েছ?</span><div class="chips" role="radiogroup" aria-labelledby="l-soil">
-            <label><input type="radio" name="soil" value="হ্যাঁ, রিপোর্ট আছে"><b>হ্যাঁ, রিপোর্ট আছে</b></label><label><input type="radio" name="soil" value="না" checked><b>না</b></label></div></div>
-        </fieldset>
-
-        <fieldset data-step hidden>
-          <legend>বাড়িতে কী কী চাই?</legend>
-          <div class="steps" id="counts"></div>
-          <div class="q"><span id="l-up">পরে কত তলা পর্যন্ত তুলতে পারো?</span><div class="chips" role="radiogroup" aria-labelledby="l-up">
-            <label><input type="radio" name="future" value="1"><b>একতলাই থাকবে</b></label><label><input type="radio" name="future" value="2" checked><b>দোতলা</b></label><label><input type="radio" name="future" value="3"><b>তিনতলা</b></label><label><input type="radio" name="future" value="4"><b>চারতলা</b></label></div><p class="hint">ভিত এই সংখ্যা ধরেই হবে। পরে বাড়ানো মুশকিল।</p></div>
-          <div class="q"><span>আর কী লাগবে?</span><div class="chips" id="extras"></div></div>
-          <div class="q"><span id="l-vastu">বাস্তু মানবে?</span><div class="chips" role="radiogroup" aria-labelledby="l-vastu">
-            <label><input type="radio" name="vastu" value="হ্যাঁ" checked><b>হ্যাঁ</b></label><label><input type="radio" name="vastu" value="যতটা সম্ভব"><b>যতটা সম্ভব</b></label><label><input type="radio" name="vastu" value="না"><b>দরকার নেই</b></label></div></div>
-        </fieldset>
-
-        <fieldset data-step hidden>
-          <legend>সঙ্গে আর কিছু নেবে?</legend>
-          <p class="hint">স্ট্রাকচারাল ড্রয়িং সবার জন্য থাকছেই। এগুলো ইচ্ছে হলে। শেষ ধাপে হিসেব দেখে বাদও দিতে পারবে।</p>
-          <div class="adds" id="adds"></div>
-        </fieldset>
-
-        <fieldset data-step hidden>
-          <legend>কাকে পাঠাব?</legend>
-          <label>নাম<input name="name" autocomplete="name" maxlength="80"></label>
-          <label>WhatsApp নম্বর<input name="wa" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="98XXXXXXXX"></label>
-          <label>বাড়ি কোথায় হবে? (গ্রাম বা শহর, জেলা)<input name="place" autocomplete="off" maxlength="120"></label>
-          <label>আনুমানিক বাজেট<select name="budget"><option value="">এখনও ঠিক করিনি</option><option>১০ লাখের মধ্যে</option><option>১০ থেকে ২০ লাখ</option><option>২০ থেকে ৩৫ লাখ</option><option>৩৫ লাখের বেশি</option></select></label>
-          <label>আর কিছু বলার আছে? <small>(না লিখলেও চলবে)</small><textarea name="note" rows="3" maxlength="600" placeholder="যেমন: মা সিঁড়ি ভাঙতে পারেন না, নিচেই একটা ঘর চাই"></textarea></label>
-          <div class="bill" id="bill"></div>
-          <div class="worth"><h3>বেশি লাগছে?</h3><p>প্ল্যান হাতে না থাকলে এর কয়েক গুণ টাকা বেরিয়ে যেতে পারে। একটা দেওয়াল ভেঙে আবার গাঁথা, আন্দাজে কেনা বাড়তি রড, প্লাস্টার কেটে তার বসানো। আর ভিত বা রড কম পড়লে বাড়িটাই কমজোরি থেকে যেতে পারে, সেটা পরে টাকা দিয়েও সব সময় ঠিক হয় না।</p><p class="when" id="when"><b>২৪ ঘণ্টার মধ্যে</b> সব প্ল্যান তোমার WhatsApp-এ চলে যাবে।</p></div>
-          <div class="free2"><b>২ বার</b><p><strong>পছন্দ না হলে ফ্রিতে বদলে দেব</strong>প্ল্যান মনের মতো না হলে বা কোথাও সমস্যা থাকলে দু’বার পর্যন্ত বদল করাতে পারবে। আলাদা টাকা লাগবে না।</p></div>
-          <label class="agree"><input type="checkbox" name="agree"><span>তথ্যগুলো ঠিক আছে। এগুলো আমার প্ল্যান বানানোর কাজে ব্যবহার করতে পারো। <a href="terms.html" target="_blank">Terms</a>, <a href="refund.html" target="_blank">Refund</a>, <a href="privacy.html" target="_blank">Privacy</a></span></label>
-        </fieldset>
-
-        <p class="err" id="err" role="alert" hidden></p>
-        <div class="nav"><button type="button" class="back" id="back" hidden>আগেরটা</button><button type="submit" class="btn" id="next">পরেরটা</button></div>
-      </form>
-    </div>
+    <h2>প্ল্যান ছাড়া বাড়ি করলে পরে যা মনে পড়ে</h2>
+    <ul class="five">
+      <li><h3>“দোতলা তুলব ভেবেছিলাম, কিন্তু ভিত তো একতলার।”</h3><p class="ok">আগে জানলে ভিতটাই সেই হিসেবে হতো।</p></li>
+      <li><h3>“পাশে পুকুর, সেটা কেউ হিসেবেই ধরেনি।”</h3><p class="ok">আগে জানলে মাটি বুঝে আলাদা ভিত হতো।</p></li>
+      <li><h3>“রড কতটা লাগবে, মিস্ত্রি আন্দাজে বলেছিল।”</h3><p class="ok">আগে জানলে তালিকা ধরে কেনা যেত।</p></li>
+      <li><h3>“নতুন দেওয়াল কেটে তার ঢোকাতে হলো।”</h3><p class="ok">আগে জানলে ঢালাইয়ের সঙ্গেই পাইপ বসে যেত।</p></li>
+      <li><h3>“দিনের বেলাতেও ঘরে আলো জ্বালাতে হয়।”</h3><p class="ok">আগে জানলে দিক দেখে ঘর বসত।</p></li>
+    </ul>
+    <div class="mid"><a class="btn" href="barir-plan-form">স্বপ্নের বাড়ির নির্ভুল প্ল্যান চাই</a></div>
   </div>
 </section>
 
 <section class="ask">
   <div class="wrap">
     <h2>যা জানতে চাইবে</h2>
-    <details><summary>কত টাকা লাগবে?</summary><p>বাড়ি কত তলার আর সঙ্গে কী কী নিচ্ছ, তার ওপর। ফর্মের শেষ ধাপে পুরো হিসেব দেখাবে, টাকা দেওয়ার আগেই।</p></details>
-    <details><summary>জমির মাপ জানি না, আঁকতেও পারি না। তাহলে?</summary><p>অসুবিধে নেই। ফর্মের শুরুতেই “মাপ জানি না” বা “খাতায় এঁকে পাঠাব” বেছে নাও। বাকি উত্তর দিয়ে অর্ডার করো, মাপ বা খাতার ছবিটা পরে WhatsApp-এ পাঠিয়ে দিও। মাপ হাতে পাওয়ার ২৪ ঘণ্টার মধ্যে প্ল্যান চলে যাবে।</p></details>
-    <details><summary>টাকা দেওয়ার পরে কী হবে?</summary><p>তোমার উত্তরগুলো আমাদের কাছে চলে আসবে। ২৪ ঘণ্টার মধ্যে প্ল্যানগুলো PDF হয়ে তোমার WhatsApp-এ যাবে। কিছু বোঝার বাকি থাকলে তার আগে ওখানেই জিজ্ঞেস করব।</p></details>
-    <details><summary>প্ল্যান পছন্দ না হলে?</summary><p>কী বদলাতে চাও WhatsApp-এ লিখে দাও। দু’বার পর্যন্ত বদল ফ্রি।</p></details>
-    <details><summary>জমির ঠিক মাপ জানি না, তাহলে?</summary><p>আকারটা এঁকে কাছাকাছি মাপ লিখে দাও। আঁকা শুরুর আগে দলিল, পর্চা বা ফিতে ধরে মাপটা মিলিয়ে নিতে হবে।</p></details>
+    <details><summary>কত টাকা লাগবে?</summary><p>বাড়ি কত তলার আর সঙ্গে কী কী নিচ্ছ, তার ওপর। সব প্রশ্নের শেষে পুরো হিসেব দেখাবে, টাকা দেওয়ার আগেই।</p></details>
+    <details><summary>জমির মাপ জানি না, আঁকতেও পারি না। তাহলে?</summary><p>অসুবিধে নেই। মাপের প্রশ্নে “এখন জানি না” বা “খাতায় এঁকে পাঠাব” বেছে নাও। মাপ বা খাতার ছবিটা পরে WhatsApp-এ পাঠিয়ে দিও। মাপ হাতে পাওয়ার ২৪ ঘণ্টার মধ্যে প্ল্যান চলে যাবে।</p></details>
     <details><summary>মাটি পরীক্ষা কি করাতেই হবে?</summary><p>করালে ভিতের হিসেব অনেক পাকা হয়। পুকুরপাড়, নিচু বা ভরাট জমি হলে, কিংবা দোতলার বেশি তুলতে চাইলে পরীক্ষাটা করিয়ে নাও।</p></details>
     <details><summary>এই কাগজ দিয়ে কি পঞ্চায়েত বা পৌরসভার অনুমতি হবে?</summary><p>অনুমোদনের জন্য নথিভুক্ত ইঞ্জিনিয়ারের সই আর আলাদা কাগজ লাগে। সেটা এই দামের মধ্যে নেই।</p></details>
     <details><summary>ড্রয়িং পেলেই ঢালাই শুরু করে দেব?</summary><p>তার আগে এলাকার একজন ইঞ্জিনিয়ারকে দিয়ে সাইটের মাটি আর ড্রয়িং একবার মিলিয়ে নাও। কাগজে যা দেখা যায় না, মাঠে দাঁড়ালে সেটা চোখে পড়ে।</p></details>
@@ -242,11 +162,11 @@ document.addEventListener("DOMContentLoaded",()=>{const v=document.getElementByI
 </main>
 
 <footer><div class="wrap"><p>পাতার সব ছবি বোঝানোর জন্য আঁকা, মেপে বাড়ি করার জন্য নয়।</p><a href="https://wa.me/918016215407" target="_blank" rel="noopener">WhatsApp</a><a href="refund.html">Refund</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div></footer>
-<div class="dock" id="dock"><a class="btn" href="#form">স্বপ্নের বাড়ির নির্ভুল প্ল্যান চাই</a></div>
+<div class="dock" id="dock"><a class="btn" href="barir-plan-form">স্বপ্নের বাড়ির নির্ভুল প্ল্যান চাই</a></div>
 
-<script type="module" src="assets/js/barir-plan.js?v=202612201847"></script>
-<script type="module" src="assets/js/barir-motion.js?v=202612201847"></script>
+<script type="module" src="assets/js/barir-plan.js?v=202612221522"></script>
+<script type="module" src="assets/js/barir-motion.js?v=202612221522"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script type="module" src="assets/js/track.js?v=202612201847"></script>
+<script type="module" src="assets/js/track.js?v=202612221522"></script>
 </body>
 </html>

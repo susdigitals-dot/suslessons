@@ -36,51 +36,20 @@ h1,h2{font-weight:800;font-stretch:84%;line-height:1.18;text-wrap:balance}h2{fon
 
 /* ── মাটির নিচে */
 .under{background:linear-gradient(var(--soil),#35231D);color:#F6EADF;padding:10px 0 84px}
-.look{display:grid;grid-template-columns:auto 1fr;gap:16px 32px;align-items:center;margin-bottom:72px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button{font:inherit;font-weight:700;min-height:48px;padding:6px 18px;border-radius:8px;border:2px solid #A98A78;background:none;color:inherit;cursor:pointer}.tabs button[aria-pressed=true]{background:var(--tape);border-color:var(--tape);color:#2A1500}
-.look p{max-width:32em;line-height:1.5;min-height:3em;display:flex;align-items:center}
 .under h2{max-width:15em;margin-bottom:26px}.under :focus-visible{outline-color:var(--tape)}
-.five li{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px 36px;padding:24px 0;border-top:1px solid #7A5C4E;align-items:baseline}
+.five li{display:grid;grid-template-columns:1.2fr 1fr;gap:8px 36px;padding:20px 0;border-top:1px solid #7A5C4E;align-items:baseline}
 .five h3{font-size:23px;font-weight:700;line-height:1.35;text-wrap:balance}.five p{line-height:1.5}.five .ok{color:#FFD67A;font-weight:600}
+
+/* ── কীভাবে হবে */
+.how3{background:var(--white);padding:76px 0 0}.how3 ol{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:30px}.how3 li{display:grid;grid-template-columns:52px 1fr;gap:2px 16px;line-height:1.5;grid-template-rows:auto 1fr}.how3 li>b{grid-row:span 2;width:52px;height:52px;border-radius:50%;background:var(--tape);display:grid;place-items:center;font-size:27px;font-weight:800;line-height:1}.how3 h3{font-size:22px;font-weight:800;line-height:1.35}.how3 p{color:var(--soft)}
+.under .mid{margin-top:34px}.under{padding-top:70px}
 
 /* ── কী পাবে */
 .get{padding:84px 0;background:var(--white)}.two{display:grid;grid-template-columns:1fr 1.1fr;gap:60px;align-items:center}
 .lead{font-size:21px;max-width:29em;margin:14px 0 0;color:var(--soft)}
-.sheet svg,.sketch svg{width:100%;height:auto;border:2px solid var(--ink);border-radius:4px;background:#E6EDDC}.sheet figcaption,.sketch p{font-size:16px;color:var(--soft);margin-top:10px;line-height:1.4}
+.sheet svg{width:100%;height:auto;border:2px solid var(--ink);border-radius:4px;background:#E6EDDC}.sheet figcaption{font-size:16px;color:var(--soft);margin-top:10px;line-height:1.4}
 .list{margin:24px 0}.list li{padding:14px 0;border-top:1px solid var(--line);line-height:1.5}.list b{display:block;font-size:21px}
 .not{background:#FBE9E4;border-radius:8px;padding:14px 18px;line-height:1.5}
-
-/* ── ফর্ম */
-.order{padding:84px 0}.order .lead{margin-bottom:34px}
-.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start}.sketch{position:sticky;top:24px}
-form{background:var(--white);border-radius:14px;padding:30px 32px 32px;border:1px solid var(--line)}
-/* মাপার ফিতে: যত এগোবে, ফিতে তত বেরোবে */
-.tape{height:26px;border-radius:4px;background:var(--cem);overflow:hidden}.tape i{display:block;height:100%;width:20%;border-right:6px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 50px) 0 0/auto 16px repeat-x,repeating-linear-gradient(90deg,var(--ink) 0 1.500px,transparent 1.500px 10px) 0 0/auto 9px repeat-x,var(--tape);transition:width .6s cubic-bezier(.3,.9,.3,1)}
-.stepno{font-size:16px;color:var(--soft);margin:8px 0 14px}
-legend{font-size:30px;font-weight:800;font-stretch:86%;line-height:1.25;padding:0;margin-bottom:16px}
-form label{font-weight:600}fieldset>label{display:block;margin-bottom:18px}form small{font-weight:400;color:var(--soft)}
-form input:not([type=radio],[type=checkbox]),select,textarea{display:block;width:100%;font:500 19px/1.4 "Anek Bangla",sans-serif;color:var(--ink);min-height:54px;padding:10px 14px;margin-top:6px;border:2px solid #9DABAF;border-radius:8px;background:#fff}textarea{resize:vertical}::placeholder{color:#75838A;opacity:1}
-form input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.unit{position:relative;display:block}.unit em{position:absolute;right:14px;top:13px;font-style:normal;font-weight:500;color:var(--soft);pointer-events:none}
-.unit input{-moz-appearance:textfield;appearance:textfield}.unit input::-webkit-inner-spin-button{display:none}
-.hint{font-size:17px;color:var(--soft);line-height:1.45;margin-top:8px}legend+.hint{margin:-8px 0 16px}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.how label{display:block;position:relative;cursor:pointer}.how input{position:absolute;opacity:0;inset:0}.how b{display:block;height:100%;padding:12px 14px;border:2px solid #B9B3A4;border-radius:6px;background:#fff;font-weight:700;font-size:19px;line-height:1.3}.how small,.q>span small{display:block;font-weight:400;font-size:16px;color:var(--soft);line-height:1.35;margin-top:3px}.how input:checked+b{border-color:var(--ink);background:#FDE7B4;box-shadow:inset 0 0 0 1px var(--ink)}.how input:checked+b small{color:var(--ink)}.how input:focus-visible+b{outline:3px solid var(--brick);outline-offset:2px}
-.later{margin-top:16px;padding:14px 16px;border-radius:6px;background:#EAF5EE;border-left:5px solid #1F7A50;line-height:1.5}
-.s-h text{font:600 22px "Anek Bangla",sans-serif}.s-h .s-b{font-weight:800;fill:#1F7A50}.s-c text{font:700 22px "Anek Bangla",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
-@media(max-width:560px){.how{grid-template-columns:1fr}.how b{padding:10px 14px}}
-.q{margin-top:24px}.q>span{display:block;font-weight:600;margin-bottom:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{position:relative;cursor:pointer}.chips input,.rows .pick input,.adds input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.chips b{display:flex;align-items:center;min-height:48px;padding:6px 18px;border:2px solid #9DABAF;border-radius:8px;font-weight:600;line-height:1.25}
-.chips input:checked+b{background:var(--ink);border-color:var(--ink);color:#fff}.chips input:focus-visible+b,.rows input:focus-visible~b,.adds label:has(:focus-visible){outline:3px solid var(--brick);outline-offset:3px}
-.rows>div{border-top:1px solid var(--line)}.rows>div:last-child{border-bottom:1px solid var(--line)}.rows .pick{position:relative;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;min-height:56px;cursor:pointer}
-.box{width:26px;height:26px;border:2px solid #7F8F94;border-radius:6px;display:grid;place-items:center;color:transparent;font-weight:800;font-size:18px;line-height:1}input:checked~.box{background:var(--green);border-color:var(--green);color:#fff}
-.more{padding:0 0 16px 40px}.more .hint{margin:0 0 10px}.more .chips b{min-height:44px;padding:4px 14px}
-.steps>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;border-bottom:1px solid var(--line);font-weight:600}.cnt{display:flex;align-items:center;gap:6px}.cnt button{width:48px;height:48px;border-radius:8px;border:2px solid #9DABAF;background:#fff;color:var(--ink);font:700 26px/1 "Anek Bangla",sans-serif;cursor:pointer}.cnt button:disabled{opacity:.35;cursor:default}.cnt output{min-width:38px;text-align:center;font-size:24px;font-weight:800}
-.adds{display:grid;gap:10px}.adds label{position:relative;display:grid;grid-template-columns:28px 1fr auto;gap:4px 14px;align-items:center;border:2px solid #9DABAF;border-radius:10px;padding:14px 16px;cursor:pointer;line-height:1.4}.adds label:has(:checked){border-color:var(--green);background:#EAF5EE}.adds span{font-weight:400;color:var(--soft);font-size:17px;display:block}.adds strong{font-size:21px;white-space:nowrap}
-.bill{border-top:2px solid var(--ink);margin:26px 0 18px;padding-top:12px}.bill div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}.bill .sum{font-size:26px;font-weight:800;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
-fieldset>.agree{display:grid;grid-template-columns:28px 1fr;gap:12px;font-weight:400;font-size:17px;line-height:1.5;margin:0}.agree input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--green)}
-.err{background:#FBE4E0;color:#8E2314;font-weight:600;border-radius:8px;padding:12px 16px;margin-top:18px;line-height:1.45}
-.nav{display:flex;gap:14px;margin-top:26px}.nav .btn{flex:1}.back{font:inherit;font-weight:700;min-height:58px;padding:6px 18px;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
 /* ── জমির ছবি */
 .p-plot{fill:#FAF8EF;stroke:var(--ink);stroke-width:2;stroke-dasharray:7 4}.p-room{fill:#fff;stroke:var(--ink);stroke-width:2.500}.p-bath{fill:#D6E9EC}.p-kit{fill:#FBE3BE}.p-god{fill:#F8D9CF}.p-hall{fill:#F1F3EF}.p-col{fill:var(--brick)}
@@ -94,30 +63,13 @@ footer{padding:32px 0 40px;font-size:16px;color:var(--soft)}footer a{display:inl
 
 @media(max-width:860px){
   .hero{--h:min(104vw,470px)}.grid{grid-template-columns:minmax(0,1fr);gap:6px}.say{padding:6px 0 0}.say p{font-size:19px;margin:12px 0 20px}.pay{flex-wrap:nowrap;gap:16px}.pay b{font-size:42px}.pay .btn{flex:1;padding:8px 12px;font-size:clamp(18px,5vw,21px)}
-  .under{padding:16px 0 60px}.look{grid-template-columns:1fr;margin-bottom:50px}.tabs button{flex:1 1 auto;padding:6px 12px}.look p{min-height:6em;align-items:flex-start}
-  .five li{grid-template-columns:1fr;padding:20px 0}.get,.order,.ask{padding:60px 0}.two{grid-template-columns:1fr;gap:36px}.two .sheet{order:2}
-  .desk{grid-template-columns:1fr;gap:18px}.sketch{position:static;max-width:290px;width:100%;margin:0 auto}form{padding:20px 18px 24px;margin:0 -8px}legend{font-size:27px}.chips b{padding:6px 14px}
+  .under{padding:52px 0 56px}
+  .five li{grid-template-columns:1fr;gap:4px;padding:16px 0}.get,.how3,.ask{padding:52px 0}.two{grid-template-columns:1fr;gap:32px}.two .sheet{order:2}
+  .hero{padding-bottom:30px}.house,.soil{display:none}.how3 ol{grid-template-columns:1fr;gap:22px}
   footer{padding-bottom:110px}.dock{position:fixed;inset:auto 0 0;z-index:9;display:flex;gap:16px;align-items:center;background:#fff;border-top:2px solid var(--ink);padding:9px 16px calc(11px + env(safe-area-inset-bottom));transition:transform .3s}.dock b{font-size:27px;font-weight:800}.dock .btn{flex:1;min-height:52px;font-size:19px;padding:6px 10px}.dock.off{transform:translateY(115%);visibility:hidden}
 }
 
-/* ── জমি আঁকা */
-.p-t{pointer-events:none}.p-line{fill:none;stroke:var(--ink);stroke-width:2.500}.p-grid{stroke:#C3D0B8;stroke-width:1;fill:none}.p-rail,.p-tie,.p-dash,.p-door{fill:none}
-.knob{cursor:grab;touch-action:none;outline:none}.knob .dot{fill:var(--ink);stroke:#fff;stroke-width:2.500}.knob text{fill:#fff;font-weight:700}.knob.on .dot,.knob:focus-visible .dot{fill:var(--brick)}.knob:focus-visible .dot{stroke:var(--tape);stroke-width:4}
-.plus{cursor:pointer}.plus .dot{fill:var(--tape);stroke:var(--ink);stroke-width:1.500}.plus path{stroke:var(--ink);stroke-width:2}
-#live.edit{user-select:none;-webkit-user-select:none}#live.drawing{cursor:crosshair;background:#fff}#live.drawing .knob{pointer-events:none}
-#tools p{color:var(--ink);min-height:2.8em}#tools .chips{margin-top:10px}#tools button{font:inherit;font-size:17px;font-weight:700;min-height:46px;padding:4px 16px;border-radius:8px;border:2px solid #7F8F94;background:#fff;color:var(--ink);cursor:pointer}#tools .go{background:var(--green);border-color:var(--green);color:#fff}
-.q.first{margin-top:0}.sides label{display:grid;grid-template-columns:88px minmax(0,1fr) 124px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);line-height:1.3}.sides small{display:block;font-size:16px}.sides .unit input{margin:0;padding-right:54px}.sides .unit em{top:12px}.sides:empty::before{content:"আগে ওপরের ছবিতে জমিটা এঁকে নাও।";color:var(--soft)}
-.bill button{font:inherit;font-size:16px;color:var(--brick);background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer}
-.dock .btn{width:100%}.hero .pay .btn{min-width:min(100%,300px)}
-@media(min-width:861px){.sides:empty::before{content:"আগে পাশের ছবিতে জমিটা এঁকে নাও।"}}
-@media(max-width:860px){.sketch:has(.edit){max-width:400px}}
-.worth{background:#FFF4D9;border-radius:10px;padding:18px 20px;margin-bottom:20px;line-height:1.5}.worth h3{font-size:23px;font-weight:800;line-height:1.3;margin-bottom:4px}.worth .when{margin-top:12px;padding-top:12px;border-top:1px solid #E5CF98}.when b{color:#15613E}
 .free2{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--green);color:#fff;border-radius:10px;padding:18px 20px;margin-bottom:20px;line-height:1.45}.free2>b{font-size:40px;font-weight:800;font-stretch:80%;line-height:1;color:#FFD67A;white-space:nowrap}.free2 strong{display:block;font-size:22px;font-weight:800;line-height:1.3;margin-bottom:2px}
-
-.mini{width:88px;height:88px;background:#E6EDDC;border-radius:8px;display:block}.mini polygon{fill:#FAF8EF;stroke:#93A0A0;stroke-width:1.500;stroke-linejoin:round}.mini path{stroke:var(--brick);stroke-width:5;stroke-linecap:round}.mini circle{fill:var(--ink)}.mini text{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}
-.sides b{white-space:nowrap}.sides label:focus-within{background:#FFF4D9;box-shadow:0 0 0 6px #FFF4D9;border-radius:4px}
-@media(max-width:389px){.sides label{grid-template-columns:74px minmax(0,1fr) 94px;gap:9px}.mini{width:74px;height:74px}.sides .unit input{padding-left:10px;padding-right:42px}.sides .unit em{right:8px}}
-@media(max-width:345px){.sides label{grid-template-columns:62px minmax(0,1fr) 88px;gap:8px}.mini{width:62px;height:62px}.sides b{font-size:17px}}
 
 /* ═══ মোশন (assets/js/barir-motion.js) ═══ */
 /* বোতামের চকচকে দাগ */
@@ -136,15 +88,6 @@ footer{padding:32px 0 40px;font-size:16px;color:var(--soft)}footer a{display:inl
 .under{position:relative;overflow:hidden}.under .wrap{position:relative;z-index:1}
 .fly svg{position:absolute;width:56px;height:56px;will-change:transform}.fly svg:nth-child(odd){left:calc(max(0px,(100vw - 1240px)/2) - 14px)}.fly svg:nth-child(even){right:calc(max(0px,(100vw - 1240px)/2) - 14px)}
 .fly svg:nth-child(1){top:24%}.fly svg:nth-child(2){top:36%}.fly svg:nth-child(3){top:50%}.fly svg:nth-child(4){top:62%}.fly svg:nth-child(5){top:76%}.fly svg:nth-child(6){top:86%}.fly svg:nth-child(7){top:100%}.fly svg:nth-child(8){top:108%}
-/* স্ক্রলে বাড়ি ওঠা */
-.othe{background:var(--sky)}.stg{position:relative;overflow:hidden;padding:60px 0 0}.othe .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:50px;align-items:center}.othe svg{overflow:visible;width:100%;height:auto;max-height:82vh}
-.othe.go{height:300vh}.go .stg{position:sticky;top:0;height:100vh;height:100svh;padding:0;display:grid;align-items:center}
-.txt{position:relative;z-index:1;align-self:start;padding-top:34px}#oSay{min-height:8.5em;margin-top:26px}#oSay b{display:block;font-size:clamp(44px,6vw,76px);font-weight:800;font-stretch:80%;line-height:1.1;color:var(--brick)}#oSay p{font-size:21px;max-width:20em;margin-top:8px;line-height:1.45}
-.sw b{animation:rise .45s cubic-bezier(.2,.8,.3,1)}.sw p{animation:rise .45s cubic-bezier(.2,.8,.3,1) .07s backwards}
-.obar{height:10px;max-width:340px;border-radius:5px;background:#fff;overflow:hidden}.obar i{display:block;height:100%;background:var(--tape);transform-origin:0 0}
-.og{fill:var(--soil)}.ogl{stroke:#6E9150;stroke-width:6}#oPlan path{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:5 5}.othe svg{--o:2}#oPlan{paint-order:stroke}
-#oFoot path{fill:#A9ABA5;stroke:#1d1411;stroke-width:2}#oCol path{fill:#B9BDB9;stroke:var(--brick);stroke-width:2;transform-box:fill-box}#oCol path,#oWin g{transform-box:fill-box;transform-origin:50% 100%}#oWin g{transform-origin:50% 50%}
-.bk{stroke:#F0D9C8;stroke-width:1.500}#oPaint{fill:var(--wall);stroke:var(--ink);stroke-width:2.500}#oWin .w{fill:#5E8C99}#oWin .d{fill:#8A5A35}#oWin .t{fill:#F3E3BF}#oWin path{stroke:var(--ink);stroke-width:2}#oWin .l{fill:none}#oSlab path{fill:var(--trim);stroke:var(--ink);stroke-width:2}#oSlab path+path{fill:var(--wall)}#oTank path{fill:#39454C;stroke:var(--ink);stroke-width:2}
 /* চোখের সামনে এলে */
 .mo .mv{--e:cubic-bezier(.2,.8,.25,1)}
 .mo h2.mv span{display:inline-block;clip-path:inset(-10% 100% -10% 0);transition:clip-path .9s var(--e)}.mo h2.in span{clip-path:inset(-10% -2% -10% 0)}
@@ -155,13 +98,7 @@ footer{padding:32px 0 40px;font-size:16px;color:var(--soft)}footer a{display:inl
 .mo .free2.mv{transform:translateY(30px) scale(.94);opacity:0;transition:transform .7s cubic-bezier(.3,1.5,.5,1),opacity .4s}.mo .free2.in{transform:none;opacity:1}.mo .free2.in>b,#f .free2>b{animation:stamp .6s cubic-bezier(.3,1.5,.5,1) .35s backwards}@keyframes stamp{from{transform:scale(2.4) rotate(-14deg);opacity:0}}
 .mo .not.mv,.mo details.mv{transform:translateY(24px);opacity:0;transition:transform .6s var(--e),opacity .4s}.mo .not.in,.mo details.in{transform:none;opacity:1}
 details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transform:translateY(-8px)}}summary::after{transition:transform .3s}details[open] summary::after{transform:rotate(180deg)}
-/* ফর্ম */
-[data-step]:not([hidden]){animation:step .45s cubic-bezier(.2,.8,.3,1)}@keyframes step{from{transform:translateX(34px);opacity:0}}
-.pic.pop .p-room{transform-box:fill-box;transform-origin:50% 50%;animation:room .4s cubic-bezier(.3,1.5,.5,1)}@keyframes room{from{transform:scale(.6)}}
-.bump span:last-child{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}@keyframes bump{from{transform:scale(1.35);color:var(--brick)}}.err{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.box{transition:background .15s}input:checked~.box{animation:room .3s cubic-bezier(.3,1.7,.5,1)}
-@media(max-width:860px){.fly svg{width:40px;height:40px;opacity:.5}.fly svg:nth-child(odd){left:-26px}.fly svg:nth-child(even){right:-26px}.othe .wrap{grid-template-columns:minmax(0,1fr);gap:0}.txt{padding-top:0}.go .stg{align-content:center}.go .txt{padding-top:8px}#oSay{min-height:7.6em;margin-top:12px}#oSay p{font-size:19px}.othe svg{max-height:52svh}.sky i{opacity:.5}}
-@media(max-height:520px){.othe.go{height:auto}.go .stg{position:relative;height:auto;padding:40px 0 0}}
+@media(max-width:860px){.fly svg{width:40px;height:40px;opacity:.5}.fly svg:nth-child(odd){left:-26px}.fly svg:nth-child(even){right:-26px}.sky i{opacity:.5}}
 /* calm: পাতার <head>-এ বসে, ফোনে/কম্পিউটারে "কম মোশন" চালু থাকলে (?motion=1 দিলে তবুও নড়ে) */
 html.calm{scroll-behavior:auto}.calm *,.calm *::before,.calm *::after{transition:none!important;animation:none!important}
 

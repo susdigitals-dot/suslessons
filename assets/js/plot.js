@@ -11,7 +11,7 @@ const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 export const sides = (P) => P.map((p, i) => dist(p, P[(i + 1) % P.length]));
 
 // পাশটা জমির কোন দিকে পড়ে (বাইরের দিকের মুখ)
-function normal(P, i) {
+export function normal(P, i) {
   const a = P[i], b = P[(i + 1) % P.length], d = dist(a, b) || 1, s = signed(P) < 0 ? -1 : 1;
   return [(s * (b[1] - a[1])) / d, (-s * (b[0] - a[0])) / d];
 }
@@ -42,7 +42,7 @@ export function solve(shape, want) {
       const mx = (P[j][0] - P[i][0]) * e, my = (P[j][1] - P[i][1]) * e;
       M[i][0] += mx; M[i][1] += my; M[j][0] -= mx; M[j][1] -= my;
     }
-    if (worst < 0.002) break;
+    if (worst < 0.00005) break;
     P = P.map((p, i) => [p[0] + M[i][0], p[1] + M[i][1]]);
   }
   const ok = sides(P).every((d, i) => Math.abs(d - want[i]) / want[i] < 0.02);

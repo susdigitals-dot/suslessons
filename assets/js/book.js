@@ -1,6 +1,6 @@
-import { getSettings, getBook, listStories } from "./data.js?v=202612201847";
-import "./track.js?v=202612201847";
-import { $, esc, inline, safeUrl, chrome, bookMock, lawTag, storyCard, endCard, supportDialog, toast, setMeta } from "./ui.js?v=202612201847";
+import { getSettings, getBook, listStories } from "./data.js?v=202612221522";
+import "./track.js?v=202612221522";
+import { $, esc, inline, safeUrl, chrome, bookMock, lawTag, storyCard, endCard, supportDialog, toast, setMeta } from "./ui.js?v=202612221522";
 
 const slug = new URLSearchParams(location.search).get("b") || "";
 const settings = await getSettings();

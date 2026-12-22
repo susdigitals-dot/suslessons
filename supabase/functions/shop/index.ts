@@ -30,7 +30,7 @@ type Book = { name: string; file: string };
 // addons: ফাইল নয়, কাজের অর্ডার (বাড়ির প্ল্যান)। দাম = তলা অনুযায়ী tiers + বাছা অ্যাডঅন; ফর্মের উত্তর orders.details-এ থাকে।
 type Addon = { name: string; price: number };
 const PRODUCTS: Record<string, { name: string; price: number; early?: Early; file: string; download: string; books?: Book[]; bonus?: Book; closed?: boolean; addons?: Record<string, Addon>; tiers?: Record<string, number> }> = {
-  // দাম বদলালে assets/js/barir-plan.js-এর TIERS আর ADDONS-ও বদলাও (ওখানেরটা শুধু দেখানোর)
+  // দাম বদলালে assets/js/barir-form.js-এর TIERS আর ADDONS-ও বদলাও (ওখানেরটা শুধু দেখানোর)
   "barir-plan": {
     name: "বাড়ির প্ল্যান",
     price: 2000,

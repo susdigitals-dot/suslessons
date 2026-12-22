@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>বাড়ির প্ল্যানের ফর্ম · sus.lessons</title>
+<meta name="description" content="একটা একটা করে সহজ প্রশ্নের উত্তর দাও, তোমার জমির জন্য বাড়ির প্ল্যান আঁকা হবে।">
+<meta name="theme-color" content="#CFE2E4">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/brand/avatar.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<script>if(matchMedia("(prefers-reduced-motion:reduce)").matches&&!/[?&]motion=1\b/.test(location.search))document.documentElement.classList.add("calm")</script>
+<link rel="stylesheet" href="assets/css/barir-plan.css?v=202612221522">
+<link rel="stylesheet" href="assets/css/barir-form.css?v=202612221522">
+</head>
+<body>
+<!-- ভারতের বাইরের ভিজিটর (বাংলাদেশ বা অন্য দেশ; টেস্টে ?bd=1 বা ?bd=2): পরিষেবা এখন শুধু ভারতের জন্য, তাই পাতার বদলে দুঃখপ্রকাশ -->
+<style>.geo-no body>*:not(#geo){display:none!important}#geo{display:none}.geo-no #geo{display:grid;place-items:center;min-height:100svh;padding:28px 20px;box-sizing:border-box;background:var(--sky)}#geo>div{max-width:520px;width:100%;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:34px 36px 32px;box-shadow:0 8px 0 var(--ink);text-align:center;box-sizing:border-box}#geo .f{font-size:46px;line-height:1}#geo h1{font-size:clamp(26px,6vw,34px);line-height:1.3;margin:14px 0 12px}#geo p{font-size:19px;color:var(--soft);margin:0 0 24px;line-height:1.55}#geo a{display:inline-block;background:var(--tape);color:#2A1500;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 28px;box-shadow:0 4px 0 var(--tape-d)}@media(max-width:420px){#geo>div{padding:28px 22px 26px}}</style>
+<script>(()=>{const q=location.search;let no=/[?&]bd=[12]\b/.test(q);
+try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"",g=localStorage.getItem("sus-geo")||"";
+if(!no)no=g?g!=="IN":!!tz&&!/^Asia\/(Kolkata|Calcutta)$/.test(tz)&&!/^(UTC|Etc\/)/.test(tz)}catch(e){}
+if(!no)return;document.documentElement.classList.add("geo-no");
+document.addEventListener("DOMContentLoaded",()=>{const v=document.getElementById("vv");if(v){v.pause();v.removeAttribute("src");v.load()}})})()</script>
+<div id="geo" role="alert"><div><div class="f" aria-hidden="true">🙏</div><h1>এই পরিষেবা এখন শুধুমাত্র ভারতীয়দের জন্য</h1><p>আপনাকে এই পরিষেবাটা দিতে না পেরে আমরা সত্যিই দুঃখিত। ভারতের বাইরে থেকে বাড়ির প্ল্যানের অর্ডার আপাতত নেওয়া হচ্ছে না।</p><a href="/">sus.lessons-এ ফিরে যান</a></div></div>
+<div class="wiz">
+<header class="wtop"><div class="in">
+  <a class="wx" href="barir-plan" id="exit"><img src="assets/brand/avatar.jpg" width="34" height="34" alt="">বাড়ির প্ল্যান</a>
+  <ol class="parts" id="parts" aria-hidden="true"><li>বাড়ি</li><li>জমি</li><li>চারপাশ</li><li>অর্ডার</li></ol>
+  <div class="tape" aria-hidden="true"><i id="tape"></i></div>
+</div></header>
+
+<form id="f" novalidate>
+<main>
+  <fieldset data-step="floors" data-part="0" data-pick>
+    <legend>এখন কত তলা বাড়ি করবে?</legend>
+    <div class="opts pics" role="radiogroup" id="floors"></div>
+  </fieldset>
+
+  <fieldset data-step="future" data-part="0" data-pick hidden>
+    <legend>পরে কত তলা পর্যন্ত তুলতে পারো?</legend>
+    <p class="sub">ভিত এই সংখ্যা ধরেই হবে।</p>
+    <div class="opts" role="radiogroup" id="future"></div>
+  </fieldset>
+
+  <fieldset data-step="rooms" data-part="0" hidden>
+    <legend>মোট কটা ঘর চাই?</legend>
+    <p class="sub">সব তলা মিলিয়ে।</p>
+    <div class="steps" id="counts"></div>
+  </fieldset>
+
+  <fieldset data-step="extras" data-part="0" data-none="এগুলো লাগবে না" hidden>
+    <legend>আর কী কী থাকবে?</legend>
+    <p class="sub">যা যা চাও, সব বাছো।</p>
+    <div class="opts ticks two2" id="extras"></div>
+  </fieldset>
+
+  <fieldset data-step="how" data-part="1" data-pick hidden>
+    <legend>জমির মাপ জানো?</legend>
+    <div class="opts" role="radiogroup" id="how"></div>
+  </fieldset>
+
+  <fieldset data-step="shape" data-part="1" data-pick hidden>
+    <legend>জমিটা দেখতে কেমন?</legend>
+    <p class="sub">কাছাকাছি একটা বাছলেই হবে।</p>
+    <div class="opts pics" role="radiogroup" id="shapes"></div>
+  </fieldset>
+
+  <fieldset data-step="size" data-part="1" hidden>
+    <legend id="sizeQ">কোন পাশ কত ফুট?</legend>
+    <p class="sub" id="plotHint" aria-live="polite"></p>
+    <svg id="live" viewBox="0 0 400 400" role="group" aria-label="তোমার জমির ছবি"><g class="pic"></g><g class="hand"></g></svg>
+    <div class="tools"><button type="button" id="done" class="go">আঁকা শেষ</button><button type="button" id="undo">শেষ বিন্দু মুছো</button><button type="button" id="del"></button><button type="button" id="redo">আবার আঁকব</button><button type="button" id="bend" class="lnk">কোণগুলো একটু সরাতে চাই</button></div>
+    <div class="sides" id="sides"></div>
+    <p class="sub" id="size" aria-live="polite"></p>
+    <div class="tools"><button type="button" id="dunno" class="lnk">মাপ জানি না, পরে WhatsApp-এ দেব</button></div>
+  </fieldset>
+
+  <fieldset data-step="road" data-part="1" data-pick hidden>
+    <legend>রাস্তা জমির কোন দিকে?</legend>
+    <p class="sub">সকালে সূর্য যেদিকে ওঠে, সেটা পুব।</p>
+    <div class="compass" role="radiogroup" data-dirs="road" data-any="জানি না, পরে বলব"></div>
+  </fieldset>
+
+  <fieldset data-step="face" data-part="1" data-pick hidden>
+    <legend>বাড়ির মুখ কোন দিকে চাও?</legend>
+    <p class="sub">মানে সদর দরজা যেদিকে খুলবে।</p>
+    <div class="compass" role="radiogroup" data-dirs="face" data-any="তোমরা ঠিক করে দাও"></div>
+  </fieldset>
+
+  <fieldset data-step="near" data-part="2" data-none="এর কোনোটাই নেই" hidden>
+    <legend>জমির পাশে কী আছে?</legend>
+    <p class="sub">যা যা আছে, সব বাছো। এগুলো দেখে ভিত ঠিক হয়।</p>
+    <div class="opts ticks" id="near"></div>
+  </fieldset>
+
+  <fieldset data-step="soil" data-part="2" data-pick hidden>
+    <legend>মাটি পরীক্ষা করিয়েছ?</legend>
+    <p class="sub">না করালেও অর্ডার করা যাবে।</p>
+    <div class="opts" role="radiogroup" id="soil"></div>
+  </fieldset>
+
+  <fieldset data-step="vastu" data-part="2" data-pick hidden>
+    <legend>বাস্তু মানবে?</legend>
+    <div class="opts" role="radiogroup" id="vastu"></div>
+  </fieldset>
+
+  <fieldset data-step="adds" data-part="3" data-none="এগুলো লাগবে না" hidden>
+    <legend>সঙ্গে আর কিছু নেবে?</legend>
+    <p class="sub">ঘরের প্ল্যান আর রডের ড্রয়িং এমনিতেই পাচ্ছ। এগুলো ইচ্ছে হলে।</p>
+    <div class="opts ticks" id="adds"></div>
+  </fieldset>
+
+  <fieldset data-step="who" data-part="3" hidden>
+    <legend>প্ল্যান কাকে পাঠাব?</legend>
+    <label class="fld">নাম<input name="name" autocomplete="name" maxlength="80"></label>
+    <label class="fld">WhatsApp নম্বর<input name="wa" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="98XXXXXXXX"></label>
+    <label class="fld">বাড়ি কোথায় হবে?<input name="place" autocomplete="off" maxlength="120" placeholder="গ্রাম বা শহর, জেলা"></label>
+    <details id="more"><summary>বাজেট বা আর কিছু জানাতে চাও?</summary>
+      <label class="fld">আনুমানিক বাজেট<select name="budget"><option value="">এখনও ঠিক করিনি</option><option>১০ লাখের মধ্যে</option><option>১০ থেকে ২০ লাখ</option><option>২০ থেকে ৩৫ লাখ</option><option>৩৫ লাখের বেশি</option></select></label>
+      <label class="fld">আর কিছু বলার আছে?<textarea name="note" rows="3" maxlength="600" placeholder="যেমন: মা সিঁড়ি ভাঙতে পারেন না, নিচেই একটা ঘর চাই"></textarea></label>
+    </details>
+  </fieldset>
+
+  <fieldset data-step="pay" data-part="3" hidden>
+    <legend>সব ঠিক আছে তো?</legend>
+    <div class="bill" id="bill"></div>
+    <p class="when" id="when"></p>
+    <label class="agree"><input type="checkbox" name="agree"><span>তথ্যগুলো ঠিক আছে। এগুলো আমার প্ল্যান বানানোর কাজে ব্যবহার করতে পারো। <a href="terms.html" target="_blank">Terms</a>, <a href="refund.html" target="_blank">Refund</a>, <a href="privacy.html" target="_blank">Privacy</a></span></label>
+    <details id="mine"><summary>তোমার উত্তরগুলো দেখে নাও</summary><dl id="sum"></dl></details>
+    <div class="free2"><b>২ বার</b><p><strong>পছন্দ না হলে ফ্রিতে বদলে দেব</strong>দু’বার পর্যন্ত বদল করাতে আলাদা টাকা লাগবে না।</p></div>
+    <div class="worth"><h2>বেশি লাগছে?</h2><p>প্ল্যান হাতে না থাকলে এর কয়েক গুণ টাকা বেরিয়ে যেতে পারে। দেওয়াল ভেঙে আবার গাঁথা, আন্দাজে কেনা বাড়তি রড, প্লাস্টার কেটে তার বসানো। আর ভিত বা রড কম পড়লে সেটা পরে টাকা দিয়েও সব সময় ঠিক হয় না।</p></div>
+    <p class="sub help">অসুবিধে হচ্ছে? <a href="https://wa.me/918016215407" target="_blank" rel="noopener">WhatsApp-এ লেখো</a></p>
+  </fieldset>
+</main>
+<div class="nav"><div class="in">
+  <p class="err" id="err" role="alert" hidden></p>
+  <button type="button" class="back" id="back">আগেরটা</button><button type="submit" class="btn" id="next">পরেরটা</button>
+</div></div>
+</form>
+</div>
+
+<script type="module" src="assets/js/barir-form.js?v=202612221522"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script type="module" src="assets/js/track.js?v=202612221522"></script>
+</body>
+</html>

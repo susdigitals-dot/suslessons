@@ -1,6 +1,6 @@
-import { getSettings, listStories, listBooks } from "./data.js?v=202612201847";
-import "./track.js?v=202612201847";
-import { $, inline, esc, safeUrl, chrome, storyCard, bookCard, bookMock, endCard, lawTag } from "./ui.js?v=202612201847";
+import { getSettings, listStories, listBooks } from "./data.js?v=202612221522";
+import "./track.js?v=202612221522";
+import { $, inline, esc, safeUrl, chrome, storyCard, bookCard, bookMock, endCard, lawTag } from "./ui.js?v=202612221522";
 
 const settings = await getSettings();
 chrome(settings);
