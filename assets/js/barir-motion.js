@@ -22,10 +22,9 @@ if (!calm) {
 
   // ── ২. চোখের সামনে এলে ───────────────────────────
   const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
-  $$(".five li,.list li,.sheet,.get .free2,.not,.how3 h2,.under h2,.get h2,.ask h2,.ask details").forEach((e) => {
+  $$(".five li,.list li,.get .free2,.not,.how3 h2,.under h2,.get h2,.ask h2,.ask details").forEach((e) => {
     // শিরোনাম নিজে clip হলে observer তাকে দেখতে পায় না, তাই ভেতরের span-টা ঢাকা থাকে
     if (e.tagName === "H2") e.innerHTML = `<span>${e.innerHTML}</span>`;
     e.classList.add("mv"); seen.observe(e);
   });
-  $$("#sample .p-room,#sample .p-col").forEach((e, i) => e.style.setProperty("--i", i));
 }

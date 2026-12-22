@@ -2,8 +2,8 @@
 // একটা-বাছো প্রশ্নে (data-pick) চাপ দিলেই পরেরটা আসে। ফোনের Back বোতাম আগের প্রশ্নে নিয়ে যায়।
 // দাম আসলে ঠিক হয় supabase/functions/shop/index.ts-এ ("barir-plan"); এখানকার দাম শুধু সার্ভার না পেলে দেখানোর জন্য।
 // দাম বদলালে দু'জায়গাতেই বদলাও।
-import { shopCall, buy, inBangladesh } from "./shop.js?v=202612221522";
-import { LET, bn, area, clockwise, sides, sideDir, normal, tangled, solve, toText, fit, px, ft, upright, NORTH } from "./plot.js?v=202612221522";
+import { shopCall, buy, inBangladesh } from "./shop.js?v=202612221854";
+import { LET, bn, area, clockwise, sides, sideDir, normal, tangled, solve, toText, fit, px, ft, upright, NORTH } from "./plot.js?v=202612221854";
 
 const PRODUCT = "barir-plan";
 let TIERS = { 1: 2000, 2: 2500, 3: 3000, 4: 3500 };   // এখন কত তলা হবে → দাম
@@ -97,6 +97,11 @@ function plotPic() {
 }
 function drawLive() {
   if (cur() !== "size") return;
+  // চারকোনা জমিতে কোনো ছবি নেই (লোকে ওটাকেই বাড়ির প্ল্যান ভাবে); বাকি আকারে পাশ চেনাতে শুধু জমির দাগ
+  const plain = pad.shape === "rect" && !pad.bend;
+  live.toggleAttribute("hidden", plain);
+  $("#notplan").hidden = plain;
+  $("#sides").classList.toggle("plain", plain);
   live.classList.toggle("edit", pad.bend && !pad.drawing);
   live.classList.toggle("drawing", pad.drawing);
   let pic, hand = "";
@@ -132,7 +137,7 @@ function drawLive() {
   $("#del").hidden = pad.drawing || pad.sel < 0 || pad.P.length < 4;
   if (pad.sel >= 0) $("#del").textContent = `“${LET[pad.sel]}” কোণ মুছে দাও`;
   $("#redo").hidden = pad.drawing || pad.shape !== "free";
-  $("#bend").hidden = pad.drawing || pad.bend;
+  $("#bend").hidden = pad.drawing || pad.bend || plain;
   $$("[data-sd]").forEach((e) => (e.textContent = sideDir(pad.P, +e.dataset.sd) + " দিক"));
   const known = !pad.drawing && pad.P.length && pad.touched.size === pad.P.length && pad.ok;
   $("#size").textContent = known ? `জমি প্রায় ${bn(Math.round(area(pad.P)).toLocaleString("en-IN"))} বর্গফুট, মানে ${bn((area(pad.P) / 720).toFixed(1))} কাঠা বা ${bn((area(pad.P) / 435.6).toFixed(1))} শতক।` : "";

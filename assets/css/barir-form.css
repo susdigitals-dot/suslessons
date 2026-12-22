@@ -30,6 +30,7 @@ input:checked+.o{border-color:var(--ink);background:#FDE7B4;box-shadow:inset 0 0
 .which{padding:2px 0 10px 16px;border-left:4px solid var(--tape)}.which p{font-weight:600;margin-bottom:8px}.mini4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mini4 b{min-height:50px;font-size:17px;border-radius:8px;padding:4px 2px}
 
 /* জমির ছবি আর মাপ */
+#live[hidden]{display:none}.wiz .notplan{text-align:center;margin:8px 0 0}.sides.plain small{display:none}
 #live{width:100%;max-width:300px;margin:0 auto;border:2px solid var(--ink);border-radius:10px;background:#E6EDDC;user-select:none;-webkit-user-select:none}#live.edit,#live.drawing{max-width:440px}#live.drawing{cursor:crosshair;background:#fff}#live .p-d{font-size:19px}#live .knob .p-t{font-size:15px}
 #live .hot{stroke:var(--brick);stroke-width:7;stroke-linecap:round}.p-line{fill:none;stroke:var(--ink);stroke-width:2.500}.p-grid{stroke:#C3D0B8;stroke-width:1;fill:none}
 .p-t,.knob{pointer-events:none}.knob .dot{fill:var(--ink);stroke:#fff;stroke-width:2.500}.knob text{fill:#fff;font-weight:700}.knob{outline:none}.edit .knob{pointer-events:auto;cursor:grab;touch-action:none}.knob.on .dot,.knob:focus-visible .dot{fill:var(--brick)}.knob:focus-visible .dot{stroke:var(--tape);stroke-width:4}

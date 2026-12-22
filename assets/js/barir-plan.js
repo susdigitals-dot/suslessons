@@ -1,5 +1,4 @@
-// বাড়ির প্ল্যান (ল্যান্ডিং পাতা): হিরোর বাড়ি, নমুনার ছবি, নিচের বার, ভিডিও। ফর্মটা barir-plan-form.html + barir-form.js-এ।
-import { drawPlan } from "./plot.js?v=202612221522";
+// বাড়ির প্ল্যান (ল্যান্ডিং পাতা): হিরোর বাড়ি, নিচের বার, ভিডিও। ফর্মটা barir-plan-form.html + barir-form.js-এ।
 const $ = (s) => document.querySelector(s);
 
 // হিরোর বাড়ি (শুধু বড় পর্দায়): বাইরে → রড → তার → জল, নিজে থেকেই ঘোরে
@@ -8,8 +7,6 @@ if (matchMedia("(min-width:861px)").matches && !document.documentElement.classLi
   let i = 0;
   setInterval(() => { if (!document.hidden) $("#house").dataset.layer = L[(i = (i + 1) % 4)]; }, 3500);
 }
-
-$("#sample").innerHTML = drawPlan({ P: [[0, 0], [38, 0], [34, 42], [0, 42]], road: "e", face: "e", near: { pond: "w" }, floors: 1, bed: 2, bath: 1, extra: ["god", "dining"] });
 
 // পাতার নিজের বোতাম চোখের সামনে থাকলে নিচের বার লুকোনো
 const vis = new Set();
