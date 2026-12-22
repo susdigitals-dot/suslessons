@@ -143,3 +143,14 @@
 
 /* বাড়ির প্ল্যান: কাস্টমারের আঁকা জমি */
 .plot{display:block;width:100%;max-width:340px;background:#e6eddc;border-radius:8px;margin:12px 0}.plot .p-plot{fill:#faf8ef;stroke:#1f2e38;stroke-width:2}.plot .p-t{font:600 13px "Anek Bangla",sans-serif;fill:#1f2e38;text-anchor:middle;dominant-baseline:central}.plot .p-d{font-weight:700;fill:#af3a23}.plot .p-dot{fill:#1f2e38}.plot .p-n{fill:#fff}
+
+/* Bio লিংক */
+.bio-item { background: var(--cream); border-radius: 14px; padding: 12px 14px; }
+.bio-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.bio-head .no { width: 30px; height: 30px; border-radius: 50%; background: var(--maroon); color: var(--paper); display: grid; place-items: center; }
+.bio-head .name { flex: 1 1 160px; font-weight: 700; font-size: 1.05rem; }
+.bio-head .btn:disabled { opacity: 0.35; cursor: default; }
+.bio-item.off .name, .bio-item.off .no { opacity: 0.45; }
+.bio-item summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 0.88rem; padding: 8px 0 2px; }
+.bio-fields { display: grid; gap: 14px; padding-top: 10px; }
+.savebar .hint { margin: 0; align-self: center; }

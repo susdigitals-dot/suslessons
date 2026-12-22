@@ -1,0 +1,24 @@
+// suslessons.in/bio — লিংকের তালিকা। আসল তালিকা থাকে Supabase settings টেবিলের "bio" সারিতে
+// (admin → 🔗 Bio লিংক)। সেখানে এখনো কিছু সেভ না হলে, বা আনা না গেলে, নিচেরটা দেখায়।
+export const COLORS = { lal: "লাল", merun: "মেরুন", akash: "আকাশি", holud: "হলুদ", sobuj: "সবুজ" };
+
+export const DEFAULT_BIO = {
+  links: [
+    { title: "টাকার খাতা চাই", sub: "যার যেমন কাজ, তার জন্য টাকার ৮টা বই", url: "/takar-khata", img: "assets/img/bio/khata.webp", color: "lal", big: true, on: true, india: false },
+    { title: "থালার হিসেব চাই", sub: "ভাত না ছেড়ে ৩০ দিনে ওজন কমাও বা বাড়াও", url: "/thalar-hisab", img: "assets/img/bio/thala.svg", color: "merun", big: true, on: true, india: false },
+    { title: "বাড়ির প্ল্যান চাই", sub: "শুধু তোমার জমির মাপে আঁকা প্ল্যান", url: "/barir-plan", img: "assets/img/bio/bari.webp", color: "akash", big: true, on: true, india: true },
+    { title: "sus.lessons হোমপেজ", sub: "গল্প, বই আর ফ্রি e-Book", url: "/", img: "", color: "merun", big: false, on: true, india: false },
+  ],
+};
+
+// অ্যাডমিনে যা-ই লেখা হোক, ঠিকঠাক লিংক বানাও; না হলে ""
+export function cleanUrl(u = "") {
+  u = String(u).trim();
+  if (!u || /\s/.test(u) || u.startsWith("//")) return "";
+  if (/^https?:\/\/[^/]+/i.test(u)) return u;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return "";
+  if (u.startsWith("/")) return u;
+  // youtube.com/… → https://youtube.com/… ; takar-khata বা books.html → সাইটের নিজের পাতা
+  const first = u.split(/[/?#]/)[0];
+  return /\.[a-z]{2,}$/i.test(first) && !/\.html$/i.test(first) ? "https://" + u : "/" + u;
+}

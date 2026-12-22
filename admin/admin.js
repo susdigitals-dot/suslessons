@@ -3,6 +3,7 @@ import { CONFIG } from "../assets/js/config.js?v=202612201847";
 import { SEED } from "../assets/js/seed.js?v=202612201847";
 import { live, sb } from "../assets/js/data.js?v=202612201847";
 import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612201847";
+import { COLORS, DEFAULT_BIO, cleanUrl } from "../assets/js/bio-links.js?v=202612201847";
 import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612201847";
 
 const app = $("#app");
@@ -107,6 +108,7 @@ function shell() {
         <button data-view="stories">📝 গল্প</button>
         <button data-view="books">📚 বই</button>
         <button data-view="products">🛍️ দোকান</button>
+        <button data-view="bio">🔗 Bio লিংক</button>
         <button data-view="messages">📩 মেসেজ</button>
         <button data-view="bd">🇧🇩 BD খাতা</button>
         <button data-view="orders">🧾 অর্ডার</button>
@@ -131,7 +133,7 @@ function go(v) {
   view = v;
   if (liveCh) sb.removeChannel(liveCh), (liveCh = null);
   $$(".side [data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === v));
-  ({ dashboard, stories: storiesList, books: booksList, products: productsList, messages: messagesList, bd: bdList, orders: ordersList, prices: priceForm, donations: donationsList, settings: settingsForm })[v]();
+  ({ dashboard, stories: storiesList, books: booksList, products: productsList, bio: bioForm, messages: messagesList, bd: bdList, orders: ordersList, prices: priceForm, donations: donationsList, settings: settingsForm })[v]();
 }
 
 const main = () => $("#main");
@@ -1015,6 +1017,113 @@ async function settingsForm() {
     error ? fail(error) : toast("সেভ হয়েছে ✓");
   };
 }
+
+// ── Bio লিংক: suslessons.in/bio পাতায় কী থাকবে, কোনটা আগে ───────────────────────────
+// settings টেবিলের "bio" সারিতে পুরো তালিকা একসঙ্গে থাকে; তালিকার ক্রমই পাতার ক্রম
+async function bioForm() {
+  main().innerHTML = `<div class="skeleton" style="min-height:300px"></div>`;
+  const { data, error } = await sb.from("settings").select("value").eq("key", "bio").maybeSingle();
+  if (view !== "bio") return;
+  // আনা না গেলে ফর্ম দেখিও না, নইলে সেভ করলে আসল তালিকা মুছে যাবে
+  if (error) return void (main().innerHTML = `<div class="notice">লিংকগুলো আনা গেল না: ${esc(error.message)}<br>পাতাটা রিফ্রেশ করে আবার দেখো।</div>`);
+  const links = Array.isArray(data?.value?.links) ? data.value.links : DEFAULT_BIO.links;
+  main().innerHTML = `
+    <div class="top"><h1>Bio লিংক</h1><a class="btn btn-ghost btn-sm" href="../bio.html" target="_blank">পাতাটা দেখুন ↗</a></div>
+    <p class="hint">Instagram / Facebook bio-তে দাও: <b>suslessons.in/bio</b>। উপরে যেটা, পাতায় সেটাই আগে। বড় কার্ডগুলো সবসময় “অন্যান্য”-র উপরে থাকে।</p>
+    <form class="form" id="f">
+      <div class="repeat" id="bio">${links.map((l) => bioItem(l)).join("")}</div>
+      <button type="button" class="btn btn-ghost btn-sm add" id="addBio">+ নতুন লিংক</button>
+      <div class="savebar"><span class="hint" id="dirty" hidden>বদলগুলো এখনো সেভ হয়নি</span><button class="btn btn-maroon" type="submit">💾 সেভ করো</button></div>
+    </form>`;
+  const f = $("#f"), box = $("#bio");
+  const dirty = (on = true) => ($("#dirty").hidden = !on);
+  const paint = () => {
+    const all = $$(".bio-item", box);
+    all.forEach((el, i) => {
+      $(".no", el).textContent = num(i + 1);
+      $("[data-move=top]", el).disabled = $("[data-move=up]", el).disabled = i === 0;
+      $("[data-move=down]", el).disabled = i === all.length - 1;
+      $(".name", el).textContent = $("[name=title]", el).value.trim() || "নতুন লিংক";
+      el.classList.toggle("off", !$("[name=on]", el).checked);
+    });
+  };
+  bindForm(f);
+  paint();
+  f.addEventListener("input", () => { paint(); dirty(); });
+  f.addEventListener("change", () => { paint(); dirty(); });
+  $("#addBio").onclick = () => {
+    box.insertAdjacentHTML("beforeend", bioItem({ on: true, big: true, color: "holud" }, true));
+    paint(); dirty();
+    $("[name=title]", box.lastElementChild).focus();
+  };
+  box.addEventListener("click", (e) => {
+    const el = e.target.closest(".bio-item");
+    if (e.target.closest("[data-drop]")) {
+      if (!confirm(`“${$(".name", el).textContent}” তালিকা থেকে বাদ দেবে?`)) return;
+      el.remove(); paint(); dirty();
+      return;
+    }
+    const b = e.target.closest("[data-move]");
+    if (!b) return;
+    if (b.dataset.move === "top") box.prepend(el);
+    else if (b.dataset.move === "up") el.previousElementSibling?.before(el);
+    else el.nextElementSibling?.after(el);
+    paint(); dirty();
+    if (!b.disabled) b.focus();
+  });
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const out = [];
+    for (const el of $$(".bio-item", box)) {
+      const v = (n) => $(`[name=${n}]`, el).value.trim();
+      const on = (n) => $(`[name=${n}]`, el).checked;
+      const url = cleanUrl(v("url"));
+      if (!v("title") || !url) {
+        $("details", el).open = true;
+        $(v("title") ? "[name=url]" : "[name=title]", el).focus();
+        return toast(v("title") ? "লিংকটা ঠিক নেই, দেখে নাও" : "নামটা লেখো");
+      }
+      out.push({ title: v("title"), sub: v("sub"), url, img: v("img"), color: v("color"), big: v("big") === "1", on: on("on"), india: on("india") });
+    }
+    const btn = $("[type=submit]", f);
+    btn.disabled = true;
+    const { error } = await sb.from("settings").upsert({ key: "bio", value: { links: out } });
+    btn.disabled = false;
+    if (error) return fail(error);
+    dirty(false);
+    toast("সেভ হয়েছে ✓");
+  };
+}
+
+const bioItem = (l = {}, open = false) => `
+  <div class="bio-item">
+    <div class="bio-head">
+      <b class="no"></b><span class="name"></span>
+      <label class="check"><input type="checkbox" name="on" ${l.on ? "checked" : ""}> দেখাও</label>
+      <span class="acts">
+        <button type="button" class="btn btn-ghost btn-sm" data-move="top">প্রথমে আনো</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-move="up" aria-label="উপরে তোলো">↑</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-move="down" aria-label="নিচে নামাও">↓</button>
+      </span>
+    </div>
+    <details ${open ? "open" : ""}>
+      <summary>লেখা, লিংক, ছবি বদলাও</summary>
+      <div class="bio-fields">
+        <div class="grid2">
+          <label class="field"><span>নাম</span><input type="text" name="title" value="${esc(l.title || "")}" placeholder="টাকার খাতা চাই"></label>
+          <label class="field"><span>লিংক</span><input type="text" name="url" value="${esc(l.url || "")}" placeholder="/takar-khata বা https://…"></label>
+        </div>
+        <label class="field"><span>নিচের ছোট লেখা (না দিলেও চলে)</span><input type="text" name="sub" value="${esc(l.sub || "")}"></label>
+        <div class="grid2">
+          <label class="field"><span>কীভাবে দেখাবে</span><select name="big"><option value="1" ${l.big ? "selected" : ""}>বড় কার্ড</option><option value="0" ${l.big ? "" : "selected"}>ছোট লিংক, “অন্যান্য”-তে</option></select></label>
+          <label class="field"><span>কার্ডের রং</span><select name="color">${Object.entries(COLORS).map(([k, n]) => `<option value="${k}" ${k === l.color ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        </div>
+        ${uploadField("img", "ছবি (চৌকো ছবি সবচেয়ে ভালো; শুধু বড় কার্ডে দেখায়)", l.img, "bio")}
+        <label class="check"><input type="checkbox" name="india" ${l.india ? "checked" : ""}> শুধু ভারতের লোককে দেখাও</label>
+        <button type="button" class="btn btn-danger btn-sm add" data-drop>তালিকা থেকে বাদ দাও</button>
+      </div>
+    </details>
+  </div>`;
 
 // ── শেয়ার করা টুকরো ───────────────────────────
 function uploadField(name, label, value = "", folder, accept = "image/*") {
