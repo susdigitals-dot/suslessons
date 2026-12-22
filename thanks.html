@@ -45,6 +45,11 @@
     .file a{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:17px;padding:11px 18px;border-radius:11px;text-decoration:none;background:var(--red);color:#fff;min-width:118px}
     .file.got{border-color:#b9dccf;background:#f4faf7}
     .file.got a{background:var(--teal)}
+    .file{flex-wrap:wrap}
+    .file .bar{flex-basis:100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+    .file .bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+    .file .alt{flex-basis:100%;font-size:15px;color:var(--muted)}
+    .file .alt a{display:inline;padding:0;min-width:0;background:none!important;color:var(--maroon);font-size:15px;text-decoration:underline}
     .file.bonus{background:#fff8e3;border-color:#efdca0}
     .where{margin-top:6px;background:var(--teal-soft);border-radius:12px;padding:10px 14px;font-size:15.5px}
 
@@ -121,7 +126,7 @@
       await new Promise((r) => setTimeout(r, 400));
       const books = ["ছাত্রের বই", "চাকুরিজীবীর বই", "ক্ষুদ্র ব্যবসায়ীর বই", "দোকানদারের বই", "শ্রমিকের বই", "গৃহবধূর বই", "একা থাকে যারা, তাদের বই", "বয়স্কদের বই"].map((name, i) => ({ n: i + 1, name }));
       if (action === "info") return { name: "টাকার খাতা", total: 8, books, bonus: "এগিয়ে থাকার খাতা" };
-      if (action === "link") return { files: [...books, { n: 0, name: "এগিয়ে থাকার খাতা" }].map((b) => ({ ...b, url: "assets/brand/avatar.jpg" })) };
+      if (action === "link") return { files: [...books, { n: 0, name: "এগিয়ে থাকার খাতা" }].map((b) => ({ ...b, url: q.get("files") || "assets/brand/avatar.jpg" })) };
       throw Object.assign(new Error("not_found"), { code: "not_found" });
     } : realShopCall;
 
@@ -167,6 +172,82 @@
       missing: "payment ID (pay_ দিয়ে শুরু) আর ইমেইল বা ফোন নম্বর দুটোই দাও।",
     };
     const errText = (e) => ERR[e?.code] || "ইন্টারনেট দেখে পাতাটা আবার খোলো।";
+
+    // ── ফাইল নামানো: ৫১২ KB করে টুকরো, নেট কাটলে সেই টুকরো থেকেই আবার চেষ্টা, শেষে ফোনে সেভ ──
+    // iPhone-এ আর পুরোনো ব্রাউজারে সরাসরি লিঙ্ক (ব্রাউজারের নিজের ডাউনলোড)।
+    const CHUNK = 512 * 1024;
+    const CAN_CHUNK = !IS_IOS && !!window.AbortController && "download" in document.createElement("a");
+    const partial = new Map();   // ফাইলের নাম → যতটা নেমেছে (আবার চাপলে বাকিটাই নামে)
+    const fileName = (url) => decodeURIComponent(new URL(url, location.href).pathname.split("/").pop());
+
+    async function getChunk(url, from) {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 60000);
+      try {
+        const r = await fetch(url, { headers: { Range: `bytes=${from}-${from + CHUNK - 1}` }, signal: ac.signal, cache: "no-store" });
+        if (r.status !== 206) throw Object.assign(new Error("status " + r.status), { status: r.status });
+        const total = Number((r.headers.get("Content-Range") || "").split("/")[1]);
+        const buf = await r.arrayBuffer();
+        if (!total || buf.byteLength !== Math.min(CHUNK, total - from)) throw new Error("short");
+        return { buf, total, type: r.headers.get("Content-Type") || "application/pdf" };
+      } finally { clearTimeout(timer); }
+    }
+
+    async function pull(url, onPct) {
+      const name = fileName(url);
+      const p = partial.get(name) || { parts: [], size: 0, total: 0, type: "" };
+      partial.set(name, p);
+      let fails = 0;
+      while (!p.total || p.size < p.total) {
+        try {
+          const c = await getChunk(url, p.size);
+          p.parts.push(c.buf); p.size += c.buf.byteLength; p.total = c.total; p.type = c.type;
+          fails = 0;
+          onPct(Math.floor((p.size / p.total) * 100));
+        } catch (e) {
+          // ২০০/৪০০-র ঘরের উত্তর আবার চাইলেও বদলাবে না
+          if ((e.status && e.status < 500) || ++fails >= (p.size ? 6 : 3)) throw Object.assign(e, { started: p.size > 0 });
+          await new Promise((r) => setTimeout(r, Math.min(8000, 1000 * 2 ** (fails - 1))));
+        }
+      }
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob(p.parts, { type: p.type })), download: name });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 120000);
+      partial.delete(name);
+    }
+
+    // একবারে একটাই ফাইল নামে, বাকিগুলো লাইনে থাকে (দুর্বল নেটে একসঙ্গে ৯টা আটকে যায়)
+    let line = Promise.resolve();
+    function download(el, getUrl, onErr) {
+      const a = el.querySelector("a.dl");
+      if (el.dataset.busy) return;
+      el.dataset.busy = "1";
+      a.textContent = "অপেক্ষা…";
+      const direct = (url, text) => {
+        el.querySelector(".alt")?.remove();
+        el.insertAdjacentHTML("beforeend", `<span class="alt">${text} <a href="${esc(url)}">সরাসরি Download</a></span>`);
+      };
+      line = line.then(async () => {
+        let url = "";
+        try {
+          a.textContent = "আনছি…";
+          url = await getUrl();
+          if (!CAN_CHUNK) { location.href = url; a.textContent = "আবার Download ↓"; el.classList.add("got"); return; }
+          if (!el.querySelector(".bar")) el.insertAdjacentHTML("beforeend", `<span class="bar"><i></i></span>`);
+          const bar = el.querySelector(".bar i");
+          await pull(url, (n) => { a.textContent = bn(n) + "%"; bar.style.width = n + "%"; });
+          el.querySelector(".bar").remove();
+          el.classList.add("got");
+          a.textContent = "Downloaded ✓";
+          direct(url, "ফোনে ফাইলটা পেলেন না?");
+        } catch (err) {
+          el.querySelector(".bar")?.remove();
+          a.textContent = err.started ? "আবার চাপুন ↻" : "Download ↓";
+          if (!url) onErr(err);
+          else direct(url, err.started ? "নেট কেটে গেছে। আবার চাপলে বাকিটা নামবে। অথবা" : "ফাইলটা আনা গেল না।");
+        } finally { delete el.dataset.busy; }
+      });
+    }
 
     // ডাউনলোড লিঙ্ক ১ ঘণ্টা চলে; পাতা অনেকক্ষণ খোলা থাকলে চাপার সময় নিজেই নতুন লিঙ্ক আনে
     const FRESH_MS = 45 * 60 * 1000;
@@ -225,7 +306,7 @@
         <div class="step done"><span class="tag">STEP 1 ✓</span><span>হয়ে গেছে, পাতাটা ব্রাউজারে খোলা।</span></div>
         <div class="step">
           <span class="tag">STEP 2</span>
-          <p>প্রতিটা ফাইলের পাশে <b>Download</b> বাটন টিপুন। Download হলে বাটন সবুজ হবে।</p>
+          <p>প্রতিটা ফাইলের পাশে <b>Download</b> বাটন টিপুন। ১০০% না হওয়া পর্যন্ত <b>পাতাটা খোলা রাখুন</b>। Download হলে বাটন সবুজ হবে।</p>
           <div class="files" id="files"><p class="muted">ফাইলগুলো আনছি…</p></div>
           <div id="dlErr"></div>
           <div class="where">Download করা ফাইল পাবেন: ${WHERE}। ${info.books || info.name !== "থালার হিসেব" ? "PDF-এ চাপ দিলেই খুলবে।" : "ZIP-এ চাপ দিয়ে Extract করুন।"}</div>
@@ -251,13 +332,11 @@
 
       if (!info.books) {
         // একটা ফাইল: চাপলে তখনই নতুন লিঙ্ক এনে নামায়
-        box.innerHTML = `<div class="file"><b>${esc(info.name)}</b><a href="#" id="dl">Download ↓</a></div>`;
-        document.getElementById("dl").onclick = async (e) => {
+        box.innerHTML = `<div class="file"><b>${esc(info.name)}</b><a href="#" class="dl" id="dl">Download ↓</a></div>`;
+        document.getElementById("dl").onclick = (e) => {
           e.preventDefault();
-          const b = e.currentTarget;
-          b.textContent = "আনছি…"; errBox.innerHTML = "";
-          try { location.href = (await fetchLinks()).url; b.closest(".file").classList.add("got"); b.textContent = "Downloaded ✓"; }
-          catch (err) { b.textContent = "Download ↓"; showErr(err); }
+          errBox.innerHTML = "";
+          download(e.currentTarget.closest(".file"), async () => (await fetchLinks()).url, showErr);
         };
         return;
       }
@@ -266,20 +345,16 @@
         box.innerHTML = files.map((f, i) => `
           <div class="file${f.n === 0 ? " bonus" : ""}" data-i="${i}">
             <b>${f.n === 0 ? "🎁 বোনাস: " : ""}${esc(f.name)}</b>
-            <a href="${esc(f.url)}" download>Download ↓</a>
+            <a class="dl" href="${esc(f.url)}">Download ↓</a>
           </div>`).join("");
         box.querySelectorAll(".file").forEach((el) => {
-          const a = el.querySelector("a");
-          a.addEventListener("click", async (ev) => {
-            if (Date.now() - got < FRESH_MS) { el.classList.add("got"); a.textContent = "Downloaded ✓"; return; }
+          el.querySelector("a.dl").addEventListener("click", (ev) => {
             ev.preventDefault();
-            a.textContent = "আনছি…";
-            try {
-              files = (await fetchLinks()).files;
-              const f = files[+el.dataset.i];
-              render();
-              location.href = f.url;
-            } catch (err) { a.textContent = "Download ↓"; showErr(err); }
+            errBox.innerHTML = "";
+            download(el, async () => {
+              if (Date.now() - got >= FRESH_MS) files = (await fetchLinks()).files;
+              return files[+el.dataset.i].url;
+            }, showErr);
           });
         });
       }

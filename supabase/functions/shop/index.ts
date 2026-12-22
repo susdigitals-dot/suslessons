@@ -239,14 +239,25 @@ function cleanPicks(v: unknown, count: number): number[] | null {
 }
 
 // কোন বইগুলো কেনা হয়েছে: order() বানানোর সময় Razorpay-র notes.books-এ রাখা থাকে (সার্ভার লেখে, ক্রেতা বদলাতে পারে না)
+const picksMemo = new Map<string, number[]>();   // বাছা বই আর বদলায় না, তাই মনে রাখলেই চলে
 async function orderPicks(o: any): Promise<number[]> {
   const count = PRODUCTS[o.product].books!.length;
   const all = cleanPicks(undefined, count)!;
   if (String(o.order_id).startsWith("cpa_")) return all;
-  const { ok, body } = await rzp(`/orders/${encodeURIComponent(o.order_id)}`);
-  if (!ok) throw new Error("order notes: " + JSON.stringify(body));
-  const raw = body.notes?.books;
-  return raw ? cleanPicks(String(raw).split(",").map(Number), count) ?? all : all;
+  const known = picksMemo.get(o.order_id);
+  if (known) return known;
+  // Razorpay সাড়া না দিলে (বা বেশি অনুরোধে আটকালে) paid ক্রেতার ডাউনলোড যেন না আটকায়: তখন সব বই
+  for (let i = 0; i < 2; i++) {
+    const r = await rzp(`/orders/${encodeURIComponent(o.order_id)}`).catch(() => null);
+    if (!r?.ok) continue;
+    const raw = r.body.notes?.books;
+    const picks = raw ? cleanPicks(String(raw).split(",").map(Number), count) ?? all : all;
+    if (picksMemo.size > 2000) picksMemo.clear();
+    picksMemo.set(o.order_id, picks);
+    return picks;
+  }
+  console.error("order notes unavailable", o.order_id);
+  return all;
 }
 
 async function signFile(file: string, download: string, seconds: number, token = "") {

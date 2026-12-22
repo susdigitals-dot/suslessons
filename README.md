@@ -62,3 +62,5 @@ Before each push, run `python tools/bump.py`. It stamps a new `?v=` on every CSS
 
 ## Product files: Cloudflare R2 (since 21 Dec 2026)
 Paid PDFs/ZIP are served from the R2 bucket `sus-products` by the Worker `sus-files` (https://sus-files.sus-digitals.workers.dev, code in [`cloudflare/files-worker.js`](cloudflare/files-worker.js), binding `FILES`), because Supabase Storage downloads went over the free egress limit. The `shop` function's `link` action returns `<worker>/<file>?t=<order token>`; the Worker asks `shop` (`check` action) whether that order is paid and owns the file, then streams it from R2. No secret keys. A new or changed product file must be uploaded to R2 with the same path as in `PRODUCTS`. Set `FILES_BASE = ""` in the function to fall back to Supabase signed links (the `products` bucket still has the files).
+
+`thanks.html` downloads each file in 512 KB pieces with automatic retry and resume, one file at a time (iPhone uses a direct link). This needs the CORS headers in the Worker, so **deploy in this order: Worker, then the `shop` function, then push the site**.
