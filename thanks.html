@@ -98,6 +98,22 @@
     .help a{color:var(--wa);font-weight:700}
     footer{text-align:center;font-size:14px;color:var(--muted);padding:20px}
     footer a{margin:0 8px;color:inherit}
+    /* সব বোতামে আলোর ঝলক (টাকার খাতার পাতার মতো), বড় দুটো হালকা নড়ে */
+    .btn,.file a.dl{position:relative;overflow:hidden;isolation:isolate}
+    .btn::after,.file a.dl::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:64px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-90px) skewX(-20deg);animation:shine 3.4s ease-in-out infinite;pointer-events:none;z-index:-1}
+    @keyframes shine{0%{left:0;transform:translateX(-90px) skewX(-20deg)}45%,100%{left:100%;transform:translateX(90px) skewX(-20deg)}}
+    @keyframes beat{50%{transform:scale(1.03)}}
+    .file.one{flex-direction:column;align-items:stretch;text-align:center;padding:16px}
+    .file.one b{font-size:20px}
+    .file.one a.dl{font-size:22px;padding:18px 20px;border-radius:14px}
+    .file.one a.dl,.btn.wa{animation:beat 1.8s ease-in-out infinite}
+    .file.one.got a.dl,.file[data-busy] a.dl{animation:none}
+    .wabox{background:#eaf7ef;border:2px solid var(--wa);border-radius:22px;padding:20px;margin-bottom:16px;text-align:center}
+    .wabox h2{color:#12623a;font-size:22px}
+    .wabox p{font-size:17px;margin-bottom:14px}
+    .btn.wa{background:#178048;font-size:21px;padding:17px 16px}
+    .btn.wa svg{flex:none}
+    @media(prefers-reduced-motion:reduce){.btn::after,.file a.dl::after{display:none}.file.one a.dl,.btn.wa{animation:none}}
     [hidden]{display:none!important}
   </style>
 </head>
@@ -125,6 +141,7 @@
     const shopCall = DEMO ? async (action) => {
       await new Promise((r) => setTimeout(r, 400));
       const books = ["ছাত্রের বই", "চাকুরিজীবীর বই", "ক্ষুদ্র ব্যবসায়ীর বই", "দোকানদারের বই", "শ্রমিকের বই", "গৃহবধূর বই", "একা থাকে যারা, তাদের বই", "বয়স্কদের বই"].map((name, i) => ({ n: i + 1, name }));
+      if (DEMO === "one") return action === "info" ? { name: "দুজনের খাতা" } : { url: q.get("files") || "assets/brand/avatar.jpg" };
       if (action === "info") return { name: "টাকার খাতা", total: 8, books, bonus: "এগিয়ে থাকার খাতা" };
       if (action === "link") return { files: [...books, { n: 0, name: "এগিয়ে থাকার খাতা" }].map((b) => ({ ...b, url: q.get("files") || "assets/brand/avatar.jpg" })) };
       throw Object.assign(new Error("not_found"), { code: "not_found" });
@@ -242,7 +259,7 @@
           direct(url, "ফোনে ফাইলটা পেলেন না?");
         } catch (err) {
           el.querySelector(".bar")?.remove();
-          a.textContent = err.started ? "আবার চাপুন ↻" : "Download ↓";
+          a.textContent = err.started ? "আবার চাপুন ↻" : a.dataset.label || "Download ↓";
           if (!url) onErr(err);
           else direct(url, err.started ? "নেট কেটে গেছে। আবার চাপলে বাকিটা নামবে। অথবা" : "ফাইলটা আনা গেল না।");
         } finally { delete el.dataset.busy; }
@@ -267,6 +284,14 @@
 
     // ── “Download-এর জন্য Ready” → Step 1 (Facebook/Instagram থেকে বেরোনো) → Step 2 (সব ফাইল) ──
     function showReady(token, info) {
+      // মেসেজে কেনার লিঙ্ক থাকে, তাই আমরা দেখেই বুঝি কোন অর্ডার আর ফাইলটা পাঠাতে পারি
+      const waMsg = `নমস্কার, আমি ${info.name} কিনেছি, কিন্তু ডাউনলোড করতে পারছি না। WhatsApp-এ পাঠিয়ে দিন।\n\nআমার কেনার লিঙ্ক: https://suslessons.in/thanks.html?t=${token}`;
+      const waBox = `
+        <div class="wabox">
+          <h2>ডাউনলোড করতে পারছো না?<br>WhatsApp-এ পাঠাবো?</h2>
+          <p>বোতামটা চাপলে WhatsApp-এ মেসেজ লেখা হয়ে খুলবে। শুধু <b>Send</b> চাপো, আমরা ফাইল পাঠিয়ে দেব।</p>
+          <a class="btn wa" id="waSend" target="_blank" rel="noopener" href="https://wa.me/918016215407?text=${encodeURIComponent(waMsg)}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M9 8.6c0 3.4 2.9 6.3 6.3 6.3l.9-1.7-2-1.1-.9.9c-1-.4-1.9-1.3-2.3-2.3l.9-.9-1.1-2z" fill="#fff" stroke="none"/></svg>হ্যাঁ, WhatsApp-এ পাঠাও</a>
+        </div>`;
       const head = `
         <div class="card" style="text-align:center">
           <div class="ok" style="margin:0 auto 10px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
@@ -296,7 +321,7 @@
           <div class="step locked">
             <span class="tag">STEP 2</span>
             <p style="margin:0">🔒 Step 1 করার পর এখানে সব ফাইল আর Download বাটন দেখাবে।</p>
-          </div>
+          </div>${waBox}
           <p class="help">থ্রি ডটে ওই লেখা নেই? <button class="link" id="cp" style="display:inline;margin:0">লিঙ্ক Copy করুন</button>, তারপর Chrome খুলে ওপরে Paste করুন।</p>`;
         copyBtn(document.getElementById("cp"), location.href);
         return;
@@ -306,13 +331,13 @@
         <div class="step done"><span class="tag">STEP 1 ✓</span><span>হয়ে গেছে, পাতাটা ব্রাউজারে খোলা।</span></div>
         <div class="step">
           <span class="tag">STEP 2</span>
-          <p>প্রতিটা ফাইলের পাশে <b>Download</b> বাটন টিপুন। ১০০% না হওয়া পর্যন্ত <b>পাতাটা খোলা রাখুন</b>। Download হলে বাটন সবুজ হবে।</p>
+          <p>${info.books ? "প্রতিটা ফাইলের পাশে <b>Download</b> বাটন টিপুন।" : "<b>ডাউনলোড করো</b> বোতামটা চাপুন।"} ১০০% না হওয়া পর্যন্ত <b>পাতাটা খোলা রাখুন</b>। Download হলে বাটন সবুজ হবে।</p>
           <div class="files" id="files"><p class="muted">ফাইলগুলো আনছি…</p></div>
           <div id="dlErr"></div>
           <div class="where">Download করা ফাইল পাবেন: ${WHERE}। ${info.books || info.name !== "থালার হিসেব" ? "PDF-এ চাপ দিলেই খুলবে।" : "ZIP-এ চাপ দিয়ে Extract করুন।"}</div>
-        </div>
+        </div>${waBox}
         <div class="card">
-          <h2>Download হচ্ছে না?</h2>
+          <h2>ফাইল খুঁজে পাচ্ছেন না?</h2>
           <details><summary>Download করা হয়েছে, কিন্তু খুঁজে পাচ্ছি না</summary>
             <p>${WHERE}। ফোনের সার্চে <b>pdf</b> লিখেও খুঁজতে পারেন।</p></details>
           <details><summary>PDF খুলছে না</summary>
@@ -332,7 +357,7 @@
 
       if (!info.books) {
         // একটা ফাইল: চাপলে তখনই নতুন লিঙ্ক এনে নামায়
-        box.innerHTML = `<div class="file"><b>${esc(info.name)}</b><a href="#" class="dl" id="dl">Download ↓</a></div>`;
+        box.innerHTML = `<div class="file one"><b>${esc(info.name)}</b><a href="#" class="dl" id="dl" data-label="ডাউনলোড করো ↓">ডাউনলোড করো ↓</a></div>`;
         document.getElementById("dl").onclick = (e) => {
           e.preventDefault();
           errBox.innerHTML = "";
