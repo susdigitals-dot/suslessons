@@ -12,6 +12,7 @@ A static site (GitHub Pages) with Supabase as the database and admin backend.
 | `free.html` (served as `/free`) | Free e-Books / PDFs: our own guides, direct download (list lives in `assets/js/free.js`). Old `/shop` and `product.html` links redirect here |
 | `favourite-books.html` (served as `/favourite-books`) | "My Favourite Books": 3 hand-picked Bangla editions with Amazon affiliate links; content is static HTML, covers in `assets/img/fav/` |
 | `bio.html` (served as `/bio`) | Link-in-bio page for Instagram/Facebook. Links and their order come from admin → Bio লিংক (`settings` row `bio`); until something is saved there, the defaults in `assets/js/bio-links.js` show |
+| `dujoner-khata.html` (served as `/dujoner-khata`) | Landing page for দুজনের খাতা (₹19 PDF), **generated** by `C:/shesh_line_template/products/biyer_age/site/make.py`; product `dujoner-khata` in the `shop` function, file `dujoner-khata/Dujoner_Khata.pdf` in R2 |
 | `contact.html` | Contact details + form (messages land in admin → মেসেজ) |
 | `privacy.html`, `terms.html`, `refund.html`, `disclosure.html` | Legal pages; business name/email/address come from admin → সেটিংস |
 | `admin/` | Admin panel for adding/editing stories, slides, books and settings |

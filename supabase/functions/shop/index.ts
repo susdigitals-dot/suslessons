@@ -71,6 +71,12 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
     ],
     bonus: { name: "এগিয়ে থাকার খাতা", file: "egiye-thaka/Egiye_Thakar_Khata.pdf" },
   },
+  "dujoner-khata": {
+    name: "দুজনের খাতা",
+    price: 19,
+    file: "dujoner-khata/Dujoner_Khata.pdf",
+    download: "Dujoner_Khata.pdf",
+  },
   "egiye-thaka": {
     name: "এগিয়ে থাকার খাতা",
     price: 179,
