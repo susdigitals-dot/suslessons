@@ -34,12 +34,6 @@ h1,h2{font-weight:800;font-stretch:84%;line-height:1.16;text-wrap:balance}h2{fon
 .list{background:var(--page);color:var(--ink);border-radius:10px;padding:26px 30px;margin:0;list-style:none}.list li{display:flex;gap:12px;padding:8px 0;line-height:1.45}.list li:before{content:"✓";color:var(--pata);font-weight:800}.list .no{color:var(--soft)}.list .no:before{content:"✕";color:var(--lal)}
 .pick{background:var(--page);color:var(--ink);border-radius:10px;padding:26px 28px}.pick h3{font-size:26px}.buy .pick p{color:var(--soft);margin:2px 0 16px}.pl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pl{list-style:none;margin:0;padding:0}.pl li{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;min-height:60px;padding:6px 12px;background:#fff;border:2px solid var(--line);border-radius:10px;font-weight:700;line-height:1.25;overflow:hidden}.pl img{width:46px;height:auto;align-self:end;margin-bottom:-6px}
-.bdm{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(20,12,14,.62);opacity:0;transition:opacity .25s}.bdm.on{opacity:1}
-.bdm>div{position:relative;width:min(100%,440px);background:var(--page);color:var(--ink);border-radius:16px;padding:30px 26px 24px;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:translateY(14px);transition:transform .25s}.bdm.on>div{transform:none}
-.bdm .fl{width:54px;height:36px;border-radius:5px;background:#006a4e;position:relative;margin:0 auto 14px}.bdm .fl::after{content:"";position:absolute;left:15px;top:8px;width:20px;height:20px;border-radius:50%;background:#f42a41}
-.bdm h2{font-size:30px;margin:0 0 8px}.bdm p{color:var(--soft);font-size:18px;line-height:1.5;margin-bottom:20px}.bdm p b{color:var(--ink)}.bdm .btn{width:100%;background:#006a4e;color:#fff;box-shadow:0 4px 0 #00402f}
-.bdm .no{display:block;width:100%;margin-top:12px;background:none;border:0;font:inherit;font-size:17px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
-.bdm .x{position:absolute;right:8px;top:6px;width:40px;height:40px;border:0;background:none;font-size:28px;line-height:1;color:var(--soft);cursor:pointer}
 [hidden]{display:none!important}.fine a{color:inherit;text-underline-offset:3px}
 
 
@@ -120,6 +114,14 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
 </style>
 </head>
 <body data-live-product="takar-khata">
+<!-- ভারতের বাইরে (টেস্টে ?bd=1): পুরো পাতার বদলে শুধু "দুঃখিত" মেসেজ, দুজনের খাতার মতোই -->
+<style>.geo-no body>*:not(#geo){display:none!important}#geo{display:none}.geo-no #geo{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:28px 20px}#geo>div{max-width:540px;width:100%;background:var(--page);color:var(--ink);border-radius:14px;padding:34px 36px 36px;text-align:center;box-shadow:0 18px 44px -14px rgba(40,4,0,.7)}#geo img{width:118px;margin:0 auto 22px;border-radius:5px;box-shadow:0 10px 24px -8px rgba(40,4,0,.6)}#geo h1{font-size:clamp(27px,6.4vw,35px);line-height:1.28;margin-bottom:16px}#geo p{font-size:19px;line-height:1.55;margin-bottom:14px}#geo .btn{margin-top:12px}@media(max-width:420px){#geo>div{padding:28px 22px 30px}}</style>
+<script>(()=>{let no=/[?&]bd=[12]\b/.test(location.search);
+try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"",g=localStorage.getItem("sus-geo")||"";
+if(!no)no=g?g!=="IN":!!tz&&!/^Asia\/(Kolkata|Calcutta)$/.test(tz)&&!/^(UTC|Etc\/)/.test(tz)}catch(e){}
+if(!no)return;document.documentElement.classList.add("geo-no");
+document.addEventListener("DOMContentLoaded",()=>{const v=document.getElementById("vv");if(v){v.pause();v.removeAttribute("src");v.load();v.play=()=>Promise.resolve()}})})()</script>
+<div id="geo" class="cloth" role="alert"><div><img src="assets/img/khata/cover.webp" width="840" height="1190" alt="টাকার খাতার মলাট"><h1>দুঃখিত, টাকার খাতা এই মুহূর্তে শুধু ভারতের জন্য</h1><p>তুমি আগ্রহ নিয়ে এসেছো, তার জন্য মন থেকে ধন্যবাদ। এই পাতায় টাকা দেওয়ার ব্যবস্থাটা এখন শুধু ভারতের ভেতরেই চলে, তাই অন্য দেশ থেকে খাতাটা দিতে পারছি না।</p><p>কাউকে বাদ দেওয়ার জন্য এটা করা নয়। আমাদের গল্পগুলো সব দেশের সবার জন্য, আর পড়তে কোনো টাকা লাগে না।</p><a class="btn" href="/stories">গল্পগুলো পড়ো</a></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="coin" viewBox="-32 -32 64 64"><circle r="31" fill="#B47C08"/><circle r="28.5" fill="#FFCB45"/><circle r="22.5" fill="#F6B62C" stroke="#C98B10" stroke-width="2"/><path d="M-9-12H10M-9-4.5H10M-3-12C8-12 8 3-3 3H-9L5 15" fill="none" stroke="#7A4B00" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-21-15A26 26 0 0 1-4-25.5" fill="none" stroke="#FFF3C4" stroke-width="3.4" stroke-linecap="round"/></symbol></svg>
 <header class="cloth"><div class="fly" aria-hidden="true"><svg><use href='#coin'/></svg><svg><use href='#coin'/></svg><svg><use href='#coin'/></svg><svg><use href='#coin'/></svg><svg><use href='#coin'/></svg><svg><use href='#coin'/></svg><svg><use href='#coin'/></svg><svg><use href='#coin'/></svg></div><div class="wrap">
   <div class="top"><a href="/"><img class="av" src="assets/brand/avatar.jpg" alt="">sus.lessons</a><span class="all">সবার জন্য</span></div>
@@ -183,31 +185,6 @@ details[open] p{animation:ans .35s ease-out}@keyframes ans{from{opacity:0;transf
 </main>
 <footer><div class="wrap"><p>টাকার খাতা শেখার জিনিস। ব্যক্তিগত বিনিয়োগ, কর বা আইনের পরামর্শ নয়। গল্পের মানুষ বানানো, টাকার অঙ্ক আর সুদের হার উদাহরণ। এগিয়ে থাকার খাতায় যে অ্যাপ আর সাইটের নাম আছে, তাদের কারও সঙ্গে sus.lessons-এর যোগ নেই।</p><a href="refund.html">Refund</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div></footer>
 <div class="bar"><div><b data-price>₹179</b><span>৮টা বই + বোনাস</span></div><a class="btn" data-buy="takar-khata" href="#kena">আমি জীবন বদলাতে চাই</a></div>
-<!-- বাংলাদেশ (Asia/Dhaka, টেস্টে ?bd=1) বা ভারতের বাইরের অন্য দেশের ভিজিটর (টেস্টে ?bd=2): YouTube-এ কাজ করে খাতা Gmail-এ পাওয়ার পাতার খবর -->
-<div class="bdm" id="bdm" role="dialog" aria-modal="true" aria-labelledby="bdmH" hidden><div>
-  <button class="x" type="button" data-close aria-label="বন্ধ করুন">×</button>
-  <div class="fl" aria-hidden="true"></div>
-  <h2 id="bdmH">আপনি কি <span class="bdw">বাংলাদেশ</span> থেকে?</h2>
-  <p><span class="bdw">বাংলাদেশ</span> থেকে ভারতীয় পেমেন্ট হয় না। তাহলে <b>টাকার খাতা এভাবে পাবেন</b>: YouTube-এ ছোট্ট কয়েকটা কাজ, আর খাতা চলে যাবে আপনার Gmail-এ।</p>
-  <a class="btn" href="takar-khata-bd.html">হ্যাঁ, কীভাবে পাব দেখুন →</a>
-  <button class="no" type="button" data-close>না, আমি ভারত থেকে</button>
-</div></div>
-<script>
-(()=>{const T=/[?&]bd=[12]\b/.test(location.search),T2=/[?&]bd=2\b/.test(location.search);let bd=T,other=T2,seen="";
-try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"",g=localStorage.getItem("sus-geo")||"";
-// অজানা টাইমজোন (খালি / UTC) হলে কিছু দেখানো হয় না, ভারতীয়দের যেন ভুল করে না আটকায়
-if(!T&&(g?g!=="IN"&&g!=="BD":tz&&tz!=="Asia/Dhaka"&&!/^Asia\/(Kolkata|Calcutta)$/.test(tz)&&!/^(UTC|Etc\/)/.test(tz)))bd=other=true;
-bd=bd||tz==="Asia/Dhaka"||g==="BD";seen=T?"":sessionStorage.getItem("sl_bdm")||""}catch(e){}
-if(!bd||seen==="in")return;const m=document.getElementById("bdm");let back;
-if(other){m.querySelectorAll(".bdw").forEach(x=>x.textContent="ভারতের বাইরে");m.querySelector(".fl").outerHTML='<div style="font-size:44px;line-height:1;margin-bottom:12px" aria-hidden="true">🌐</div>'}
-const open=()=>{back=document.activeElement;m.hidden=false;requestAnimationFrame(()=>m.classList.add("on"));m.querySelector(".btn").focus({preventScroll:true})};
-const close=v=>{m.classList.remove("on");setTimeout(()=>m.hidden=true,250);try{sessionStorage.setItem("sl_bdm",v)}catch(e){}back&&back.focus&&back.focus({preventScroll:true})};
-m.querySelector(".x").addEventListener("click",()=>close("x"));m.querySelector(".no").addEventListener("click",()=>close("in"));
-m.addEventListener("click",e=>{if(e.target===m)close("x")});addEventListener("keydown",e=>{if(e.key==="Escape"&&!m.hidden)close("x")});
-if(!seen)setTimeout(open,900);
-// "কিনুন" চাপলে (যতক্ষণ না "আমি ভারত থেকে" বলছেন) পেমেন্টের বদলে আবার এটাই
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-buy]");if(!b||sessionStorage.getItem("sl_bdm")==="in")return;e.preventDefault();e.stopImmediatePropagation();open()},true)})();
-</script>
 <script type="module" src="assets/js/shop.js?v=202612241122"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script type="module" src="assets/js/track.js?v=202612241122"></script>
@@ -269,7 +246,7 @@ img.onload=re;re();document.fonts?.ready.then(re);
 const W=[["৯. ঠিক শব্দে খোঁজা", "১৩. AI অ্যাপ দিয়ে শুরু", "১৬. AI দিয়ে শেখা আর বোঝা", "১৮. Google Docs", "২০. রেজ্যুমে আর চাকরি খোঁজা", "২৭. YouTube থেকে ঠিকভাবে শেখা", "২৮. বিনা পয়সার কোর্স", "২৯. AI-এর সঙ্গে ইংরেজি বলা"], ["২. দুই ধাপের তালা", "১৭. Gmail ঠিকমতো", "১৮. Google Docs", "১৯. Google Sheets-এ হিসেব", "১৫. AI দিয়ে লেখা", "২০. রেজ্যুমে আর চাকরি খোঁজা", "২৯. AI-এর সঙ্গে ইংরেজি বলা", "৩০. ফোনটাকে সামলানো"], ["২৪. WhatsApp Business", "২১. Canva-তে পোস্টার আর কার্ড", "১৯. Google Sheets-এ হিসেব", "২২. ফোনে ভালো ছবি", "২৫. Facebook আর Instagram-এ বেচা", "২৬. অনলাইন বাজারে বিক্রেতা", "৪. UPI নিরাপদে", "১৫. AI দিয়ে লেখা"], ["৪. UPI নিরাপদে", "২৪. WhatsApp Business", "৭. বিল, রিচার্জ, গ্যাস বুকিং", "২২. ফোনে ভালো ছবি", "২৫. Facebook আর Instagram-এ বেচা", "১৯. Google Sheets-এ হিসেব", "২১. Canva-তে পোস্টার আর কার্ড", "৩. ঠকানোর ফোন আর মেসেজ চেনা"], ["৩. ঠকানোর ফোন আর মেসেজ চেনা", "৪. UPI নিরাপদে", "৬. আধার: নামানো আর ঠিক করা", "১০. Google Maps", "১২. বাংলায় লেখা আর বলে লেখা", "২০. রেজ্যুমে আর চাকরি খোঁজা", "৮. ট্রেনের টিকিট আর ডাক্তার দেখানো", "১৩. AI অ্যাপ দিয়ে শুরু"], ["১. ফোনের তালা আর পাসওয়ার্ড", "৩. ঠকানোর ফোন আর মেসেজ চেনা", "১২. বাংলায় লেখা আর বলে লেখা", "১৩. AI অ্যাপ দিয়ে শুরু", "২১. Canva-তে পোস্টার আর কার্ড", "২২. ফোনে ভালো ছবি", "২৪. WhatsApp Business", "১১. Google Lens"], ["১. ফোনের তালা আর পাসওয়ার্ড", "৩. ঠকানোর ফোন আর মেসেজ চেনা", "৭. বিল, রিচার্জ, গ্যাস বুকিং", "৮. ট্রেনের টিকিট আর ডাক্তার দেখানো", "১০. Google Maps", "১৩. AI অ্যাপ দিয়ে শুরু", "৩০. ফোনটাকে সামলানো", "৫. DigiLocker"], ["১. ফোনের তালা আর পাসওয়ার্ড", "৩. ঠকানোর ফোন আর মেসেজ চেনা", "৪. UPI নিরাপদে", "৫. DigiLocker", "৮. ট্রেনের টিকিট আর ডাক্তার দেখানো", "১১. Google Lens", "১২. বাংলায় লেখা আর বলে লেখা", "১৩. AI অ্যাপ দিয়ে শুরু"]],C=[["#1F7A50", "#5B3E8E", "#5B3E8E", "#B8620E", "#B8620E", "#2F7A8A", "#2F7A8A", "#2F7A8A"], ["#A5281B", "#B8620E", "#B8620E", "#B8620E", "#5B3E8E", "#B8620E", "#2F7A8A", "#2F7A8A"], ["#7A5A2A", "#B23A6E", "#B8620E", "#B23A6E", "#7A5A2A", "#7A5A2A", "#A5281B", "#5B3E8E"], ["#A5281B", "#7A5A2A", "#24527A", "#B23A6E", "#7A5A2A", "#B8620E", "#B23A6E", "#A5281B"], ["#A5281B", "#A5281B", "#24527A", "#1F7A50", "#1F7A50", "#B8620E", "#24527A", "#5B3E8E"], ["#A5281B", "#A5281B", "#1F7A50", "#5B3E8E", "#B23A6E", "#B23A6E", "#7A5A2A", "#1F7A50"], ["#A5281B", "#A5281B", "#24527A", "#24527A", "#1F7A50", "#5B3E8E", "#2F7A8A", "#24527A"], ["#A5281B", "#A5281B", "#A5281B", "#24527A", "#24527A", "#1F7A50", "#1F7A50", "#5B3E8E"]],bs=[...document.querySelectorAll(".ask button")];
 const show=i=>{bs.forEach((b,j)=>b.setAttribute("aria-pressed",j==i));$("mine").innerHTML=W[i].map((t,j)=>`<li style="--k:${C[i][j]}">${t}</li>`).join("")};
 bs.forEach((b,i)=>b.addEventListener("click",()=>show(i)));show(0)})()
-;(()=>{const v=document.getElementById("vv"),s=document.getElementById("snd"),f=document.getElementById("vf");if(!v)return;
+;(()=>{const v=document.getElementById("vv"),s=document.getElementById("snd"),f=document.getElementById("vf");if(!v||document.documentElement.classList.contains("geo-no"))return;
 const PV="assets/video/takar-khata-preview.mp4",SD="assets/video/takar-khata-sound.mp4";let snd=false;
 const fall=()=>{if(snd)return;if(!f.src)f.src="assets/video/takar-khata-loop.webp";f.hidden=false};
 const go=()=>{if(snd||!v.paused)return;v.muted=true;const p=v.play();if(p)p.then(()=>{f.hidden=true}).catch(e=>{if(e&&e.name==="NotAllowedError")fall()})};
