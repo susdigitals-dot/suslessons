@@ -73,7 +73,7 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
   },
   "dujoner-khata": {
     name: "দুজনের খাতা",
-    price: 19,
+    price: 20,
     file: "dujoner-khata/Dujoner_Khata.pdf",
     download: "Dujoner_Khata.pdf",
   },
