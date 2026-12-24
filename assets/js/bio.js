@@ -1,6 +1,6 @@
 // bio.html — admin-এ সাজানো লিংকগুলো দেখায় (প্রথমে বড় কার্ড, তারপর "অন্যান্য")
-import { CONFIG } from "./config.js?v=202612221854";
-import { COLORS, DEFAULT_BIO, cleanUrl } from "./bio-links.js?v=202612221854";
+import { CONFIG } from "./config.js?v=202612241122";
+import { COLORS, DEFAULT_BIO, cleanUrl } from "./bio-links.js?v=202612241122";
 
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const store = (v) => {

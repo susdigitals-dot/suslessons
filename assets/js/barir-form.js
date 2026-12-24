@@ -2,8 +2,8 @@
 // একটা-বাছো প্রশ্নে (data-pick) চাপ দিলেই পরেরটা আসে। ফোনের Back বোতাম আগের প্রশ্নে নিয়ে যায়।
 // দাম আসলে ঠিক হয় supabase/functions/shop/index.ts-এ ("barir-plan"); এখানকার দাম শুধু সার্ভার না পেলে দেখানোর জন্য।
 // দাম বদলালে দু'জায়গাতেই বদলাও।
-import { shopCall, buy, inBangladesh } from "./shop.js?v=202612221854";
-import { LET, bn, area, clockwise, sides, sideDir, normal, tangled, solve, toText, fit, px, ft, upright, NORTH } from "./plot.js?v=202612221854";
+import { shopCall, buy, inBangladesh } from "./shop.js?v=202612241122";
+import { LET, bn, area, clockwise, sides, sideDir, normal, tangled, solve, toText, fit, px, ft, upright, NORTH } from "./plot.js?v=202612241122";
 
 const PRODUCT = "barir-plan";
 let TIERS = { 1: 2000, 2: 2500, 3: 3000, 4: 3500 };   // এখন কত তলা হবে → দাম
