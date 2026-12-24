@@ -282,6 +282,11 @@
       showReady(token, info);
     }
 
+    // যে বইয়ের ফাইল Google Drive থেকে দেওয়া হয়: বোতাম চাপলে লিঙ্কটা নতুন উইন্ডোতে খোলে
+    const DRIVE = {
+      "দুজনের খাতা": "https://drive.google.com/file/d/1_rfDjkTeOkWu1psOWZ0jSGBXr3v8Xv6h/view?usp=sharing",
+    };
+
     // ── “Download-এর জন্য Ready” → Step 1 (Facebook/Instagram থেকে বেরোনো) → Step 2 (সব ফাইল) ──
     function showReady(token, info) {
       // মেসেজে কেনার লিঙ্ক থাকে, তাই আমরা দেখেই বুঝি কোন অর্ডার আর ফাইলটা পাঠাতে পারি
@@ -299,6 +304,19 @@
           <p class="muted" style="margin:0">পেমেন্ট সফল হয়েছে ✓</p>
         </div>
         <h2 class="how">কীভাবে Download করবেন?</h2>`;
+
+      // Drive-এর ফাইল: কোনো Step নেই, Facebook / Instagram-এর ভেতরেও সোজা বোতাম
+      const drive = DRIVE[info.name];
+      if (drive) {
+        app.innerHTML = head.replace("কীভাবে Download করবেন?", "নিচের বোতামটা চাপো") + `
+          <div class="step">
+            <div class="files"><div class="file one"><b>${esc(info.name)}</b><a class="dl" id="dl" href="${esc(drive)}" target="_blank" rel="noopener">ডাউনলোড করো ↓</a></div></div>
+            <p style="margin:16px 0 0">বোতামটা চাপলে খাতাটা <b>Google Drive</b>-এ খুলবে। সেখানে ওপরের <b>ডাউনলোড চিহ্নটা (↓)</b> চাপলেই ফোনে নেমে যাবে।</p>
+          </div>${waBox.replace("ডাউনলোড করতে পারছো না?", "তবুও ডাউনলোড করতে পারছো না?")}`;
+        // ডাউনলোডের গোনাটা আগের মতোই চলে
+        document.getElementById("dl").addEventListener("click", () => { shopCall("link", { token }).catch(() => {}); });
+        return;
+      }
 
       // Facebook / Instagram-এর ভেতরে: শুধু Step 1। বাইরের ব্রাউজারে খুললে তবেই Step 2।
       if (IN_APP) {
