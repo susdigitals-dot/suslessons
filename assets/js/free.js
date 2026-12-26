@@ -1,7 +1,7 @@
-import { getSettings } from "./data.js?v=202612261153";
-import "./track.js?v=202612261153";
-import { $, esc, inline, chrome, productMock } from "./ui.js?v=202612261153";
-import { BOOK, initFeature, openWheel } from "./kothin.js?v=202612261153";
+import { getSettings } from "./data.js?v=202612261216";
+import "./track.js?v=202612261216";
+import { $, esc, inline, chrome, productMock } from "./ui.js?v=202612261216";
+import { BOOK, initFeature, openWheel } from "./kothin.js?v=202612261216";
 
 // সাইটের কোডে রাখা Free e-Book (DB-তে নেই) — বোতাম চাপলেই দামের চাকা (সবসময় Free-তে থামে)
 const BOOKS = [
