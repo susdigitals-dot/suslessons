@@ -114,6 +114,14 @@
     .btn.wa{background:#178048;font-size:21px;padding:17px 16px}
     .btn.wa svg{flex:none}
     @media(prefers-reduced-motion:reduce){.btn::after,.file a.dl::after{display:none}.file.one a.dl,.btn.wa{animation:none}}
+    .step h2{font-size:23px;color:var(--maroon);margin:0 0 8px;line-height:1.3}
+    .step ol{margin:0 0 14px;padding-left:24px;font-size:18px}
+    .step ol li{margin-bottom:6px}
+    .no{display:block;width:100%;margin-top:14px;background:#fff;border:2px solid var(--maroon);border-radius:14px;padding:13px 16px;font:inherit;font-weight:700;font-size:18px;color:var(--maroon);cursor:pointer}
+    .started{background:var(--teal-soft);border-radius:12px;padding:12px 14px;font-size:16.5px;margin-top:12px}
+    .file .alt button{border:0;background:none;padding:4px 0;font:inherit;color:var(--maroon);text-decoration:underline;cursor:pointer}
+    .where2{font-size:16px;margin:8px 0 0;padding:0;list-style:none}
+    .where2 li{padding:7px 0;border-top:1px solid var(--line)}
     [hidden]{display:none!important}
   </style>
 </head>
@@ -121,12 +129,12 @@
   <div class="top"><a href="/"><img src="assets/brand/avatar.jpg" alt="">sus.lessons</a></div>
   <main>
     <div id="app" aria-live="polite"><div class="card"><p class="muted">এক মুহূর্ত…</p></div></div>
-    <p class="help">তাও না হলে: <a href="https://wa.me/918016215407" target="_blank" rel="noopener" id="helpWa">WhatsApp +91 8016215407</a></p>
+    <p class="help">দরকার হলে: <a href="https://wa.me/918016215407" target="_blank" rel="noopener" id="helpWa">WhatsApp +91 8016215407</a></p>
   </main>
   <footer><a href="contact.html">যোগাযোগ</a><a href="refund.html">Refund</a></footer>
 
   <script type="module">
-    import { shopCall as realShopCall, rememberToken } from "./assets/js/shop.js?v=202612082";
+    import { shopCall as realShopCall, rememberToken, cleanMail } from "./assets/js/shop.js?v=202612261153";
 
     const app = document.getElementById("app");
     const q = new URLSearchParams(location.search);
@@ -141,7 +149,7 @@
     const shopCall = DEMO ? async (action) => {
       await new Promise((r) => setTimeout(r, 400));
       const books = ["ছাত্রের বই", "চাকুরিজীবীর বই", "ক্ষুদ্র ব্যবসায়ীর বই", "দোকানদারের বই", "শ্রমিকের বই", "গৃহবধূর বই", "একা থাকে যারা, তাদের বই", "বয়স্কদের বই"].map((name, i) => ({ n: i + 1, name }));
-      if (DEMO === "one") return action === "info" ? { name: q.get("mst") ? "৩৬-এ ছক্কা" : "দুজনের খাতা", mail: q.get("mst") ? { status: q.get("mst"), to: "su•••@gmail.com" } : null } : { url: q.get("files") || "assets/brand/avatar.jpg" };
+      if (DEMO === "one") return action === "info" ? { name: q.get("mst") ? "৩৬-এ ছক্কা" : "দুজনের খাতা", can_mail: !!q.get("mst"), mail: q.get("mst") === "sent" ? { status: "sent", to: "su•••@gmail.com" } : null } : action === "mail" ? { ok: true } : { url: q.get("files") || "assets/brand/avatar.jpg" };
       if (action === "info") return { name: "টাকার খাতা", total: 8, books, bonus: "এগিয়ে থাকার খাতা" };
       if (action === "link") return { files: [...books, { n: 0, name: "এগিয়ে থাকার খাতা" }].map((b) => ({ ...b, url: q.get("files") || "assets/brand/avatar.jpg" })) };
       throw Object.assign(new Error("not_found"), { code: "not_found" });
@@ -182,16 +190,25 @@
     }
 
     const ERR = {
-      not_found: "এই তথ্যে কোনো কেনা খুঁজে পেলাম না। payment ID আর পেমেন্টের সময় দেওয়া ইমেইল বা ফোন নম্বর আবার মিলিয়ে দেখো।",
+      not_found: "এই তথ্যে কোনো কেনা খুঁজে পেলাম না।",
       not_captured: "পেমেন্টটা এখনো সম্পূর্ণ হয়নি। কয়েক মিনিট পরে আবার চেষ্টা করো।",
       refunded: "এই অর্ডারের টাকা ফেরত দেওয়া হয়েছে, তাই ডাউনলোড বন্ধ।",
       file_missing: "ফাইলটা এই মুহূর্তে পাওয়া যাচ্ছে না। আমাদের জানাও, সঙ্গে সঙ্গে ঠিক করে দেব।",
-      missing: "payment ID (pay_ দিয়ে শুরু) আর ইমেইল বা ফোন নম্বর দুটোই দাও।",
+      bad_utr: "UTR নম্বরে ঠিক ১২টা সংখ্যা থাকে। আবার মিলিয়ে লেখো।",
+      phonepe_id: "এটা PhonePe-র Transaction ID। ওই একই পাতায় <b>UTR</b> লেখা ১২ সংখ্যার আর একটা নম্বর আছে, সেটা লেখো।",
+      utr_not_found: "এই নম্বরে কোনো কেনা পেলাম না। সংখ্যাগুলো আবার মিলিয়ে দেখো। পেমেন্ট এইমাত্র করে থাকলে ২ মিনিট পরে আবার চাপো।",
+      pay_failed: "এই পেমেন্টটা সফল হয়নি। টাকা কেটে থাকলে ব্যাঙ্ক নিজে থেকে ফেরত দেয়, সাধারণত ৫ থেকে ৭ দিনে।",
+      too_many: "অনেকবার চেষ্টা হয়ে গেছে। ১০ মিনিট পরে আবার করো, অথবা নিচে WhatsApp-এ পাঠাও।",
+      mail_wait: "একটু আগেই পাঠানো হয়েছে। আধ মিনিট পরে আবার চাপো।",
+      mail_limit: "এই কেনা থেকে অনেকবার ইমেইল গেছে। এবার WhatsApp-এ লেখো, আমরা পাঠিয়ে দেব।",
+      mail_failed: "ইমেইলটা এখন পাঠানো গেল না। নিচে WhatsApp-এ লেখো, আমরা পাঠিয়ে দেব।",
+      bad_mail: "ইমেইলটা মিলিয়ে নাও। এমন হবে: naam@gmail.com",
     };
     const errText = (e) => ERR[e?.code] || "ইন্টারনেট দেখে পাতাটা আবার খোলো।";
 
-    // ── ফাইল নামানো: ৫১২ KB করে টুকরো, নেট কাটলে সেই টুকরো থেকেই আবার চেষ্টা, শেষে ফোনে সেভ ──
-    // iPhone-এ আর পুরোনো ব্রাউজারে সরাসরি লিঙ্ক (ব্রাউজারের নিজের ডাউনলোড)।
+    // ── ফাইল নামানো ──
+    // প্রথমে সোজা লিঙ্ক: ফোনের নিজের ডাউনলোডার নামায়, সব ব্রাউজারে চলে, নেট কাটলে নিজে আবার ধরে।
+    // তাতে না হলে "অন্যভাবে নামাও": ৫১২ KB করে টুকরো এনে পাতা নিজে সেভ করে (এটা কিছু ব্রাউজারে আটকায়, তাই দ্বিতীয়)।
     const CHUNK = 512 * 1024;
     const CAN_CHUNK = !IS_IOS && !!window.AbortController && "download" in document.createElement("a");
     const partial = new Map();   // ফাইলের নাম → যতটা নেমেছে (আবার চাপলে বাকিটাই নামে)
@@ -233,48 +250,53 @@
       partial.delete(name);
     }
 
-    // একবারে একটাই ফাইল নামে, বাকিগুলো লাইনে থাকে (দুর্বল নেটে একসঙ্গে ৯টা আটকে যায়)
-    let line = Promise.resolve();
-    function download(el, getUrl, onErr) {
+    // el = .file সারি ; getUrl = লিঙ্ক আনা ; বোতামে লিঙ্ক আগে থেকে বসানো থাকলে ব্রাউজার নিজেই নামায়
+    function wire(el, token, getUrl, onErr) {
       const a = el.querySelector("a.dl");
-      if (el.dataset.busy) return;
-      el.dataset.busy = "1";
-      a.textContent = "অপেক্ষা…";
-      const direct = (url, text) => {
-        el.querySelector(".alt")?.remove();
-        el.insertAdjacentHTML("beforeend", `<span class="alt">${text} <a href="${esc(url)}">সরাসরি Download</a></span>`);
+      const after = (url) => {
+        el.classList.add("got");
+        a.textContent = el.classList.contains("one") ? "আবার ডাউনলোড করো ↓" : "আবার নামাও ↓";
+        shopCall("link", { token }).catch(() => {});   // শুধু গোনার জন্য
+        document.getElementById("started")?.removeAttribute("hidden");
+        if (!CAN_CHUNK || el.querySelector(".alt")) return;
+        el.insertAdjacentHTML("beforeend", `<span class="alt">নামেনি? <button type="button">অন্যভাবে নামাও</button></span>`);
+        el.querySelector(".alt button").onclick = () => chunked(el, url);
       };
-      line = line.then(async () => {
-        let url = "";
-        try {
-          a.textContent = "আনছি…";
-          url = await getUrl();
-          if (!CAN_CHUNK) { location.href = url; a.textContent = "আবার Download ↓"; el.classList.add("got"); return; }
-          if (!el.querySelector(".bar")) el.insertAdjacentHTML("beforeend", `<span class="bar"><i></i></span>`);
-          const bar = el.querySelector(".bar i");
-          await pull(url, (n) => { a.textContent = bn(n) + "%"; bar.style.width = n + "%"; });
-          el.querySelector(".bar").remove();
-          el.classList.add("got");
-          a.textContent = "Downloaded ✓";
-          direct(url, "ফোনে ফাইলটা পেলেন না?");
-        } catch (err) {
-          el.querySelector(".bar")?.remove();
-          a.textContent = err.started ? "আবার চাপুন ↻" : a.dataset.label || "Download ↓";
-          if (!url) onErr(err);
-          else direct(url, err.started ? "নেট কেটে গেছে। আবার চাপলে বাকিটা নামবে। অথবা" : "ফাইলটা আনা গেল না।");
-        } finally { delete el.dataset.busy; }
+      a.addEventListener("click", async (e) => {
+        if (a.dataset.url) return void setTimeout(() => after(a.dataset.url), 300);   // আসল লিঙ্ক: আটকাই না
+        e.preventDefault();
+        if (el.dataset.busy) return;
+        el.dataset.busy = "1";
+        const old = a.textContent;
+        a.textContent = "আনছি…";
+        try { const url = await getUrl(); setUrl(a, url); location.href = url; after(url); }
+        catch (err) { a.textContent = old; onErr(err); }
+        finally { delete el.dataset.busy; }
       });
     }
-
-    // ডাউনলোড লিঙ্ক ১ ঘণ্টা চলে; পাতা অনেকক্ষণ খোলা থাকলে চাপার সময় নিজেই নতুন লিঙ্ক আনে
-    const FRESH_MS = 45 * 60 * 1000;
+    function setUrl(a, url) { a.href = url; a.dataset.url = url; }
+    async function chunked(el, url) {
+      const alt = el.querySelector(".alt");
+      if (el.dataset.busy) return;
+      el.dataset.busy = "1";
+      alt.innerHTML = `<b>০%</b> নামছে, পাতাটা খোলা রাখো<span class="bar" style="display:block;margin-top:6px"><i></i></span>`;
+      const again = (text) => {
+        alt.innerHTML = `${text} <button type="button">আবার চেষ্টা করো</button>`;
+        alt.querySelector("button").onclick = () => chunked(el, url);
+      };
+      try {
+        await pull(url, (n) => { alt.querySelector("b").textContent = bn(n) + "%"; alt.querySelector("i").style.width = n + "%"; });
+        again("✓ নেমে গেছে। ফোনে পেলে না?");
+      } catch (err) { again(err.started ? "নেট কেটে গেছে। আবার চাপলে বাকিটা নামবে।" : "ফাইলটা আনা গেল না।"); }
+      finally { delete el.dataset.busy; }
+    }
 
     async function showToken(token) {
       let info;
       try {
         info = await shopCall("info", { token });
       } catch (e) {
-        return showRecover("", e.code === "refunded" ? ERR.refunded : "এই লিঙ্কে কোনো কেনা পাওয়া গেলো না। পেমেন্ট সবে হয়ে থাকলে এক মিনিট পরে পাতাটা আবার খুলুন, অথবা নিচে payment ID দিয়ে খুঁজুন।");
+        return showRecover(e.code === "refunded" ? ERR.refunded : e.code === "not_found" ? "এই লিঙ্কে কোনো কেনা পেলাম না। নিচে UTR নম্বর দিয়ে খুঁজে নাও।" : "নেট আটকে গেছে মনে হচ্ছে। পাতাটা আবার খোলো, অথবা নিচে UTR নম্বর দিয়ে খোঁজো।");
       }
       if (info.service) return void location.replace(`barir-plan-thanks.html?t=${token}`);
       rememberToken(token, info.name);
@@ -288,9 +310,10 @@
     };
 
     // ── ইমেইলে নিজে থেকে গেছে কি না (mail-send function); পাঠানো চলতে থাকলে কয়েকবার দেখে নেয় ──
-    // যায়নি বা পুরোনো অর্ডার: কিছু লেখে না, নিচের "WhatsApp-এ পাঠাবো?" বোতামটা থাকে
+    // যায়নি বা ইমেইল দেয়নি: কিছু লেখে না, নিচে "ইমেইলে পাঠাও" থাকে
     async function watchMail(token, mail) {
       const box = document.getElementById("mailState");
+      if (!box) return;
       for (let i = 0; i < 12; i++) {
         const sent = mail && ["sent", "delivered"].includes(mail.status);
         if (sent) {
@@ -308,52 +331,54 @@
       if (mail?.status === "sending") box.innerHTML = "";
     }
 
-    // ── “Download-এর জন্য Ready” → Step 1 (Facebook/Instagram থেকে বেরোনো) → Step 2 (সব ফাইল) ──
-    function showReady(token, info) {
-      // মেসেজে কেনার লিঙ্ক থাকে, তাই আমরা দেখেই বুঝি কোন অর্ডার আর ফাইলটা পাঠাতে পারি
-      const waMsg = `নমস্কার, আমি ${info.name} কিনেছি, কিন্তু ডাউনলোড করতে পারছি না। WhatsApp-এ পাঠিয়ে দিন।\n\nআমার কেনার লিঙ্ক: https://suslessons.in/thanks.html?t=${token}`;
-      const waBox = `
-        <div class="wabox">
-          <h2>ডাউনলোড করতে পারছো না?<br>WhatsApp-এ পাঠাবো?</h2>
-          <p>বোতামটা চাপলে WhatsApp-এ মেসেজ লেখা হয়ে খুলবে। শুধু <b>Send</b> চাপো, আমরা ফাইল পাঠিয়ে দেব।</p>
-          <a class="btn wa" id="waSend" target="_blank" rel="noopener" href="https://wa.me/918016215407?text=${encodeURIComponent(waMsg)}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M9 8.6c0 3.4 2.9 6.3 6.3 6.3l.9-1.7-2-1.1-.9.9c-1-.4-1.9-1.3-2.3-2.3l.9-.9-1.1-2z" fill="#fff" stroke="none"/></svg>হ্যাঁ, WhatsApp-এ পাঠাও</a>
-        </div>`;
+    const WA = (text) => `https://wa.me/918016215407?text=${encodeURIComponent(text)}`;
+    const WA_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M9 8.6c0 3.4 2.9 6.3 6.3 6.3l.9-1.7-2-1.1-.9.9c-1-.4-1.9-1.3-2.3-2.3l.9-.9-1.1-2z" fill="#fff" stroke="none"/></svg>`;
+    const FOUND = q.get("found") === "1";   // UTR দিয়ে খুঁজে এসেছে: সব উপায় আগে থেকেই খোলা
+
+    // ── ধাপ ১: বাইরের ব্রাউজারে খোলা → ধাপ ২: ডাউনলোড (না হলে ইমেইল) → ধাপ ৩: WhatsApp ──
+    // Instagram / Facebook-এর ভেতরে থাকলে ডাউনলোডের বোতাম দেখায় না; ওখানে ফাইল নামে না।
+    // একই লিঙ্ক Chrome / Safari-তে খুললে পাতা নিজে বোঝে, আর ধাপ ২ দেখায়।
+    function showReady(token, info, inApp = IN_APP) {
+      const name = esc(info.name);
       const head = `
         <div class="card" style="text-align:center">
           <div class="ok" style="margin:0 auto 10px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
-          <h1>আপনার ${esc(info.name)} Download-এর জন্য Ready</h1>
-          <p class="muted" style="margin:0">পেমেন্ট সফল হয়েছে ✓</p>
+          <h1>${FOUND ? "তোমার কেনাটা পেয়ে গেছি" : "তোমার পেমেন্ট সফল হয়েছে"}</h1>
+          <p class="muted" style="margin:0">এবার <b>${name}</b> ফোনে নামিয়ে নাও।</p>
         </div>
-        <div id="mailState"></div>
-        <h2 class="how">কীভাবে Download করবেন?</h2>`;
-
-      // Drive-এর ফাইল: কোনো Step নেই, Facebook / Instagram-এর ভেতরেও সোজা বোতাম
-      const drive = DRIVE[info.name];
-      if (drive) {
-        app.innerHTML = head.replace("কীভাবে Download করবেন?", "নিচের বোতামটা চাপো") + `
-          <div class="step">
-            <div class="files"><div class="file one"><b>${esc(info.name)}</b><a class="dl" id="dl" href="${esc(drive)}" target="_blank" rel="noopener">ডাউনলোড করো ↓</a></div></div>
-            <p style="margin:16px 0 0">বোতামটা চাপলে খাতাটা <b>Google Drive</b>-এ খুলবে। সেখানে ওপরের <b>ডাউনলোড চিহ্নটা (↓)</b> চাপলেই ফোনে নেমে যাবে।</p>
-          </div>${waBox.replace("ডাউনলোড করতে পারছো না?", "তবুও ডাউনলোড করতে পারছো না?")}`;
-        // ডাউনলোডের গোনাটা আগের মতোই চলে
-        document.getElementById("dl").addEventListener("click", () => { shopCall("link", { token }).catch(() => {}); });
-        return;
-      }
-
-      // Facebook / Instagram-এর ভেতরে: শুধু Step 1। বাইরের ব্রাউজারে খুললে তবেই Step 2।
-      if (IN_APP) {
-        const dots = IS_IOS ? "⋯" : "⋮";
-        // Android: এক চাপেই Chrome-এ একই পাতা (Chrome না থাকলে বা অ্যাপ আটকালে নিচের Step 1 রইল)
-        const chrome = `intent://${location.host}${location.pathname}?t=${token}#Intent;scheme=https;package=com.android.chrome;end`;
-        app.innerHTML = head + (IS_ANDROID || fakeUA === "ig" ? `
-          <div class="step" style="text-align:center">
-            <p>${APP === "এই অ্যাপ" ? "এই অ্যাপের" : APP + "-এর"} ভেতরে ফাইল নামে না। Chrome-এ খুললেই নামবে।</p>
-            <a class="btn big" id="toChrome" href="${esc(chrome)}">Chrome-এ খুলে ডাউনলোড করো ↓</a>
+        <div id="mailState"></div>`;
+      const help = `
+        <div class="step" id="mailBox" hidden>
+          <h2>ইমেইলে পাঠিয়ে দিই?</h2>
+          <div id="mailIn">
+            <form id="mailF" novalidate>
+              <label for="mailN" style="margin-top:0">তোমার ইমেইল লেখো</label>
+              <input id="mailN" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="tomar.naam@gmail.com">
+              <div id="mailE" role="alert"></div>
+              <button class="btn" style="margin-top:14px">আমাকে ইমেইলে পাঠাও</button>
+            </form>
           </div>
-          <p class="or">Chrome না খুললে এইভাবে করো</p>` : "") + `
+        </div>
+        <div class="wabox" id="waBox" hidden>
+          <span class="tag" style="display:inline-block;background:#178048;color:#fff;font-weight:800;font-size:15px;border-radius:999px;padding:3px 14px;margin-bottom:8px">তৃতীয় ধাপ</span>
+          <h2>আমাকে WhatsApp-এ পাঠাও</h2>
+          <p>বোতামটা চাপলে মেসেজ লেখা হয়েই WhatsApp খুলবে। শুধু <b>Send</b> চাপো, আমরা ফাইলটা পাঠিয়ে দেব।</p>
+          <a class="btn wa" id="waSend" target="_blank" rel="noopener" href="${esc(WA(`নমস্কার, আমি ${info.name} কিনেছি, কিন্তু ফাইলটা নামাতে পারছি না। এখানে পাঠিয়ে দিন।\n\nআমার কেনার লিঙ্ক: https://suslessons.in/thanks.html?t=${token}`))}">${WA_ICON}WhatsApp-এ পাঠাও</a>
+        </div>`;
+
+      if (inApp) {
+        const dots = IS_IOS ? "⋯" : "⋮";
+        // Android: এক চাপেই Chrome-এ একই পাতা (Chrome না থাকলে বা অ্যাপ আটকালে ওপরের তিন ডট রইল)
+        const chrome = `intent://${location.host}${location.pathname}?t=${token}${FOUND ? "&found=1" : ""}#Intent;scheme=https;package=com.android.chrome;end`;
+        app.innerHTML = head + `
           <div class="step">
-            <span class="tag">STEP 1</span>
-            <p>ওপরে <b>ডান দিকের কোণে</b> তিনটে ডট <span class="k">${dots}</span> আছে। ওই <b>থ্রি ডটে ক্লিক করুন</b>।</p>
+            <span class="tag">প্রথম ধাপ</span>
+            <h2>এই পাতাটা ${BROWSER}-এ খোলো</h2>
+            <p>${APP === "এই অ্যাপ" ? "এই অ্যাপের" : APP + "-এর"} ভেতরে ফাইল নামে না।</p>
+            <ol>
+              <li>ওপরে <b>ডান দিকের কোণে</b> তিনটে ডট <span class="k">${dots}</span> চাপো।</li>
+              <li><b>“Open in external browser”</b> চাপো। কারও ফোনে লেখা থাকে “Open in ${BROWSER}” বা “Open in browser”।</li>
+            </ol>
             <div class="mock" aria-hidden="true">
               <div class="bar"><span>✕</span><span class="url">${esc(location.host)}</span><span class="dot3">${dots}</span></div>
               <div class="menu">
@@ -362,121 +387,177 @@
                 <div class="row hi"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span>Open in external browser</div>
               </div>
             </div>
-            <p>তারপর <b>“Open in external browser”</b> (বা “Open in Chrome” / “Open in browser”) লেখাটায় <b>ক্লিক করুন</b>।</p>
-            <p class="hint" style="margin:0">পাতাটা Chrome/Safari-তে খুলে গেলেই Step 2 আসবে, সেখানে সব ফাইলের Download বাটন পাবেন।</p>
+            ${IS_ANDROID || fakeUA === "ig" ? `<p class="or">অথবা এক চাপেই</p><a class="btn alt" id="toChrome" href="${esc(chrome)}">Chrome-এ খোলো</a>` : ""}
           </div>
           <div class="step locked">
-            <span class="tag">STEP 2</span>
-            <p style="margin:0">🔒 Step 1 করার পর এখানে সব ফাইল আর Download বাটন দেখাবে।</p>
-          </div>${waBox}
-          <p class="help">থ্রি ডটে ওই লেখা নেই? <button class="link" id="cp" style="display:inline;margin:0">লিঙ্ক Copy করুন</button>, তারপর Chrome খুলে ওপরে Paste করুন।</p>`;
+            <span class="tag">দ্বিতীয় ধাপ</span>
+            <p style="margin:0">${BROWSER}-এ খুললেই এখানে ডাউনলোডের বোতাম আসবে।</p>
+          </div>
+          <button class="no" id="noDl">প্রথম ধাপটা করতে পারছি না</button>
+          <div style="height:16px"></div>${help}
+          <p class="help"><button class="link" id="cp" style="display:inline;margin:0">লিঙ্ক কপি করো</button>, তারপর ${BROWSER} খুলে ওপরে পেস্ট করলেও হবে।${APP === "এই অ্যাপ" ? ` <button class="link" id="skip">আমি ${BROWSER}-এই আছি</button>` : ""}</p>`;
         copyBtn(document.getElementById("cp"), location.href);
-        watchMail(token, info.mail);
+        const skip = document.getElementById("skip");
+        if (skip) skip.onclick = () => showReady(token, info, false);
+        wireHelp(token, info);
         return;
       }
 
+      const drive = DRIVE[info.name];
       app.innerHTML = head + `
-        <div class="step done"><span class="tag">STEP 1 ✓</span><span>হয়ে গেছে, পাতাটা ব্রাউজারে খোলা।</span></div>
+        <div class="step done"><span class="tag">প্রথম ধাপ ✓</span><span>হয়ে গেছে। এবার ডাউনলোড করে নাও।</span></div>
         <div class="step">
-          <span class="tag">STEP 2</span>
-          <p>${info.books ? "প্রতিটা ফাইলের পাশে <b>Download</b> বাটন টিপুন।" : "<b>ডাউনলোড করো</b> বোতামটা চাপুন।"} ১০০% না হওয়া পর্যন্ত <b>পাতাটা খোলা রাখুন</b>। Download হলে বাটন সবুজ হবে।</p>
-          <div class="files" id="files"><p class="muted">ফাইলগুলো আনছি…</p></div>
+          <span class="tag">দ্বিতীয় ধাপ</span>
+          <h2>${info.books ? "একটা একটা করে সব ফাইল নামাও" : "ডাউনলোড করো"}</h2>
+          <div class="files" id="files"></div>
           <div id="dlErr"></div>
-          <div class="where">Download করা ফাইল পাবেন: ${WHERE}। ${info.books || info.name !== "থালার হিসেব" ? "PDF-এ চাপ দিলেই খুলবে।" : "ZIP-এ চাপ দিয়ে Extract করুন।"}</div>
-        </div>${waBox}
-        <div class="card">
-          <h2>ফাইল খুঁজে পাচ্ছেন না?</h2>
-          <details><summary>Download করা হয়েছে, কিন্তু খুঁজে পাচ্ছি না</summary>
-            <p>${WHERE}। ফোনের সার্চে <b>pdf</b> লিখেও খুঁজতে পারেন।</p></details>
-          <details><summary>PDF খুলছে না</summary>
-            <p>Play Store থেকে ফ্রি <b>Google Drive</b> বা <b>Adobe Acrobat Reader</b> নামান, তারপর ফাইলে চাপ দিন।</p></details>
-        </div>`;
+          <div class="started" id="started" hidden><b>ডাউনলোড শুরু হয়েছে।</b> শেষ হলে ফোনের ওপরের নোটিফিকেশনে দেখাবে। ফাইলটা থাকবে ${WHERE}-এ। ${info.name === "থালার হিসেব" ? "ZIP-এ চাপ দিয়ে Extract করো।" : "চাপ দিলেই খুলবে।"}</div>
+          ${drive ? `<p class="hint">বোতামে কাজ না হলে <a href="${esc(drive)}" target="_blank" rel="noopener" style="color:var(--maroon);font-weight:700">Google Drive থেকে নাও</a>।</p>` : ""}
+          <button class="no" id="noDl">ডাউনলোড করতে পারছি না</button>
+        </div>${help}`;
+      wireHelp(token, info);
 
-      watchMail(token, info.mail);
       const box = document.getElementById("files");
       const errBox = document.getElementById("dlErr");
-      let got = 0, files = null;
-
-      async function fetchLinks() {
-        const r = await shopCall("link", { token });
-        got = Date.now();
-        return r;
-      }
-      function showErr(err) { errBox.innerHTML = `<div class="err">${errText(err)}</div>`; }
+      const showErr = (err) => { errBox.innerHTML = `<div class="err">${errText(err)}</div>`; };
+      const links = () => shopCall("link", { token, peek: true });
 
       if (!info.books) {
-        // একটা ফাইল: চাপলে তখনই নতুন লিঙ্ক এনে নামায়
-        box.innerHTML = `<div class="file one"><b>${esc(info.name)}</b><a href="#" class="dl" id="dl" data-label="ডাউনলোড করো ↓">ডাউনলোড করো ↓</a></div>`;
-        document.getElementById("dl").onclick = (e) => {
-          e.preventDefault();
-          errBox.innerHTML = "";
-          download(e.currentTarget.closest(".file"), async () => (await fetchLinks()).url, showErr);
-        };
+        box.innerHTML = `<div class="file one"><b>${name}</b><a href="#" class="dl">ডাউনলোড করো ↓</a></div>`;
+        const el = box.querySelector(".file");
+        wire(el, token, async () => (await links()).url, showErr);
+        links().then((r) => r.url && setUrl(el.querySelector("a.dl"), r.url)).catch(() => {});
         return;
       }
-
-      function render() {
-        box.innerHTML = files.map((f, i) => `
-          <div class="file${f.n === 0 ? " bonus" : ""}" data-i="${i}">
-            <b>${f.n === 0 ? "🎁 বোনাস: " : ""}${esc(f.name)}</b>
-            <a class="dl" href="${esc(f.url)}">Download ↓</a>
-          </div>`).join("");
-        box.querySelectorAll(".file").forEach((el) => {
-          el.querySelector("a.dl").addEventListener("click", (ev) => {
-            ev.preventDefault();
-            errBox.innerHTML = "";
-            download(el, async () => {
-              if (Date.now() - got >= FRESH_MS) files = (await fetchLinks()).files;
-              return files[+el.dataset.i].url;
-            }, showErr);
-          });
-        });
-      }
-
-      (async () => {
-        try { files = (await fetchLinks()).files; render(); }
-        catch (err) {
-          box.innerHTML = `<button class="btn" id="retry">আবার চেষ্টা করুন ↻</button>`;
-          showErr(err);
-          document.getElementById("retry").onclick = () => location.reload();
-        }
-      })();
+      const rows = [...info.books, ...(info.bonus ? [{ n: 0, name: info.bonus }] : [])];
+      box.innerHTML = rows.map((f) => `
+        <div class="file${f.n === 0 ? " bonus" : ""}"><b>${f.n === 0 ? "🎁 বোনাস: " : ""}${esc(f.name)}</b><a class="dl" href="#">ডাউনলোড ↓</a></div>`).join("");
+      const els = [...box.children];
+      const urlOf = (r, n) => r.files.find((f) => f.n === n).url;
+      els.forEach((el, i) => wire(el, token, async () => urlOf(await links(), rows[i].n), showErr));
+      links().then((r) => els.forEach((el, i) => setUrl(el.querySelector("a.dl"), urlOf(r, rows[i].n)))).catch(() => {});
     }
 
-    function showRecover(pid, lead) {
-      const list = saved();
+    // "ডাউনলোড করতে পারছি না" → ইমেইল → "ইমেইল পাইনি" → WhatsApp
+    function wireHelp(token, info) {
+      const $ = (id) => document.getElementById(id);
+      const open = (el) => { el.hidden = false; el.scrollIntoView({ behavior: "smooth", block: "center" }); };
+      const first = info.can_mail ? $("mailBox") : $("waBox");
+      if (FOUND) { $("noDl").hidden = true; $("waBox").hidden = false; if (info.can_mail) $("mailBox").hidden = false; }
+      $("noDl").onclick = () => { $("noDl").hidden = true; open(first); };
+      watchMail(token, info.mail);
+      if (!info.can_mail) return;
+
+      const formHtml = $("mailIn").innerHTML;
+      function form(msg = "") {
+        $("mailIn").innerHTML = formHtml;
+        const input = $("mailN"), err = $("mailE"), btn = $("mailF").querySelector("button");
+        const say = (t) => (err.innerHTML = t ? `<div class="err">${t}</div>` : "");
+        try { input.value = localStorage.getItem("sl_mail") || ""; } catch {}
+        input.oninput = () => say("");
+        say(msg);
+        $("mailF").onsubmit = async (e) => {
+          e.preventDefault();
+          const { mail, fixed } = cleanMail(input.value);
+          if (!mail) { say(ERR.bad_mail); return input.focus(); }
+          if (fixed) { input.value = mail; return say("ঠিকানাটা এমন হবে কি? ঠিক থাকলে আবার চাপো, না হলে বদলে নাও।"); }
+          btn.disabled = true; btn.textContent = "পাঠাচ্ছি…";
+          try {
+            await shopCall("mail", { token, to: mail });
+            try { localStorage.setItem("sl_mail", mail); } catch {}
+            sent(mail);
+          } catch (e2) {
+            btn.disabled = false; btn.textContent = "আমাকে ইমেইলে পাঠাও";
+            say(errText(e2));
+            if (["mail_limit", "mail_failed"].includes(e2.code)) $("waBox").hidden = false;
+          }
+        };
+      }
+      async function sent(mail) {
+        $("mailState").innerHTML = "";
+        $("mailIn").innerHTML = `
+          <p style="margin:0 0 6px"><b style="color:var(--teal)">✓ পাঠিয়ে দিয়েছি</b><br><b style="overflow-wrap:anywhere">${esc(mail)}</b></p>
+          <p style="margin:0">এক-দু মিনিটে পৌঁছবে। Inbox-এ না দেখলে <b>Spam</b> আর <b>Promotions</b>-ও খুলে দেখো।</p>
+          <button class="no" id="noMail">ইমেইল পাচ্ছি না</button>
+          <button class="link" id="reMail">ইমেইলটা ভুল লিখেছি, বদলাবো</button>`;
+        const box = $("noMail");
+        box.onclick = () => { box.hidden = true; open($("waBox")); };
+        $("reMail").onclick = () => form();
+        // ঠিকানা ভুল হলে Resend ফেরত জানায়; তখন আবার লিখতে বলো
+        for (let i = 0; i < 8; i++) {
+          await new Promise((r) => setTimeout(r, 5000));
+          if (!box.isConnected) return;
+          const m = await shopCall("info", { token }).then((r) => r.mail).catch(() => null);
+          if (m?.status === "delivered") return;
+          if (m?.status === "failed" && box.isConnected) return form("ওই ঠিকানায় পৌঁছল না। ইমেইলটা মিলিয়ে আবার লেখো।");
+        }
+      }
+      form();
+    }
+
+    // ── ফাইল পাইনি: UTR নম্বর দিয়ে খোঁজা, না হলে পেমেন্টের স্ক্রিনশট WhatsApp-এ ──
+    const NAMES = { "chhokka-36": "৩৬-এ ছক্কা", "dujoner-khata": "দুজনের খাতা", "takar-khata": "টাকার খাতা", "thalar-hisab": "থালার হিসেব" };
+    function showRecover(lead = "") {
+      const list = saved(), what = NAMES[q.get("find")] || "";
       app.innerHTML = `<div class="card">
-        <h1>${pid ? "পেমেন্ট হয়েছে, বইটা নিয়ে নাও" : "কেনা বই আবার নামাও"}</h1>
-        <p class="muted">${esc(lead || "Razorpay পেমেন্টের পর যে রসিদ ইমেইল/SMS পেয়েছো, তাতে payment ID (pay_ দিয়ে শুরু) আছে। সেটা আর পেমেন্টে দেওয়া ইমেইল বা ফোন নম্বর লেখো।")}</p>
-        ${list.length ? `<div class="list"><p class="small" style="margin-bottom:6px">এই ফোনে আগে কেনা:</p>${list.map((x) => `<a href="thanks.html?t=${esc(x.token)}">${esc(x.name || "কেনা ফাইল")} →</a>`).join("")}</div>` : ""}
+        <h1>ফাইলটা পাওনি? এখান থেকে নাও</h1>
+        <p class="muted" style="margin:0">${esc(lead || "টাকা দেওয়া হয়ে থাকলে ফাইলটা তোমারই। আবার টাকা দিও না।")}</p>
+      </div>
+      ${list.length ? `<div class="card list"><h2>এই ফোনে কেনা</h2>${list.map((x) => `<a href="thanks.html?t=${esc(x.token)}">${esc(x.name || "কেনা ফাইল")} →</a>`).join("")}</div>` : ""}
+      <div class="step">
+        <h2>UTR নম্বরটা লেখো</h2>
         <form id="rec" novalidate>
-          <label for="pid">Payment ID</label>
-          <input id="pid" name="pid" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off" value="${esc(pid)}" required>
-          <label for="who">পেমেন্টে দেওয়া ইমেইল বা ফোন নম্বর</label>
-          <input id="who" name="who" placeholder="you@example.com বা 98XXXXXXXX" autocomplete="email" required>
-          <div id="recErr"></div>
-          <button class="btn alt" style="margin-top:18px" type="submit">বই খুঁজে দাও</button>
-        </form></div>`;
+          <label for="utr" style="margin-top:0">১২ সংখ্যার নম্বর</label>
+          <input id="utr" name="utr" inputmode="numeric" autocomplete="off" maxlength="40" placeholder="যেমন 636012345678" style="font-size:20px;letter-spacing:1px">
+          <div id="recErr" role="alert"></div>
+          <button class="btn" style="margin-top:14px" type="submit">আমার ফাইল দাও</button>
+        </form>
+        <details style="margin-top:18px"><summary>UTR নম্বর কোথায় পাব?</summary>
+          <p>যে অ্যাপে টাকা দিয়েছ, সেটা খুলে এই পেমেন্টটায় চাপো।</p>
+          <ul class="where2">
+            <li><b>PhonePe:</b> History → পেমেন্ট → <b>UTR</b>। “T” দিয়ে শুরু লম্বা নম্বরটা নয়।</li>
+            <li><b>Google Pay:</b> পেমেন্ট → <b>UPI transaction ID</b></li>
+            <li><b>Paytm:</b> পেমেন্ট → <b>UPI Ref No</b></li>
+            <li><b>কার্ডে দিয়ে থাকলে:</b> Razorpay-র ইমেইল বা SMS-এ <b>pay_</b> দিয়ে শুরু নম্বরটা এখানে লেখো।</li>
+          </ul></details>
+      </div>
+      <div class="wabox">
+        <h2>UTR খুঁজে পাচ্ছো না?</h2>
+        <p>পেমেন্টের <b>স্ক্রিনশট</b> WhatsApp-এ পাঠাও, আমরা ফাইলটা পাঠিয়ে দেব। মেসেজ লেখাই থাকবে, শুধু ছবিটা জুড়ে দিও।</p>
+        <a class="btn wa" target="_blank" rel="noopener" href="${esc(WA(`নমস্কার, আমি ${what || "একটা PDF"} কেনার টাকা দিয়েছি, কিন্তু ফাইলটা পাইনি। পেমেন্টের স্ক্রিনশট পাঠাচ্ছি।`))}">${WA_ICON}স্ক্রিনশট পাঠাও</a>
+      </div>`;
       document.getElementById("rec").onsubmit = async (e) => {
         e.preventDefault();
-        const btn = e.target.querySelector("button");
-        btn.disabled = true; btn.textContent = "খুঁজছি…";
+        const btn = e.target.querySelector("button"), err = document.getElementById("recErr");
+        err.innerHTML = "";
+        btn.disabled = true; btn.textContent = "খুঁজছি, একটু দাঁড়াও…";
         try {
-          const { token } = await shopCall("recover", { payment_id: e.target.pid.value.trim(), who: e.target.who.value.trim() });
-          location.href = `thanks.html?t=${token}`;
-        } catch (err) {
-          btn.disabled = false; btn.textContent = "বই খুঁজে দাও";
-          document.getElementById("recErr").innerHTML = `<div class="err">${errText(err)}</div>`;
+          const { token } = await shopCall("find", { utr: e.target.utr.value.trim() });
+          location.href = `thanks.html?t=${token}&found=1`;
+        } catch (e2) {
+          btn.disabled = false; btn.textContent = "আমার ফাইল দাও";
+          err.innerHTML = `<div class="err">${errText(e2)}</div>`;
         }
       };
     }
 
-    const t = q.get("t");
-    if (t) showToken(t);
-    else {
-      if (q.get("p")) showRecover(q.get("p"), "টাকা কেটেছে, চিন্তা নেই। যাচাইয়ে একটু দেরি হচ্ছে। পেমেন্টে দেওয়া ইমেইল বা ফোন নম্বর লিখে নিচের বোতাম চাপো।");
-      else showRecover("");
+    // পেমেন্ট হয়েছে কিন্তু যাচাই আটকে গেছে (?p=pay_…): নিজে থেকেই কয়েকবার খোঁজে
+    async function waitPay(pid) {
+      app.innerHTML = `<div class="card"><h1>পেমেন্ট মিলিয়ে দেখছি…</h1><p class="muted" style="margin:0">পাতাটা বন্ধ কোরো না, কয়েক সেকেন্ড লাগবে।</p></div>`;
+      for (let i = 0; i < 5; i++) {
+        try {
+          const { token } = await shopCall("find", { utr: pid });
+          return void location.replace(`thanks.html?t=${token}`);
+        } catch (e) { if (["refunded", "pay_failed"].includes(e.code)) return showRecover(ERR[e.code]); }
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+      showRecover("যাচাইয়ে দেরি হচ্ছে, চিন্তা নেই, টাকা হারায়নি। দু মিনিট পরে নিচের বোতামটা চাপো।");
+      document.getElementById("utr").value = pid;
     }
+
+    if (q.get("t")) showToken(q.get("t"));
+    else if (/^pay_/.test(q.get("p") || "")) waitPay(q.get("p"));
+    else showRecover();
   </script>
 </body>
 </html>

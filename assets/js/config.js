@@ -12,9 +12,6 @@ export const CONFIG = {
   supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxmdmtmb2dzYmR0cm5nam9obGhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MjEzNTEsImV4cCI6MjEwOTE5NzM1MX0.o358ZkWgaQXNT-J5IH2awDOKjDjOnwMprGdBLzsSkAk",
 
   siteUrl: "https://suslessons.in",
-
-  // শুধু এই জিনিসগুলো কেনার আগে ইমেইল চায়; পেমেন্ট হলে mail-send function সেই ইমেইলে পাঠায় (ওখানকার ITEMS-এও থাকতে হবে)
-  mailProducts: ["chhokka-36"],
   mediaBucket: "media",
 
   // চা খাওয়ান (cha.html) — Razorpay Dashboard → Account & Settings → API Keys → Key ID

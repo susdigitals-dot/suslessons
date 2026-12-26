@@ -20,6 +20,8 @@ VER = sys.argv[1] if len(sys.argv) > 1 else time.strftime("%Y%m%d%H%M")
 HTML = re.compile(r'((?:href|src)="[^"]*assets/(?:css|js)/[\w./-]+?\.(?:css|js))(?:\?v=\w+)?"')
 JS = re.compile(r'((?:from|import)\s+"\.{1,2}/[\w./-]+?\.js)(?:\?v=\w+)?"')
 
+INLINE = re.compile(r'(from\s+"\./assets/js/[\w./-]+?\.js)(?:\?v=\w+)?"')
+
 
 def files(ext):
     for p in ROOT.rglob(f"*.{ext}"):
@@ -32,6 +34,8 @@ for pattern, ext in ((HTML, "html"), (JS, "js")):
     for p in files(ext):
         text = p.read_text(encoding="utf-8")
         new = pattern.sub(lambda m: f'{m.group(1)}?v={VER}"', text)
+        if ext == "html":   # পাতার ভেতরের <script type="module"> import-ও
+            new = INLINE.sub(lambda m: f'{m.group(1)}?v={VER}"', new)
         if new != text:
             p.write_text(new, encoding="utf-8", newline="\n")
             changed += 1

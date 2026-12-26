@@ -1,7 +1,7 @@
 // বাড়ির প্ল্যানের ইনভয়েস: canvas-এ আঁকে (ব্রাউজারই বাংলা যুক্তাক্ষর ঠিক করে), তারপর সেই ছবি থেকে A4 PDF।
 // o = shop function-এর info (service): { invoice_no, order_id, payment_id, method, paid_at, amount, base, addons: [{name, price}], form }
 // biz = settings → site → business { name, owner, city, email }
-import { LET, bn, fit, fromText, px, sides } from "./plot.js?v=202612261137";
+import { LET, bn, fit, fromText, px, sides } from "./plot.js?v=202612261153";
 
 const W = 1240, H = 1754, M = 84, S = 1.5; // A4, আঁকার মাপ; S = ধার তীক্ষ্ণ রাখতে
 const INK = "#1F2E38", SOFT = "#55646D", LINE = "#CBD4D4", BRICK = "#AF3A23", GREEN = "#1F7A50";

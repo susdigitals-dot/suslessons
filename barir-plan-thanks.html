@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/barir-plan.css?v=202612261137">
+<link rel="stylesheet" href="assets/css/barir-plan.css?v=202612261153">
 </head>
 <body>
 <main class="wrap" style="max-width:680px;padding-bottom:60px">
@@ -18,9 +18,9 @@
   <div id="app" aria-live="polite" style="padding-top:30px"><p>এক মুহূর্ত…</p></div>
 </main>
 <script type="module">
-import { shopCall } from "./assets/js/shop.js";
-import { CONFIG } from "./assets/js/config.js";
-import { invoicePages, toPdf } from "./assets/js/invoice.js";
+import { shopCall } from "./assets/js/shop.js?v=202612261153";
+import { CONFIG } from "./assets/js/config.js?v=202612261153";
+import { invoicePages, toPdf } from "./assets/js/invoice.js?v=202612261153";
 const app = document.getElementById("app"), q = new URLSearchParams(location.search);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const wa = (t) => `https://wa.me/918016215407?text=${encodeURIComponent(t)}`;

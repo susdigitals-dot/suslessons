@@ -1,6 +1,6 @@
 // বিক্রি — Razorpay পপআপ খোলে, পেমেন্টের পর supabase/functions/shop দিয়ে যাচাই করে thanks.html-এ পাঠায়।
 // পাতায় যেকোনো <a data-buy="thalar-hisab"> চাপলেই কাজ করে (পরে তৈরি হওয়া বোতামেও)।
-import { CONFIG } from "./config.js?v=202612261137";
+import { CONFIG } from "./config.js?v=202612261153";
 
 const FN = `${CONFIG.supabaseUrl}/functions/v1/shop`;
 
@@ -131,7 +131,7 @@ export async function loadPrice(product) {
 const priced = document.querySelector("[data-live-product]");
 if (priced) loadPrice(priced.dataset.liveProduct);
 
-// ── কেনার আগে ইমেইল ───────────────────────────
+// ── ইমেইল ঠিক আছে কি না (ডাউনলোডের পাতায় লাগে) ───────────────────────────
 const TYPO = {
   "gmail.com": /^(g[amil]{3,5}\.(com|con|cim|vom|comm|co|cm|om|in)|gmail|gmailcom|gmail\.c)$/,
   "yahoo.com": /^(yaho+\.(con|cim|vom|comm|cm|co)|yaho\.com|yahoo)$/,
@@ -147,79 +147,18 @@ export function cleanMail(v) {
   const ok = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(m);
   return { mail: ok ? m : "", fixed: ok && m !== before };
 }
-// ফেরত: ইমেইল, বা বন্ধ করলে null
-function askMail() {
-  return new Promise((done) => {
-    let old = "";
-    try { old = localStorage.getItem("sl_mail") || ""; } catch {}
-    const d = document.createElement("dialog");
-    d.setAttribute("aria-labelledby", "mailT");
-    d.innerHTML = `<style>
-      .mail-ask{border:0;border-radius:24px;padding:26px 22px 22px;width:min(420px,calc(100% - 32px));box-sizing:border-box;background:#fffdf8;color:#2a1a1d;font:500 18px/1.5 'Anek Bangla',sans-serif;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
-      .mail-ask::backdrop{background:rgba(42,26,29,.72)}
-      .mail-ask *{box-sizing:border-box}
-      .mail-ask h2{margin:0 36px 6px 0;font:700 25px/1.3 'Anek Bangla',sans-serif;color:#3e2228}
-      .mail-ask p{margin:0 0 16px;font-size:17px;color:#5d4d47}
-      .mail-ask label{display:block;font-weight:600;font-size:16px;margin-bottom:6px;color:#2a1a1d}
-      .mail-ask .n{display:flex;align-items:center;border:2px solid #178048;border-radius:14px;background:#fff;overflow:hidden}
-      .mail-ask input{flex:1;min-width:0;border:0;outline:0;background:none;font:600 19px/1.2 'Anek Bangla',sans-serif;padding:16px 14px;color:#2a1a1d}
-      .mail-ask .n:focus-within{box-shadow:0 0 0 3px rgba(23,128,72,.25)}
-      .mail-ask .e{margin:10px 0 0;background:#fbe9e6;color:#a52a23;border-radius:12px;padding:9px 14px;font-size:16px}
-      .mail-ask .go{width:100%;margin-top:16px;border:0;border-radius:14px;padding:17px;background:#b8322a;color:#fff;font:700 20px/1.2 'Anek Bangla',sans-serif;cursor:pointer}
-      .mail-ask .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:#6f5f58;cursor:pointer}
-      .mail-ask [hidden]{display:none}
-    </style>
-    <form novalidate>
-      <button type="button" class="x" aria-label="বন্ধ করো">×</button>
-      <h2 id="mailT">কোন ইমেইলে পাঠাব?</h2>
-      <p>পেমেন্ট হলেই এই ইমেইলে নিজে থেকে চলে যাবে।</p>
-      <label for="mailN">তোমার ইমেইল</label>
-      <div class="n"><input id="mailN" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="tomar.naam@gmail.com" aria-describedby="mailE"></div>
-      <p class="e" id="mailE" role="alert" hidden></p>
-      <button class="go">পেমেন্টে যাও →</button>
-    </form>`;
-    d.className = "mail-ask";
-    document.body.appendChild(d);
-    const input = d.querySelector("input"), err = d.querySelector(".e");
-    input.value = old;
-    input.oninput = () => (err.hidden = true);
-    let result = null;
-    d.querySelector(".x").onclick = () => d.close();
-    d.onclose = () => { d.remove(); done(result); };
-    d.querySelector("form").onsubmit = (e) => {
-      e.preventDefault();
-      const { mail, fixed } = cleanMail(input.value);
-      if (!mail || fixed) {
-        if (fixed) input.value = mail;
-        err.textContent = fixed ? "ঠিকানাটা এমন হবে কি? ঠিক থাকলে আবার চাপো, না হলে বদলে নাও।" : "ইমেইলটা মিলিয়ে নাও। এমন হবে: naam@gmail.com";
-        err.hidden = false; input.focus(); return;
-      }
-      result = mail;
-      try { localStorage.setItem("sl_mail", mail); } catch {}
-      d.close();
-    };
-    d.showModal();
-    input.focus();
-  });
-}
-
 // opt (কাজের অর্ডারে, যেমন barir-plan): { data: order-এর সঙ্গে পাঠানো তথ্য, description, prefill, page: পেমেন্টের পরের পাতা }
 // পেমেন্টের পপআপ খুললে true, না খুললে false ফেরত দেয়
 let busy = false;
 export async function buy(product, opt = {}) {
   if (busy) return true;
   busy = true;
-  let mail = "";
-  if (CONFIG.mailProducts.includes(product) && !opt.data && window.HTMLDialogElement) {
-    mail = await askMail();
-    if (!mail) { busy = false; return false; }
-  }
   say("পেমেন্ট খুলছে…", true);
   let order;
   try {
     let tz = "";
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
-    [order] = await Promise.all([shopCall("order", { product, tz, ...(mail ? { mail } : {}), ...opt.data }), loadCheckout()]);
+    [order] = await Promise.all([shopCall("order", { product, tz, ...opt.data }), loadCheckout()]);
   } catch {
     busy = false;
     say("পেমেন্ট এখন খোলা গেলো না। একটু পরে আবার চেষ্টা করুন।");
@@ -236,7 +175,7 @@ export async function buy(product, opt = {}) {
     currency: "INR",
     name: "sus.lessons",
     description: opt.description || `${order.name} · ডিজিটাল PDF বান্ডেল`,
-    ...(opt.prefill || mail ? { prefill: opt.prefill || { email: mail } } : {}),
+    ...(opt.prefill ? { prefill: opt.prefill } : {}),
     image: `${CONFIG.siteUrl}/assets/brand/avatar.jpg`,
     notes: { purpose: "shop", product },
     theme: { color: "#3e2228" },

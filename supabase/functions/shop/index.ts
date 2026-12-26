@@ -15,6 +15,8 @@
 //   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক; যতবার খুশি, downloads শুধু গোনা হয়)
 //   check    { token, file }                       → { ok, download }  (Cloudflare Worker sus-files জিজ্ঞেস করে: এই অর্ডারে এই ফাইল আছে কি না)
 //                                                    (`books` থাকলে { files: [{ n, name, url }], left }, ১ ঘণ্টার লিঙ্ক)
+//   mail     { token, to }                         → { ok }           (কেনা ফাইল ইমেইলে পাঠায়; শুধু MAIL_PRODUCTS, এক অর্ডারে MAIL_MAX বার)
+//   find     { utr }                               → { token }        (UPI-র ১২ সংখ্যার UTR, বা Razorpay-র pay_ নম্বর)
 //   recover  { payment_id, who }                   → { token }        (who = পেমেন্টের ইমেইল বা ফোন নম্বর)
 //   cpa_start { product, tz }                      → { claim }        (বাংলাদেশ: অফার দিয়ে আনলক, claim যায় locker-এর s1-এ)
 //   cpa_check { claim }                            → { token } | { pending } | { error }
@@ -92,6 +94,9 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
     download: "Egiye_Thakar_Khata.pdf",
   },
 };
+// কেনার পরে চাইলে ইমেইলে যায় (mail-send-এর ITEMS-এও থাকতে হবে)
+const MAIL_PRODUCTS = ["chhokka-36"];
+const MAIL_MAX = 5;
 const LINK_SECONDS = 600;
 const BOOK_LINK_SECONDS = 3600;   // কয়েকটা বই একে একে নামাতে সময় লাগে
 // ফাইল এখন Cloudflare R2-তে (bucket sus-products), Worker sus-files দিয়ে নামে: ডাউনলোডের কোনো খরচ নেই।
@@ -395,11 +400,12 @@ async function info(b: any) {
     }, 200] as const;
   }
   const left = 999;   // সীমা নেই
+  const can_mail = MAIL_PRODUCTS.includes(o.product);
   // ইমেইলে গেছে কি না (পুরো ঠিকানা নয়: su•••@gmail.com)
   const mail = o.mail_status ? { status: o.mail_status, to: String(o.mail_to || o.email).replace(/^(.{1,2})[^@]*/, "$1•••") } : null;
-  if (!prod.books) return [{ name: prod.name, left, mail }, 200] as const;
+  if (!prod.books) return [{ name: prod.name, left, mail, can_mail }, 200] as const;
   const picks = await orderPicks(o);
-  return [{ name: prod.name, left, mail, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })), bonus: prod.bonus?.name ?? "" }, 200] as const;
+  return [{ name: prod.name, left, mail, can_mail, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })), bonus: prod.bonus?.name ?? "" }, 200] as const;
 }
 
 async function link(b: any) {
@@ -408,7 +414,8 @@ async function link(b: any) {
   const prod = PRODUCTS[o.product];
   if (prod.addons) return [{ error: "no_file" }, 400] as const;
   const left = 999;   // সীমা নেই; পুরোনো পাতার জন্য সংখ্যাটা রাখা
-  const count = () => db(`orders?id=eq.${o.id}`, { method: "PATCH", body: JSON.stringify({ downloads: o.downloads + 1 }) });
+  // peek: পাতা খোলার সময় শুধু লিঙ্কটা আনা; ডাউনলোড চাপলে তবেই গোনা হয়
+  const count = async () => b.peek === true || await db(`orders?id=eq.${o.id}`, { method: "PATCH", body: JSON.stringify({ downloads: o.downloads + 1 }) });
   if (prod.books) {
     const files = await Promise.all((await orderPicks(o)).map(async (n) => {
       const bk = prod.books![n - 1];
@@ -460,6 +467,105 @@ async function recover(b: any) {
   return [{ token: o.token }, 200] as const;
 }
 
+// ── ডাউনলোড না হলে: ক্রেতা নিজে যে ইমেইল লেখে, সেখানে পাঠানো ───────────────────────────
+// কতবার পাঠানো হলো orders.details.mails-এ থাকে। mail_at মিলিয়ে লেখা হয়, তাই দু'বার চাপলেও একটাই যায়।
+async function mailMe(b: any) {
+  const o = await paidByToken(b);
+  if (!o || !MAIL_PRODUCTS.includes(o.product)) return [{ error: "not_found" }, 404] as const;
+  const to = str(b.to, 120).toLowerCase();
+  if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/.test(to)) return [{ error: "bad_mail" }, 400] as const;
+  const sent = Number(o.details?.mails) || 0;
+  if (sent >= MAIL_MAX) return [{ error: "mail_limit" }, 429] as const;
+  if (o.mail_at && Date.now() - Date.parse(o.mail_at) < 20000) return [{ error: "mail_wait" }, 429] as const;
+  const lock = o.mail_at ? `mail_at=eq.${encodeURIComponent(o.mail_at)}` : "mail_at=is.null";
+  const mine = await db(`orders?id=eq.${o.id}&${lock}`, {
+    method: "PATCH",
+    body: JSON.stringify({ mail_at: new Date().toISOString(), details: { ...(o.details ?? {}), mails: sent + 1 } }),
+  });
+  if (!mine?.length) return [{ error: "mail_wait" }, 429] as const;
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/mail-send`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-internal": SERVICE_KEY },
+    body: JSON.stringify({ action: "resend", order_id: o.order_id, to }),
+  }).catch(() => null);
+  if (!r?.ok) {
+    console.error("mail-send", r?.status, await r?.text().catch(() => ""));
+    return [{ error: "mail_failed" }, 502] as const;
+  }
+  return [{ ok: true }, 200] as const;
+}
+
+// ── ফাইল না পেলে: UTR দিয়ে কেনা খোঁজা ───────────────────────────
+// Razorpay-তে UTR দিয়ে সরাসরি খোঁজা যায় না, তাই ওই সময়ের পেমেন্টগুলো এনে acquirer_data.rrn মেলানো হয়।
+// UTR-এর প্রথম সংখ্যা বছরের শেষ অঙ্ক, পরের তিনটে বছরের কততম দিন (6360… = ২০২৬-এর ৩৬০তম দিন), তাই আগে সেই দিনটা দেখা হয়।
+type Pay = { id: string; ids: string[] };
+const pageMemo = new Map<string, { at: number; rows: Pay[] }>();
+async function payPage(from: number, to: number, skip: number): Promise<Pay[]> {
+  const key = `${from}-${to}-${skip}`;
+  const m = pageMemo.get(key);
+  if (m && Date.now() - m.at < 60000) return m.rows;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 600 * i));
+    const r = await rzp(`/payments?from=${from}&to=${to}&count=100&skip=${skip}`).catch(() => null);
+    if (!r?.ok) continue;
+    const rows = (r.body.items ?? []).map((p: any) => ({
+      id: p.id,
+      ids: [p.acquirer_data?.rrn, p.acquirer_data?.upi_transaction_id, p.acquirer_data?.bank_transaction_id].filter(Boolean).map((x) => String(x).toUpperCase()),
+    }));
+    if (pageMemo.size > 200) pageMemo.clear();
+    pageMemo.set(key, { at: Date.now(), rows });
+    return rows;
+  }
+  throw new Error("razorpay list unavailable");
+}
+async function scan(from: number, to: number, utr: string) {
+  for (let page = 0; page < 24; page += 4) {
+    const got = await Promise.all([0, 1, 2, 3].map((i) => payPage(from, to, (page + i) * 100)));
+    const hit = got.flat().find((p) => p.ids.includes(utr));
+    if (hit) return hit.id;
+    if (got.some((g) => g.length < 100)) return "";
+  }
+  return "";
+}
+async function payIdByUtr(utr: string) {
+  const DAY = 86400, now = Math.ceil(Date.now() / 60000) * 60;
+  const y = new Date().getUTCFullYear(), year = y - ((y % 10) - Number(utr[0]) + 10) % 10, day = Number(utr.slice(1, 4));
+  const start = Date.UTC(year, 0, day) / 1000 - 5.5 * 3600;
+  if (day >= 1 && day <= 366 && start < now && start > now - 200 * DAY) {
+    const id = await scan(start - 6 * 3600, Math.min(now, start + DAY + 6 * 3600), utr);
+    if (id) return id;
+  }
+  return await scan(now - 3 * DAY, now, utr);
+}
+
+// এক জায়গা থেকে বারবার আন্দাজে নম্বর বসানো আটকায়
+const misses = new Map<string, number[]>();
+async function find(b: any) {
+  const raw = str(b.utr, 60).replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[\s-]/g, "");
+  const isPay = /^pay_[A-Za-z0-9]{6,30}$/.test(raw);
+  if (/^T\d{15,}$/i.test(raw)) return [{ error: "phonepe_id" }, 400] as const;
+  if (!isPay && !/^\d{12}$/.test(raw)) return [{ error: "bad_utr" }, 400] as const;
+  const old = (misses.get(b.ip) ?? []).filter((t) => Date.now() - t < 6e5);
+  if (old.length >= 15) return [{ error: "too_many" }, 429] as const;
+  const miss = () => {
+    if (misses.size > 5000) misses.clear();
+    misses.set(b.ip, [...old, Date.now()]);
+    return [{ error: "utr_not_found" }, 404] as const;
+  };
+  const id = isPay ? raw : await payIdByUtr(raw);
+  if (!id) return miss();
+  const { ok, body: p } = await rzp(`/payments/${encodeURIComponent(id)}`);
+  if (!ok || !p.order_id) return miss();
+  const o = await findOrder("order_id", p.order_id);
+  // কাজের অর্ডারে (বাড়ির প্ল্যান) নাম-ঠিকানা থাকে, তাই ওটা শুধু নম্বর দিয়ে খোলে না
+  if (!o || !PRODUCTS[o.product] || PRODUCTS[o.product].addons) return miss();
+  if (p.status === "refunded" || o.status === "refunded") return [{ error: "refunded" }, 409] as const;
+  if (p.status === "failed") return [{ error: "pay_failed" }, 409] as const;
+  const r = await settle(o, id);
+  if (r.error) return [{ error: r.error }, 409] as const;
+  return [{ token: o.token }, 200] as const;
+}
+
 // ── বাংলাদেশ: CPA অফার দিয়ে আনলক ───────────────────────────
 // টাকা লাগে না, তাই Razorpay নেই; অর্ডারটা "created" থাকে যতক্ষণ না AdBlueMedia-র postback আসে।
 async function cpaStart(b: any) {
@@ -488,7 +594,7 @@ async function cpaCheck(b: any) {
 }
 
 const ACTIONS: Record<string, (b: any) => Promise<readonly [unknown, number]>> = {
-  price, order, verify, info, link, check, recover, cpa_start: cpaStart, cpa_check: cpaCheck,
+  price, order, verify, info, link, check, recover, mail: mailMe, find, cpa_start: cpaStart, cpa_check: cpaCheck,
 };
 
 Deno.serve(async (req) => {
@@ -510,6 +616,7 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   const fn = ACTIONS[String(b?.action)];
   if (!fn) return reply({ error: "unknown action" }, 400);
+  b.ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
   try {
     const [body, status] = await fn(b);
     return reply(body, status);

@@ -1,6 +1,7 @@
 // পেমেন্ট হলেই কেনা জিনিস ক্রেতার ইমেইলে পাঠায় (Resend দিয়ে)।
 // এই function-এ "Verify JWT" বন্ধ রাখতে হবে; নিচে তিন রকম ডাকের আলাদা আলাদা যাচাই আছে:
 //   ১. razorpay-webhook আর shop:  { order_id }, header x-internal = service role key
+//      shop, ক্রেতা নিজে ইমেইল লিখে চাইলে: { action: "resend", order_id, to }, একই header
 //   ২. admin → অর্ডার:            { action: "resend", order_id, to? }, admin-এর লগইন টোকেন
 //   ৩. Resend:                    email.delivered / bounced / failed / suppressed, svix-signature
 //
@@ -17,7 +18,7 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const FILES_BASE = "https://sus-files.sus-digitals.workers.dev";
 
 // শুধু এই তালিকার জিনিস ইমেইলে যায় (২৫ ডিসেম্বর ২০২৬: শুধু ৩৬-এ ছক্কা); বাকি সব প্রোডাক্ট আগের মতোই চলে।
-// নতুন কিছু জুড়লে assets/js/config.js-এর mailProducts-এও জোড়ো।
+// নতুন কিছু জুড়লে shop function-এর MAIL_PRODUCTS-এও জোড়ো।
 // pdf থাকলে ফাইলটা ইমেইলের সঙ্গে জোড়া যায়, সঙ্গে ডাউনলোডের বোতামও থাকে; বড় ফাইলে pdf দিও না, Gmail ফেরত দেয়।
 const ITEMS: Record<string, { name: string; pdf?: string; filename?: string }> = {
   "chhokka-36": { name: "৩৬-এ ছক্কা", pdf: "chhokka-36/Chhokka_36.pdf", filename: "Chhokka_36.pdf" },
@@ -147,7 +148,7 @@ Deno.serve(async (req) => {
 
     const b = JSON.parse(raw || "{}");
     const internal = !!SERVICE_KEY && same(req.headers.get("x-internal") ?? "", SERVICE_KEY);
-    const resend = !internal && b.action === "resend" && (await isAdmin(req.headers.get("authorization") ?? ""));
+    const resend = b.action === "resend" && (internal || (await isAdmin(req.headers.get("authorization") ?? "")));
     if (!internal && !resend) return reply({ error: "not allowed" }, 401);
     if (!API_KEY) return reply({ error: "ইমেইল পাঠানো এখনও চালু হয়নি (RESEND_API_KEY নেই)", off: true }, resend ? 409 : 200);
 
@@ -162,8 +163,13 @@ Deno.serve(async (req) => {
     // নিজে থেকে একবারই; admin "আবার পাঠাও" চাপলে যতবার খুশি
     const [o] = await patch(resend ? mine : `${mine}&mail_status=eq.`, change);
     if (!o) return resend ? reply({ error: "paid অর্ডার পাওয়া গেল না" }, 404) : reply({ skipped: true });
+    // পেমেন্টে ইমেইল দেয়নি: এটা ভুল নয়, ডাউনলোডের পাতায় চাইলে তখন পাঠানো হবে
+    if (!resend && !address(o.mail_to) && !address(o.email)) {
+      await patch(`order_id=eq.${encodeURIComponent(o.order_id)}`, { mail_status: "", mail_at: null });
+      return reply({ skipped: true });
+    }
     const r = await send(o);
-    return reply(r, r.ok || internal ? 200 : 502);
+    return reply(r, r.ok || !resend ? 200 : 502);
   } catch (e) {
     console.error(e);
     return reply({ error: "server" }, 500);

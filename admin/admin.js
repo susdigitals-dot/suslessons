@@ -1,10 +1,10 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202612261137";
-import { SEED } from "../assets/js/seed.js?v=202612261137";
-import { live, sb } from "../assets/js/data.js?v=202612261137";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612261137";
-import { COLORS, DEFAULT_BIO, cleanUrl } from "../assets/js/bio-links.js?v=202612261137";
-import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612261137";
+import { CONFIG } from "../assets/js/config.js?v=202612261153";
+import { SEED } from "../assets/js/seed.js?v=202612261153";
+import { live, sb } from "../assets/js/data.js?v=202612261153";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612261153";
+import { COLORS, DEFAULT_BIO, cleanUrl } from "../assets/js/bio-links.js?v=202612261153";
+import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612261153";
 
 const app = $("#app");
 let user = null;
@@ -858,7 +858,7 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
           ${o.details?.form ? `<details${o.status === "paid" ? " open" : ""}><summary><b>🏠 ${esc(o.details.form["নাম"])}</b> · <a href="${esc(wa(o.details.form.WhatsApp))}" target="_blank" rel="noopener">WhatsApp ${esc(o.details.form.WhatsApp)}</a></summary>
             ${plotSvg(o.details.form["জমির নকশা"])}
             <p>${Object.entries(o.details.form).filter(([k]) => !["নাম", "WhatsApp", "জমির নকশা"].includes(k)).map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join("<br>")}<br><b>অ্যাডঅন:</b> ${(o.details.addons || []).map((a) => `${esc(a.name)} (${price(a.price)})`).join(", ") || "নেয়নি"}</p>${o.status === "paid" ? `<p class="acts"><button class="btn btn-gold btn-sm" type="button" data-prompt="${o.id}">🤖 Claude-এর প্রম্পট কপি করো</button> <a href="/barir-plan-thanks?t=${esc(o.token)}" target="_blank" rel="noopener">🧾 ইনভয়েস দেখো</a></p>` : ""}</details>` : ""}
-          <p><small>${esc(o.payment_id || o.order_id)}${o.status === "paid" && !o.details ? ` · ডাউনলোড ${num(o.downloads)} বার` : ""}</small></p>
+          <p><small>${esc(o.payment_id || o.order_id)}${o.status === "paid" && !o.details?.form ? ` · ডাউনলোড ${num(o.downloads)} বার` : ""}</small></p>
         </div>`;
       }).join("") || `<p class="empty">${filter === "all" ? "এখনো কোনো অর্ডার নেই" : "এই তালিকায় কিছু নেই"}</p>`}
     </div>`;
