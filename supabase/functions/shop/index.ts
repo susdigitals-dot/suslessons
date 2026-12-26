@@ -497,13 +497,15 @@ async function mailMe(b: any) {
 
 // ── ফাইল না পেলে: UTR দিয়ে কেনা খোঁজা ───────────────────────────
 // Razorpay-তে UTR দিয়ে সরাসরি খোঁজা যায় না, তাই ওই সময়ের পেমেন্টগুলো এনে acquirer_data.rrn মেলানো হয়।
-// UTR-এর প্রথম সংখ্যা বছরের শেষ অঙ্ক, পরের তিনটে বছরের কততম দিন (6360… = ২০২৬-এর ৩৬০তম দিন), তাই আগে সেই দিনটা দেখা হয়।
+// অনেক UTR-এর প্রথম সংখ্যা বছরের শেষ অঙ্ক, পরের তিনটে বছরের কততম দিন (6360… = ২০২৬-এর ৩৬০তম দিন); মিললে আগে সেই দিনটা দেখা হয়।
+// সব ব্যাঙ্কে তারিখ থাকে না (6726…), তাই তারপর নতুন থেকে পুরোনোর দিকে ৩ দিন করে FIND_DAYS দিন।
+const FIND_DAYS = 15;
 type Pay = { id: string; ids: string[] };
 const pageMemo = new Map<string, { at: number; rows: Pay[] }>();
 async function payPage(from: number, to: number, skip: number): Promise<Pay[]> {
   const key = `${from}-${to}-${skip}`;
   const m = pageMemo.get(key);
-  if (m && Date.now() - m.at < 60000) return m.rows;
+  if (m && Date.now() - m.at < 300000) return m.rows;
   for (let i = 0; i < 3; i++) {
     if (i) await new Promise((r) => setTimeout(r, 600 * i));
     const r = await rzp(`/payments?from=${from}&to=${to}&count=100&skip=${skip}`).catch(() => null);
@@ -512,7 +514,7 @@ async function payPage(from: number, to: number, skip: number): Promise<Pay[]> {
       id: p.id,
       ids: [p.acquirer_data?.rrn, p.acquirer_data?.upi_transaction_id, p.acquirer_data?.bank_transaction_id].filter(Boolean).map((x) => String(x).toUpperCase()),
     }));
-    if (pageMemo.size > 200) pageMemo.clear();
+    if (pageMemo.size > 400) pageMemo.clear();
     pageMemo.set(key, { at: Date.now(), rows });
     return rows;
   }
@@ -529,13 +531,20 @@ async function scan(from: number, to: number, utr: string) {
 }
 async function payIdByUtr(utr: string) {
   const DAY = 86400, now = Math.ceil(Date.now() / 60000) * 60;
+  const midnight = Math.floor(now / DAY) * DAY;   // পুরোনো দিনের সীমা না নড়লে পাতাগুলো মনে রাখা যায়
   const y = new Date().getUTCFullYear(), year = y - ((y % 10) - Number(utr[0]) + 10) % 10, day = Number(utr.slice(1, 4));
   const start = Date.UTC(year, 0, day) / 1000 - 5.5 * 3600;
   if (day >= 1 && day <= 366 && start < now && start > now - 200 * DAY) {
     const id = await scan(start - 6 * 3600, Math.min(now, start + DAY + 6 * 3600), utr);
     if (id) return id;
   }
-  return await scan(now - 3 * DAY, now, utr);
+  const first = await scan(midnight - 2 * DAY, now, utr);
+  if (first) return first;
+  for (let d = 2; d < FIND_DAYS; d += 3) {
+    const id = await scan(midnight - (d + 3) * DAY, midnight - d * DAY, utr);
+    if (id) return id;
+  }
+  return "";
 }
 
 // এক জায়গা থেকে বারবার আন্দাজে নম্বর বসানো আটকায়
