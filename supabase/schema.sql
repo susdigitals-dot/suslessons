@@ -259,6 +259,13 @@ alter table public.orders add column if not exists error text not null default '
 alter table public.orders add column if not exists failed_at timestamptz;
 alter table public.orders add column if not exists tz text not null default '';   -- কেনার লোকের টাইমজোন (দেশ বোঝার জন্য)
 alter table public.orders add column if not exists details jsonb;   -- বাড়ির প্ল্যান: { form: {প্রশ্ন: উত্তর}, addons: [{name, price}] }
+-- পেমেন্টের পর ইমেইলে নিজে থেকে পাঠানো (mail-send function)। SQL Editor-এ একবার চালাও (আবার চালালেও ক্ষতি নেই)।
+alter table public.orders add column if not exists mail_to text not null default '';       -- ক্রেতার দেওয়া ইমেইল
+alter table public.orders add column if not exists mail_status text not null default '';   -- '' / sending / sent / delivered / failed
+alter table public.orders add column if not exists mail_id text not null default '';       -- Resend-এর email id
+alter table public.orders add column if not exists mail_error text not null default '';
+alter table public.orders add column if not exists mail_at timestamptz;
+create index if not exists orders_mail_id_idx on public.orders (mail_id) where mail_id <> '';
 create index if not exists orders_time_idx on public.orders (created_at desc);
 create index if not exists orders_payment_idx on public.orders (payment_id);
 alter table public.orders enable row level security;

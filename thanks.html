@@ -135,13 +135,13 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     const saved = () => { try { return JSON.parse(localStorage.getItem("sl_purchases") || "[]"); } catch { return []; } };
 
-    // লোকাল টেস্ট: localhost-এ ?demo=1 দিলে নকল কেনা দেখায়, ?ua=ig|fb|ios দিলে Instagram/Facebook ভান করে (আসল সাইটে কিছুই বদলায় না)
+    // লোকাল টেস্ট: localhost-এ ?demo=1 দিলে নকল কেনা দেখায় (?demo=one&mst=sent: ইমেইলে গেছে), ?ua=ig|fb|ios দিলে Instagram/Facebook ভান করে (আসল সাইটে কিছুই বদলায় না)
     const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     const DEMO = LOCAL && q.get("demo");
     const shopCall = DEMO ? async (action) => {
       await new Promise((r) => setTimeout(r, 400));
       const books = ["ছাত্রের বই", "চাকুরিজীবীর বই", "ক্ষুদ্র ব্যবসায়ীর বই", "দোকানদারের বই", "শ্রমিকের বই", "গৃহবধূর বই", "একা থাকে যারা, তাদের বই", "বয়স্কদের বই"].map((name, i) => ({ n: i + 1, name }));
-      if (DEMO === "one") return action === "info" ? { name: "দুজনের খাতা" } : { url: q.get("files") || "assets/brand/avatar.jpg" };
+      if (DEMO === "one") return action === "info" ? { name: q.get("mst") ? "৩৬-এ ছক্কা" : "দুজনের খাতা", mail: q.get("mst") ? { status: q.get("mst"), to: "su•••@gmail.com" } : null } : { url: q.get("files") || "assets/brand/avatar.jpg" };
       if (action === "info") return { name: "টাকার খাতা", total: 8, books, bonus: "এগিয়ে থাকার খাতা" };
       if (action === "link") return { files: [...books, { n: 0, name: "এগিয়ে থাকার খাতা" }].map((b) => ({ ...b, url: q.get("files") || "assets/brand/avatar.jpg" })) };
       throw Object.assign(new Error("not_found"), { code: "not_found" });
@@ -287,6 +287,27 @@
       "দুজনের খাতা": "https://drive.google.com/file/d/1_rfDjkTeOkWu1psOWZ0jSGBXr3v8Xv6h/view?usp=sharing",
     };
 
+    // ── ইমেইলে নিজে থেকে গেছে কি না (mail-send function); পাঠানো চলতে থাকলে কয়েকবার দেখে নেয় ──
+    // যায়নি বা পুরোনো অর্ডার: কিছু লেখে না, নিচের "WhatsApp-এ পাঠাবো?" বোতামটা থাকে
+    async function watchMail(token, mail) {
+      const box = document.getElementById("mailState");
+      for (let i = 0; i < 12; i++) {
+        const sent = mail && ["sent", "delivered"].includes(mail.status);
+        if (sent) {
+          box.innerHTML = `<div class="wabox"><h2>✓ ইমেইলে পাঠানো হয়েছে</h2><p style="margin:0"><b>${esc(mail.to)}</b> খুলে দেখো। Inbox-এ না পেলে <b>Spam</b> আর <b>Promotions</b> দেখো।</p></div>`;
+          if (mail.status !== "sent") return;
+        } else if (mail?.status === "sending") {
+          box.innerHTML = `<div class="wabox"><h2>ইমেইলে পাঠাচ্ছি…</h2><p style="margin:0"><b>${esc(mail.to)}</b></p></div>`;
+        } else {
+          box.innerHTML = "";
+          if (mail || i > 2) return;
+        }
+        await new Promise((r) => setTimeout(r, 4000));
+        try { mail = (await shopCall("info", { token })).mail; } catch {}
+      }
+      if (mail?.status === "sending") box.innerHTML = "";
+    }
+
     // ── “Download-এর জন্য Ready” → Step 1 (Facebook/Instagram থেকে বেরোনো) → Step 2 (সব ফাইল) ──
     function showReady(token, info) {
       // মেসেজে কেনার লিঙ্ক থাকে, তাই আমরা দেখেই বুঝি কোন অর্ডার আর ফাইলটা পাঠাতে পারি
@@ -303,6 +324,7 @@
           <h1>আপনার ${esc(info.name)} Download-এর জন্য Ready</h1>
           <p class="muted" style="margin:0">পেমেন্ট সফল হয়েছে ✓</p>
         </div>
+        <div id="mailState"></div>
         <h2 class="how">কীভাবে Download করবেন?</h2>`;
 
       // Drive-এর ফাইল: কোনো Step নেই, Facebook / Instagram-এর ভেতরেও সোজা বোতাম
@@ -321,7 +343,14 @@
       // Facebook / Instagram-এর ভেতরে: শুধু Step 1। বাইরের ব্রাউজারে খুললে তবেই Step 2।
       if (IN_APP) {
         const dots = IS_IOS ? "⋯" : "⋮";
-        app.innerHTML = head + `
+        // Android: এক চাপেই Chrome-এ একই পাতা (Chrome না থাকলে বা অ্যাপ আটকালে নিচের Step 1 রইল)
+        const chrome = `intent://${location.host}${location.pathname}?t=${token}#Intent;scheme=https;package=com.android.chrome;end`;
+        app.innerHTML = head + (IS_ANDROID || fakeUA === "ig" ? `
+          <div class="step" style="text-align:center">
+            <p>${APP === "এই অ্যাপ" ? "এই অ্যাপের" : APP + "-এর"} ভেতরে ফাইল নামে না। Chrome-এ খুললেই নামবে।</p>
+            <a class="btn big" id="toChrome" href="${esc(chrome)}">Chrome-এ খুলে ডাউনলোড করো ↓</a>
+          </div>
+          <p class="or">Chrome না খুললে এইভাবে করো</p>` : "") + `
           <div class="step">
             <span class="tag">STEP 1</span>
             <p>ওপরে <b>ডান দিকের কোণে</b> তিনটে ডট <span class="k">${dots}</span> আছে। ওই <b>থ্রি ডটে ক্লিক করুন</b>।</p>
@@ -342,6 +371,7 @@
           </div>${waBox}
           <p class="help">থ্রি ডটে ওই লেখা নেই? <button class="link" id="cp" style="display:inline;margin:0">লিঙ্ক Copy করুন</button>, তারপর Chrome খুলে ওপরে Paste করুন।</p>`;
         copyBtn(document.getElementById("cp"), location.href);
+        watchMail(token, info.mail);
         return;
       }
 
@@ -362,6 +392,7 @@
             <p>Play Store থেকে ফ্রি <b>Google Drive</b> বা <b>Adobe Acrobat Reader</b> নামান, তারপর ফাইলে চাপ দিন।</p></details>
         </div>`;
 
+      watchMail(token, info.mail);
       const box = document.getElementById("files");
       const errBox = document.getElementById("dlErr");
       let got = 0, files = null;

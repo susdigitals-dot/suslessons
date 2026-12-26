@@ -44,6 +44,18 @@ One-time setup:
 
 New product: add it to `PRODUCTS` in the `shop` function, upload its file under `products/`, and use `data-buy="<slug>"` on its page.
 
+## Email delivery after payment (`mail-send` function, Resend)
+Buyer types an email (popup in `assets/js/shop.js`, only for the products in `mailProducts` in `assets/js/config.js`, today just `chhokka-36`; common typos like gmial.com are corrected and shown back) → `orders.mail_to` → once paid, both `razorpay-webhook` and `shop` call `mail-send`, which sends exactly once. The page does not have to stay open. No email typed → the one Razorpay has. ৩৬-এ ছক্কা goes as an attached PDF plus a button. The user's decision (25 Dec 2026): email is for ৩৬-এ ছক্কা only; every other product keeps working as before (`ITEMS` in `mail-send` decides). Status is in `orders.mail_status`; admin → অর্ডার shows it, with an "ইমেইল যায়নি" filter and a resend button. Without `RESEND_API_KEY` nothing is sent and selling works as before. Resend free plan: 100 emails a day, 3,000 a month; above that sends fail and show in admin. Status 25 Dec 2026: steps 1 to 5 done; step 6: the webhook is enabled but every call gets 401, so the secret in Razorpay and `RAZORPAY_WEBHOOK_SECRET` must be set to the same value; step 7: PDF, `shop` and page live since 26 Dec 2026, one real purchase still to be tested.
+
+Go live, in this order:
+1. Resend: add domain `mail.suslessons.in`, copy its DNS records into Hostinger (DNS of suslessons.in), wait for "Verified". Make an API key with sending access only.
+2. Supabase SQL Editor: run `supabase/mail_send.sql`.
+3. Deploy `mail-send` (Verify JWT **off**), then `shop`, then `razorpay-webhook`.
+4. Resend webhook → `https://lfvkfogsbdtrngjohlhl.supabase.co/functions/v1/mail-send`, events `email.delivered`, `email.bounced`, `email.failed`, `email.suppressed`.
+5. Supabase secrets: `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` (`whsec_…` from step 4); optional `MAIL_FROM`, `MAIL_REPLY_TO`.
+6. Check Razorpay → Webhooks is active with `payment.captured`. Say in `privacy.html` that the email is used to deliver the purchase.
+7. ৩৬-এ ছক্কা: upload its PDF to R2 as `chhokka-36/Chhokka_36.pdf`, deploy `shop`, publish the page, then buy it once for real and check inbox / spam / promotions before promoting it.
+
 ## Selling the house-plan service (`barir-plan.html` → `barir-plan-form.html`)
 
 `barir-plan.html` is the short landing page; its buttons open `barir-plan-form.html` (`assets/js/barir-form.js`), which asks one question per screen (rooms, plot: `assets/js/plot.js`, surroundings, add-ons, contact, total) → `shop` function (`"barir-plan"` in `PRODUCTS`: price by number of floors (`tiers`) + chosen add-ons, priced on the server) → Razorpay → `barir-plan-thanks.html`. The answers are stored in `orders.details` and shown in admin → অর্ডার. Nothing is downloaded: the drawing is sent by hand on WhatsApp.

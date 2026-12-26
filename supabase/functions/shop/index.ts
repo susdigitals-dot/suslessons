@@ -8,7 +8,8 @@
 //   price    { product }                           → { price, full, early, left, sold, recent }
 //                                                    (পাতায় এখনকার দাম; sold = মোট বিক্রি, recent = শেষ কয়েকটা বিক্রি
 //                                                     শুধু কতো মিনিট আগে আর কোন দেশ — নাম/ফোন/ইমেইল কখনো যায় না)
-//   order    { product, tz, addons?, details? }    → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
+//   order    { product, tz, mail?, addons?, details? }  (mail = যে ইমেইলে জিনিসটা যাবে)
+//                                                    → { order_id, amount, key, name }   (tz = ব্রাউজারের টাইমজোন, দেশ বোঝার জন্য)
 //   verify   { order_id, payment_id, signature }   → { token }        (Razorpay popup-এর handler থেকে)
 //   info     { token }                             → { name, left }
 //   link     { token }                             → { url, left }    (১০ মিনিটের লিঙ্ক; যতবার খুশি, downloads শুধু গোনা হয়)
@@ -76,6 +77,12 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
     price: 20,
     file: "dujoner-khata/Dujoner_Khata.pdf",
     download: "Dujoner_Khata.pdf",
+  },
+  "chhokka-36": {
+    name: "৩৬-এ ছক্কা",
+    price: 36,
+    file: "chhokka-36/Chhokka_36.pdf",
+    download: "Chhokka_36.pdf",
   },
   "egiye-thaka": {
     name: "এগিয়ে থাকার খাতা",
@@ -149,6 +156,16 @@ const newToken = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) =
 const digits = (s: string) => String(s ?? "").replace(/\D/g, "").slice(-10);
 const str = (v: unknown, max = 100) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+// ইমেইলে পাঠানো (mail-send function): উত্তর দেওয়ার পরে পেছনে চলে, ব্যর্থ হলেও বিক্রি আটকায় না
+function sendMail(orderId: string) {
+  const job = fetch(`${SUPABASE_URL}/functions/v1/mail-send`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-internal": SERVICE_KEY },
+    body: JSON.stringify({ order_id: orderId }),
+  }).then(async (r) => { if (!r.ok) console.error("mail-send", r.status, await r.text()); }).catch((e) => console.error("mail-send", e));
+  (globalThis as any).EdgeRuntime?.waitUntil(job);
+}
+
 // Razorpay থেকে পেমেন্ট এনে মেলায়; authorized থাকলে capture করে; ঠিক থাকলে অর্ডার paid করে
 async function settle(order: any, paymentId: string) {
   let { ok, body: p } = await rzp(`/payments/${encodeURIComponent(paymentId)}`);
@@ -175,6 +192,7 @@ async function settle(order: any, paymentId: string) {
         paid_at: new Date().toISOString(),
       }),
     });
+    sendMail(order.order_id);   // webhook-ও ডাকে; যেটা আগে পৌঁছয় সেটাই পাঠায়, দু'বার যায় না
   }
   return { payment: p };
 }
@@ -332,11 +350,12 @@ async function order(b: any) {
   if (!ok) return [{ error: o?.error?.description ?? "order_failed" }, 502] as const;
   const row = { order_id: o.id, product: slug, amount, token: newToken(), ...(details ? { details } : {}) };
   const tz = str(b.tz, 60);
+  const mail = /^[^\s@<>",;]+@[^\s@<>",;]+\.[a-z]{2,}$/i.test(str(b.mail, 120)) ? str(b.mail, 120).toLowerCase() : "";
   try {
-    await db("orders", { method: "POST", body: JSON.stringify(tz ? { ...row, tz } : row) });
+    await db("orders", { method: "POST", body: JSON.stringify({ ...row, ...(tz ? { tz } : {}), ...(mail ? { mail_to: mail } : {}) }) });
   } catch (e) {
-    // schema.sql এখনো Run না হলে tz ঘর নেই — tz ছাড়াই রাখো, বিক্রি যেন না আটকায়
-    if (!tz) throw e;
+    // schema.sql এখনো Run না হলে tz/mail_to ঘর নেই — ওগুলো ছাড়াই রাখো, বিক্রি যেন না আটকায়
+    if (!tz && !mail) throw e;
     await db("orders", { method: "POST", body: JSON.stringify(row) });
   }
   return [{ order_id: o.id, amount: o.amount, key: KEY_ID, name: prod.name }, 200] as const;
@@ -376,9 +395,11 @@ async function info(b: any) {
     }, 200] as const;
   }
   const left = 999;   // সীমা নেই
-  if (!prod.books) return [{ name: prod.name, left }, 200] as const;
+  // ইমেইলে গেছে কি না (পুরো ঠিকানা নয়: su•••@gmail.com)
+  const mail = o.mail_status ? { status: o.mail_status, to: String(o.mail_to || o.email).replace(/^(.{1,2})[^@]*/, "$1•••") } : null;
+  if (!prod.books) return [{ name: prod.name, left, mail }, 200] as const;
   const picks = await orderPicks(o);
-  return [{ name: prod.name, left, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })), bonus: prod.bonus?.name ?? "" }, 200] as const;
+  return [{ name: prod.name, left, mail, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })), bonus: prod.bonus?.name ?? "" }, 200] as const;
 }
 
 async function link(b: any) {

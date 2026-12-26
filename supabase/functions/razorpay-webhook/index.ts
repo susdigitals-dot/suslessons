@@ -29,6 +29,16 @@ async function patchOrders(filter: string, body: Record<string, unknown>) {
   if (!res.ok) throw new Error("db error: " + (await res.text()));
 }
 
+// ইমেইলে পাঠানো (mail-send function): উত্তর দেওয়ার পরে পেছনে চলে, ব্যর্থ হলেও বিক্রি আটকায় না
+function sendMail(orderId: string) {
+  const job = fetch(`${SUPABASE_URL}/functions/v1/mail-send`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-internal": SERVICE_KEY },
+    body: JSON.stringify({ order_id: orderId }),
+  }).then(async (r) => { if (!r.ok) console.error("mail-send", r.status, await r.text()); }).catch((e) => console.error("mail-send", e));
+  (globalThis as any).EdgeRuntime?.waitUntil(job);
+}
+
 // সময় ফাঁস না করে তুলনা
 function same(a: string, b: string) {
   if (a.length !== b.length) return false;
@@ -72,6 +82,7 @@ Deno.serve(async (req) => {
         contact: p.contact ?? "",
         paid_at: new Date().toISOString(),
       });
+      sendMail(p.order_id);
     } else {
       // আগের চেষ্টা ব্যর্থ, পরেরটা সফল হতে পারে — তাই শুধু এখনো paid/refunded না হলে।
       // কে চেষ্টা করেছিল (ইমেইল/ফোন) আর কেন হলো না, সেটাও রাখো — admin → অর্ডার-এ দেখা যায়

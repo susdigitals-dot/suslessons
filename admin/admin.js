@@ -1,10 +1,10 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202612241122";
-import { SEED } from "../assets/js/seed.js?v=202612241122";
-import { live, sb } from "../assets/js/data.js?v=202612241122";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612241122";
-import { COLORS, DEFAULT_BIO, cleanUrl } from "../assets/js/bio-links.js?v=202612241122";
-import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612241122";
+import { CONFIG } from "../assets/js/config.js?v=202612261137";
+import { SEED } from "../assets/js/seed.js?v=202612261137";
+import { live, sb } from "../assets/js/data.js?v=202612261137";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612261137";
+import { COLORS, DEFAULT_BIO, cleanUrl } from "../assets/js/bio-links.js?v=202612261137";
+import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612261137";
 
 const app = $("#app");
 let user = null;
@@ -730,6 +730,17 @@ const ORDER_STATUS = {
   created: ["পেন্ডিং", "off"],
   refunded: ["টাকা ফেরত", "off"],
 };
+// ইমেইলে নিজে থেকে পাঠানো (mail-send function → orders.mail_status)
+const MAIL_STATUS = {
+  sending: ["ইমেইল: পাঠাচ্ছে", "off"],
+  sent: ["ইমেইল: পাঠানো হয়েছে", "off"],
+  delivered: ["ইমেইল: পৌঁছেছে ✓", "on"],
+  failed: ["ইমেইল: যায়নি", "fail"],
+};
+const MAIL_PRODUCTS = ["chhokka-36"];
+// ১০ মিনিটেও "পাঠাচ্ছে"-তে আটকে থাকলে সেটাও যায়নি ধরো
+const mailFailed = (o) => o.status === "paid" && MAIL_PRODUCTS.includes(o.product) && (o.mail_status === "failed" || (o.mail_status === "sending" && Date.now() - Date.parse(o.mail_at) > 6e5));
+
 // বাড়ির প্ল্যানের অর্ডারে কাস্টমারের আঁকা জমি ("জমির নকশা": ফুটে কোণগুলো)
 function plotSvg(text) {
   const P = fromText(text);
@@ -797,7 +808,7 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
   const paid = data.filter((o) => o.status === "paid" && !String(o.method || "").startsWith("cpa"));
   const unlocked = data.filter((o) => o.status === "paid" && String(o.method || "").startsWith("cpa")).length;
   const total = paid.reduce((n, o) => n + o.amount, 0);
-  const shown = filter === "all" ? data : data.filter((o) => o.status === filter);
+  const shown = filter === "all" ? data : filter === "mailfail" ? data.filter(mailFailed) : data.filter((o) => o.status === filter);
   // কোন দেশ থেকে কতজন কেনার চেষ্টা করেছে (সব অর্ডার) আর কতজন কিনেছে
   const tries = {};
   data.forEach((o) => {
@@ -807,7 +818,7 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
     if (o.status === "paid") tries[c][1]++;
   });
   const wa = (c) => `https://wa.me/${String(c).replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}`;
-  const tabs = [["all", "সব", data.length], ["paid", "কিনেছে", count("paid")], ["failed", "ব্যর্থ", count("failed")], ["created", "পেন্ডিং", count("created")], ["refunded", "টাকা ফেরত", count("refunded")]];
+  const tabs = [["all", "সব", data.length], ["paid", "কিনেছে", count("paid")], ["failed", "ব্যর্থ", count("failed")], ["created", "পেন্ডিং", count("created")], ["refunded", "টাকা ফেরত", count("refunded")], ["mailfail", "ইমেইল যায়নি", data.filter(mailFailed).length]];
   main().innerHTML = `
     <div class="top">
       <h1>অর্ডার</h1>
@@ -838,8 +849,11 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
             ${o.method ? `<span>${esc(o.method)}</span>` : ""}
             ${o.email ? `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : ""}
             ${o.contact ? `<a href="${esc(wa(o.contact))}" target="_blank" rel="noopener">${esc(o.contact)}</a>` : ""}
+            ${o.status === "paid" && o.mail_status ? `<span class="status ${mailFailed(o) ? "fail" : MAIL_STATUS[o.mail_status]?.[1] || "off"}">${esc(mailFailed(o) ? MAIL_STATUS.failed[0] : MAIL_STATUS[o.mail_status]?.[0] || o.mail_status)}</span>` : ""}
             <small>${when(o.paid_at || o.failed_at || o.created_at)}</small>
           </div>
+          ${o.status === "paid" && o.mail_error ? `<p class="err">ইমেইল: ${esc(o.mail_error)}</p>` : ""}
+          ${o.status === "paid" && MAIL_PRODUCTS.includes(o.product) && !String(o.method || "").startsWith("cpa") ? `<p><button class="btn btn-sm ${mailFailed(o) ? "" : "btn-ghost"}" data-mail="${o.id}">${o.mail_status ? "ইমেইল আবার পাঠাও" : "ইমেইলে পাঠাও"}</button></p>` : ""}
           ${o.error ? (o.status === "failed" ? `<p class="err">কারণ: ${esc(o.error)}</p>` : `<p>${esc(o.error)}</p>`) : ""}
           ${o.details?.form ? `<details${o.status === "paid" ? " open" : ""}><summary><b>🏠 ${esc(o.details.form["নাম"])}</b> · <a href="${esc(wa(o.details.form.WhatsApp))}" target="_blank" rel="noopener">WhatsApp ${esc(o.details.form.WhatsApp)}</a></summary>
             ${plotSvg(o.details.form["জমির নকশা"])}
@@ -852,6 +866,16 @@ async function ordersList(filter = sessionStorage.getItem("orders-filter") || "a
     const o = data.find((x) => String(x.id) === b.dataset.prompt), t = claudePrompt(o);
     try { await navigator.clipboard.writeText(t); b.textContent = "✓ কপি হয়েছে, Claude-এ পেস্ট করো"; }
     catch { const a = Object.assign(document.createElement("textarea"), { value: t, rows: 12 }); a.style.width = "100%"; b.after(a); a.select(); b.textContent = "নিচের লেখাটা কপি করো"; }
+  }));
+  $$("[data-mail]").forEach((b) => (b.onclick = async () => {
+    const o = data.find((x) => String(x.id) === b.dataset.mail);
+    const to = prompt("কোন ইমেইলে পাঠাব?", o.mail_to || o.email || "");
+    if (!to) return;
+    b.disabled = true; b.textContent = "পাঠাচ্ছি…";
+    const { error } = await sb.functions.invoke("mail-send", { body: { action: "resend", order_id: o.order_id, to } });
+    const why = error ? (await error.context?.json?.().catch(() => null))?.error || error.message : "";
+    toast(error ? `গেল না: ${why}` : "ইমেইলে পাঠানো হয়েছে");
+    ordersList(filter);
   }));
   $$("[data-of]").forEach((b) => (b.onclick = () => {
     sessionStorage.setItem("orders-filter", b.dataset.of);
