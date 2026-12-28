@@ -464,6 +464,7 @@ urls = [
     ("/barir-plan", "", "monthly", "0.7"),
     ("/dujoner-khata", "", "monthly", "0.7"),
     ("/chhokka-36", "", "monthly", "0.7"),
+    ("/takar-hatekhori", "", "monthly", "0.7"),
     ("/about.html", "", "monthly", "0.5"),
     ("/contact.html", "", "yearly", "0.3"),
     ("/privacy.html", "", "yearly", "0.2"),
