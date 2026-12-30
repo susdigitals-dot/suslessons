@@ -118,7 +118,7 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
   },
 };
 // কেনার পরে চাইলে ইমেইলে যায় (mail-send-এর ITEMS-এও থাকতে হবে)
-const MAIL_PRODUCTS = ["chhokka-36"];
+const MAIL_PRODUCTS = ["chhokka-36", "takar-khata"];
 const MAIL_MAX = 5;
 const LINK_SECONDS = 600;
 const BOOK_LINK_SECONDS = 3600;   // কয়েকটা বই একে একে নামাতে সময় লাগে

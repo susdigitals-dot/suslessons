@@ -737,7 +737,7 @@ const MAIL_STATUS = {
   delivered: ["ইমেইল: পৌঁছেছে ✓", "on"],
   failed: ["ইমেইল: যায়নি", "fail"],
 };
-const MAIL_PRODUCTS = ["chhokka-36"];
+const MAIL_PRODUCTS = ["chhokka-36", "takar-khata"];
 // ১০ মিনিটেও "পাঠাচ্ছে"-তে আটকে থাকলে সেটাও যায়নি ধরো
 const mailFailed = (o) => o.status === "paid" && MAIL_PRODUCTS.includes(o.product) && (o.mail_status === "failed" || (o.mail_status === "sending" && Date.now() - Date.parse(o.mail_at) > 6e5));
 

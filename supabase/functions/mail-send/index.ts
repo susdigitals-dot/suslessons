@@ -17,11 +17,12 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const FILES_BASE = "https://sus-files.sus-digitals.workers.dev";
 
-// শুধু এই তালিকার জিনিস ইমেইলে যায় (২৫ ডিসেম্বর ২০২৬: শুধু ৩৬-এ ছক্কা); বাকি সব প্রোডাক্ট আগের মতোই চলে।
-// নতুন কিছু জুড়লে shop function-এর MAIL_PRODUCTS-এও জোড়ো।
+// শুধু এই তালিকার জিনিস ইমেইলে যায় (৩৬-এ ছক্কা, আর ৩০ ডিসেম্বর ২০২৬ থেকে টাকার খাতা); বাকি সব প্রোডাক্ট আগের মতোই চলে।
+// নতুন কিছু জুড়লে shop function আর admin.js-এর MAIL_PRODUCTS-এও জোড়ো।
 // pdf থাকলে ফাইলটা ইমেইলের সঙ্গে জোড়া যায়, সঙ্গে ডাউনলোডের বোতামও থাকে; বড় ফাইলে pdf দিও না, Gmail ফেরত দেয়।
 const ITEMS: Record<string, { name: string; pdf?: string; filename?: string }> = {
   "chhokka-36": { name: "৩৬-এ ছক্কা", pdf: "chhokka-36/Chhokka_36.pdf", filename: "Chhokka_36.pdf" },
+  "takar-khata": { name: "টাকার খাতা" },   // ৯টা PDF, একসঙ্গে ৩০ MB-র বেশি: জোড়া যায় না, শুধু ডাউনলোডের বোতাম
 };
 
 async function db(path: string, init: RequestInit = {}) {
