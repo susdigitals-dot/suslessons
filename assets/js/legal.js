@@ -1,7 +1,7 @@
 // আইনি পাতা (Privacy, Terms, Refund, Disclosure) — লেখা HTML-এ, ব্যবসার তথ্য সেটিংস থেকে
-import { getSettings } from "./data.js?v=202612311130";
-import "./track.js?v=202612311130";
-import { chrome, fillBiz } from "./ui.js?v=202612311130";
+import { getSettings } from "./data.js?v=202612311149";
+import "./track.js?v=202612311149";
+import { chrome, fillBiz } from "./ui.js?v=202612311149";
 
 const settings = await getSettings();
 chrome(settings);

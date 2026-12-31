@@ -134,7 +134,7 @@
   <footer><a href="contact.html">যোগাযোগ</a><a href="refund.html">Refund</a></footer>
 
   <script type="module">
-    import { shopCall as realShopCall, rememberToken, cleanMail } from "./assets/js/shop.js?v=202612311130";
+    import { shopCall as realShopCall, rememberToken, cleanMail } from "./assets/js/shop.js?v=202612311149";
 
     const app = document.getElementById("app");
     const q = new URLSearchParams(location.search);
@@ -274,6 +274,13 @@
         finally { delete el.dataset.busy; }
       });
     }
+    // offer.js থেকে ?dl=1 নিয়ে এলে প্রথম ফাইলটা নিজে থেকেই নামতে শুরু করে (পাতা রিফ্রেশ করলে আবার নয়)
+    function autoStart(el) {
+      if (q.get("dl") !== "1") return;
+      q.delete("dl");
+      history.replaceState(null, "", `${location.pathname}?${q}`);
+      el.querySelector("a.dl").click();
+    }
     function setUrl(a, url) { a.href = url; a.dataset.url = url; }
     async function chunked(el, url) {
       const alt = el.querySelector(".alt");
@@ -352,7 +359,7 @@
       const head = `
         <div class="card" style="text-align:center">
           <div class="ok" style="margin:0 auto 10px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F6F66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
-          <h1>${FOUND ? "তোমার কেনাটা পেয়ে গেছি" : "তোমার পেমেন্ট সফল হয়েছে"}</h1>
+          <h1>${info.free ? "ডাউনলোড খুলে গেছে" : FOUND ? "তোমার কেনাটা পেয়ে গেছি" : "তোমার পেমেন্ট সফল হয়েছে"}</h1>
           <p class="muted" style="margin:0">এবার <b>${name}</b> ফোনে নামিয়ে নাও।</p>
         </div>
         <div id="mailState"></div>`;
@@ -422,7 +429,7 @@
           <div id="dlErr"></div>
           <div class="started" id="started" hidden><b>ডাউনলোড শুরু হয়েছে।</b> শেষ হলে ফোনের ওপরের নোটিফিকেশনে দেখাবে। ফাইলটা থাকবে ${WHERE}-এ। ${info.name === "থালার হিসেব" ? "ZIP-এ চাপ দিয়ে Extract করো।" : "চাপ দিলেই খুলবে।"}</div>
           ${drive ? `<p class="hint">বোতামে কাজ না হলে <a href="${esc(drive)}" target="_blank" rel="noopener" style="color:var(--maroon);font-weight:700">Google Drive থেকে নাও</a>।</p>` : ""}
-          <button class="no" id="noDl">ডাউনলোড করতে পারছি না</button>
+          ${info.free ? "" : `<button class="no" id="noDl">ডাউনলোড করতে পারছি না</button>`}
         </div>${info.name === "কৌটো ভরা সংসার" ? KOUTO : ""}${help}`;
       wireHelp(token, info);
 
@@ -435,7 +442,7 @@
         box.innerHTML = `<div class="file one"><b>${name}</b><a href="#" class="dl">ডাউনলোড করো ↓</a></div>`;
         const el = box.querySelector(".file");
         wire(el, token, async () => (await links()).url, showErr);
-        links().then((r) => r.url && setUrl(el.querySelector("a.dl"), r.url)).catch(() => {});
+        links().then((r) => { if (r.url) { setUrl(el.querySelector("a.dl"), r.url); autoStart(el); } }).catch(() => {});
         return;
       }
       const rows = [...info.books, ...(info.bonus ? [{ n: 0, name: info.bonus }] : [])];
@@ -444,11 +451,16 @@
       const els = [...box.children];
       const urlOf = (r, n) => r.files.find((f) => f.n === n).url;
       els.forEach((el, i) => wire(el, token, async () => urlOf(await links(), rows[i].n), showErr));
-      links().then((r) => els.forEach((el, i) => setUrl(el.querySelector("a.dl"), urlOf(r, rows[i].n)))).catch(() => {});
+      links().then((r) => { els.forEach((el, i) => setUrl(el.querySelector("a.dl"), urlOf(r, rows[i].n))); autoStart(els[0]); }).catch(() => {});
     }
 
     // "ডাউনলোড করতে পারছি না" → ইমেইল → "ইমেইল পাইনি" → WhatsApp
     function wireHelp(token, info) {
+      if (info.free) {   // অফার করে পাওয়া (ভারতের বাইরে): নিজে নিজেই নামে, WhatsApp বা ইমেইল নেই
+        for (const id of ["noDl", "mailBox", "waBox"]) document.getElementById(id)?.remove();
+        document.getElementById("helpWa").parentElement.hidden = true;
+        return;
+      }
       const $ = (id) => document.getElementById(id);
       const open = (el) => { el.hidden = false; el.scrollIntoView({ behavior: "smooth", block: "center" }); };
       const first = info.can_mail ? $("mailBox") : $("waBox");

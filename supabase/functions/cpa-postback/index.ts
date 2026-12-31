@@ -54,9 +54,20 @@ Deno.serve(async (req) => {
 
   // আমাদের অর্ডার না হলে (অন্য locker-এর লিড) চুপচাপ ok — নইলে AdBlueMedia বারবার পাঠাবে
   if (!/^cpa_[0-9a-f]{24}$/.test(claim)) return text("ignored");
-  const rows = await db(`orders?order_id=eq.${claim}&select=id,status&limit=1`);
+  const rows = await db(`orders?order_id=eq.${claim}&select=id,status,method,error,payment_id&limit=1`);
   const o = rows?.[0];
   if (!o) return text("no order");
+  // offer.js-এর পথ ("cpa self"): দুটো অফার, দেশ অনেক; এখানে শুধু লেখা থাকে কোনটা হয়েছে, খোলে shop → cpa_open
+  if (o.method === "cpa self") {
+    const id = `lead_${lead}`;
+    if (!lead || String(o.payment_id || "").split(" ").includes(id)) return text("ok");
+    const one = `${offer.replace(/ \+ /g, " ") || "offer"} $${(cents / 100).toFixed(2)}`;
+    await db(`orders?id=eq.${o.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ payment_id: `${o.payment_id || ""} ${id}`.trim().slice(0, 120), error: (o.error ? `${o.error} + ${one}` : `অফার: ${one}`).slice(0, 300) }),
+    });
+    return text("ok");
+  }
   if (o.status === "paid") return text("ok"); // একই লিড দু'বার এলে
 
   const method = `cpa $${(cents / 100).toFixed(2)}`.slice(0, 40);

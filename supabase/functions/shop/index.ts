@@ -21,6 +21,9 @@
 //   cpa_start { product, tz }                      → { claim }        (বাংলাদেশ: অফার দিয়ে আনলক, claim যায় locker-এর s1-এ)
 //   cpa_check { claim }                            → { token } | { pending } | { error }
 //                                                    (অফার শেষ হলে cpa-postback function অর্ডারটা paid করে)
+//   cpa_start { product, tz, self: true }          → { claim, left }  (assets/js/offer.js: ভারতের বাইরে, অফার → ১৫ মিনিট → স্ক্রিনশট)
+//   cpa_state { claim }                            → { left, done }   (কতো সেকেন্ড বাকি, কোন অফারের postback এসেছে)
+//   cpa_open  { claim }                            → { token }        (১৫ মিনিট না হলে { error: "wait" })
 
 // early: শুরুর কম দাম, শুধু প্রথম `slots` জন পাবে (`since`-এর পর থেকে গোনা, ওই দামে paid অর্ডার)।
 // slots ভরে গেলেই order() নিজে থেকে পুরো দাম (price) নেয়; পাতাও price action থেকে সেটাই দেখায়।
@@ -434,12 +437,13 @@ async function info(b: any) {
     }, 200] as const;
   }
   const left = 999;   // সীমা নেই
-  const can_mail = MAIL_PRODUCTS.includes(o.product);
+  const free = o.method === SELF;   // অফার করে পেয়েছে, টাকা দেয়নি
+  const can_mail = !free && MAIL_PRODUCTS.includes(o.product);
   // ইমেইলে গেছে কি না (পুরো ঠিকানা নয়: su•••@gmail.com)
   const mail = o.mail_status ? { status: o.mail_status, to: String(o.mail_to || o.email).replace(/^(.{1,2})[^@]*/, "$1•••") } : null;
-  if (!prod.books) return [{ name: prod.name, left, mail, can_mail }, 200] as const;
+  if (!prod.books) return [{ name: prod.name, left, mail, can_mail, free }, 200] as const;
   const picks = await orderPicks(o);
-  return [{ name: prod.name, left, mail, can_mail, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })), bonus: prod.bonus?.name ?? "" }, 200] as const;
+  return [{ name: prod.name, left, mail, can_mail, free, total: prod.books.length, books: picks.map((n) => ({ n, name: prod.books![n - 1].name })), bonus: prod.bonus?.name ?? "" }, 200] as const;
 }
 
 async function link(b: any) {
@@ -615,15 +619,47 @@ async function cpaStart(b: any) {
   const slug = str(b.product, 40) || "thalar-hisab";
   if (!PRODUCTS[slug] || PRODUCTS[slug].addons) return [{ error: "unknown_product" }, 400] as const;
   const claim = "cpa_" + newToken().slice(0, 24);
-  const row = { order_id: claim, product: slug, amount: 0, token: newToken(), method: "cpa" };
   const tz = str(b.tz, 60);
+  const self = b.self === true;
+  if (self && (!SELF_PRODUCTS.includes(slug) || !tz || /^Asia\/(Kolkata|Calcutta)$/.test(tz))) return [{ error: "cpa_country" }, 409] as const;
+  const row = { order_id: claim, product: slug, amount: 0, token: newToken(), method: self ? SELF : "cpa" };
   try {
     await db("orders", { method: "POST", body: JSON.stringify(tz ? { ...row, tz } : row) });
   } catch (e) {
     if (!tz) throw e;
     await db("orders", { method: "POST", body: JSON.stringify(row) });
   }
-  return [{ claim }, 200] as const;
+  return [self ? { claim, left: SELF_WAIT } : { claim }, 200] as const;
+}
+
+// ── ভারতের বাইরে: অফার → ১৫ মিনিট → স্ক্রিনশট (ব্রাউজারেই থাকে) → ডাউনলোড ──
+// এখানে postback শুধু লিখে রাখে (admin-এ দেখা যায়), খোলে সময় পেরোলে।
+const SELF = "cpa self";
+const SELF_WAIT = 15 * 60;
+const SELF_PRODUCTS = ["takar-khata", "dujoner-khata", "kouto-bhora-songsar"];
+async function selfOrder(b: any) {
+  const claim = str(b.claim, 40);
+  const o = /^cpa_[0-9a-f]{24}$/.test(claim) ? await findOrder("order_id", claim) : null;
+  return o && o.method === SELF ? o : null;
+}
+const selfLeft = (o: any) => Math.max(0, Math.ceil(SELF_WAIT - (Date.now() - Date.parse(o.created_at)) / 1000));
+
+async function cpaState(b: any) {
+  const o = await selfOrder(b);
+  if (!o) return [{ error: "not_found" }, 404] as const;
+  const done = String(o.error || "").replace(/^অফার: /, "").split(" + ").map((x) => x.replace(/ \$[\d.]+$/, "")).filter(Boolean);
+  return [{ left: selfLeft(o), done }, 200] as const;
+}
+
+async function cpaOpen(b: any) {
+  const o = await selfOrder(b);
+  if (!o) return [{ error: "not_found" }, 404] as const;
+  if (o.status !== "paid") {
+    if (o.status !== "created") return [{ error: "not_found" }, 404] as const;
+    if (selfLeft(o) > 0) return [{ error: "wait", left: selfLeft(o) }, 409] as const;
+    await db(`orders?id=eq.${o.id}`, { method: "PATCH", body: JSON.stringify({ status: "paid", paid_at: new Date().toISOString() }) });
+  }
+  return [{ token: o.token }, 200] as const;
 }
 
 async function cpaCheck(b: any) {
@@ -637,7 +673,7 @@ async function cpaCheck(b: any) {
 }
 
 const ACTIONS: Record<string, (b: any) => Promise<readonly [unknown, number]>> = {
-  price, order, verify, info, link, check, recover, mail: mailMe, find, cpa_start: cpaStart, cpa_check: cpaCheck,
+  price, order, verify, info, link, check, recover, mail: mailMe, find, cpa_start: cpaStart, cpa_check: cpaCheck, cpa_state: cpaState, cpa_open: cpaOpen,
 };
 
 Deno.serve(async (req) => {

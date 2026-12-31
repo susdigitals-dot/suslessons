@@ -83,3 +83,10 @@ Paid PDFs/ZIP are served from the R2 bucket `sus-products` by the Worker `sus-fi
 `thanks.html` flow (26 Dec 2026): step 1 = open in Chrome/Safari (inside Instagram/Facebook no download button is shown), step 2 = download, then "ডাউনলোড করতে পারছি না" → email (only products in `MAIL_PRODUCTS` of `shop` and `ITEMS` of `mail-send`; `shop` action `mail`, at most 5 per order), then step 3 = WhatsApp. The buyer is never asked for an email before paying. The button is a plain link to the Worker, so the phone's own downloader does the work; "অন্যভাবে নামাও" fetches the file in 512 KB pieces with resume (needs the CORS headers in the Worker). Deploy order: Worker, `mail-send`, `shop`, then push the site.
 
 Lost file: `thanks.html?find=<product>` (linked from the sales pages) asks for the 12-digit UTR. `shop` action `find` lists Razorpay payments around that day (digits 2-4 of a UTR are the day of the year) and matches `acquirer_data.rrn`. PhonePe's own "T..." id cannot be matched. House-plan orders are never opened this way because they hold personal details.
+
+## ভারতের বাইরের ভিজিটর: অফার → ১৫ মিনিট → স্ক্রিনশট → ডাউনলোড (৩১ ডিসেম্বর ২০২৬)
+
+- পাতা: `takar-khata`, `dujoner-khata`, `kouto-bhora-songsar`। কোড `assets/js/offer.js` (অফারের তালিকা `OFFERS`); সার্ভার `shop` → `cpa_start` (`self: true`), `cpa_state`, `cpa_open`; ১৫ মিনিট সার্ভার গোনে।
+- বাংলাদেশে ২টো অফার (Diamond Tap + Lucky Scanner), বাকি ১৩টা দেশে শুধু Lucky Scanner (Diamond Tap ওখানে চলে না)। তালিকার বাইরের দেশ "দুঃখিত" দেখে।
+- স্ক্রিনশট কোথাও যায় না, কেউ দেখে না। অফার সত্যি হয়েছে কি না বোঝা যায় admin-এ অর্ডারের লেখায় (AdBlueMedia postback → `cpa-postback`)।
+- নতুন পাতা জুড়তে: `#offer` ব্লক + `SELF_PRODUCTS`-এ slug।
