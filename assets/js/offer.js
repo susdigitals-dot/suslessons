@@ -2,7 +2,7 @@
 // পাতায় থাকে: <div class="of" id="offer" data-id="takar-khata" data-name="টাকার খাতা"></div>, আর <html>-এ class "geo-of" + data-cc="BD"
 // ১৫ মিনিট গোনে সার্ভার (shop function: cpa_start / cpa_state / cpa_open), তাই পাতা বন্ধ করলে বা ঘড়ি বদলালে কিছু হয় না।
 // স্ক্রিনশট কোথাও পাঠানো হয় না, ব্রাউজারেই থাকে। অফার সত্যি শেষ হলে AdBlueMedia-র postback আসে, পাতায় "খবর এসেছে" দেখায়।
-import { shopCall, rememberToken } from "./shop.js?v=202612311149";
+import { shopCall, rememberToken } from "./shop.js?v=202612311204";
 
 const LINK = (o, claim, cc) => `https://hop.hoprly.com/a?p=o0J7HFH2uk6UN1e&o=${o}&s1=${claim}&s2=${cc}`;
 // cc: শুধু এই দেশগুলোয় চলে (না থাকলে পাতার সব ১৪টা দেশে)
