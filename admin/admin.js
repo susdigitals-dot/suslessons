@@ -1,10 +1,10 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202612311231";
-import { SEED } from "../assets/js/seed.js?v=202612311231";
-import { live, sb } from "../assets/js/data.js?v=202612311231";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612311231";
-import { COLORS, DEFAULT_BIO, cleanUrl } from "../assets/js/bio-links.js?v=202612311231";
-import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612311231";
+import { CONFIG } from "../assets/js/config.js?v=202612311244";
+import { SEED } from "../assets/js/seed.js?v=202612311244";
+import { live, sb } from "../assets/js/data.js?v=202612311244";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612311244";
+import { COLORS, DEFAULT_BIO, cleanUrl } from "../assets/js/bio-links.js?v=202612311244";
+import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612311244";
 
 const app = $("#app");
 let user = null;
@@ -917,7 +917,7 @@ async function donationsList() {
 // (সারি না থাকলে ফাংশনের কোডে লেখা দাম চলে — নিচের now সেটার সঙ্গে মেলানো)। first = প্রথমবার ফর্মে যা বসানো থাকে।
 const PRICE_PRODUCTS = {
   "thalar-hisab": { name: "থালার হিসেব", now: { full: 349, early: 179, slots: 1, since: "2026-12-08T16:14:00Z" } },
-  "takar-khata": { name: "টাকার খাতা", now: { full: 179, early: 0, slots: 0 }, first: { full: 349, early: 179, slots: "" } },
+  "takar-khata": { name: "টাকার খাতা", now: { full: 179, early: 0, slots: 0 }, first: { full: 349, early: 179, slots: 1 } },
 };
 let priceProduct = "thalar-hisab";
 async function priceForm() {
@@ -946,7 +946,7 @@ async function priceForm() {
       <p style="margin:0">${offerOn
         ? `অফার: ${price(v.early)}-এ ${num(v.slots)} জন। গোনা শুরু ${esc(showWhen(new Date(v.since).toISOString()))} থেকে — এর মধ্যে ${num(sold)} জন কিনেছে, <b>বাকি ${num(left)} জন</b>। ${left ? `তারপর দাম ${price(v.full)}।` : "অফার শেষ, পুরো দাম চলছে।"}`
         : "কোনো অফার চালু নেই, পুরো দাম চলছে।"}</p>
-      ${data ? "" : `<small style="color:var(--muted)">এখনো এখান থেকে সেভ করা হয়নি — ফাংশনের কোডের দাম চলছে।${prod.first ? " নিচে অফার সাজানো আছে: কতজন পাবে লিখে সেভ করলেই চালু হবে।" : ""}</small>`}
+      ${data ? "" : `<small style="color:var(--muted)">এখনো এখান থেকে সেভ করা হয়নি — ফাংশনের কোডের দাম চলছে।${prod.first ? " নিচে অফার সাজানো আছে, সেভ করলেই চালু হবে।" : ""}</small>`}
     </div>
     <form class="form" id="f">
       <label class="field"><span>পুরো দাম (₹)</span><input type="number" name="full" min="1" step="1" required value="${esc(form.full)}"></label>
@@ -955,7 +955,7 @@ async function priceForm() {
       <label class="check"><input type="checkbox" name="on" ${Number(form.early) > 0 ? "checked" : ""}> অফার চালু রাখো</label>
       <div class="grid2">
         <label class="field"><span>অফারের দাম (₹)</span><input type="number" name="early" min="1" step="1" value="${esc(form.early || 179)}"></label>
-        <label class="field"><span>কতজন পাবে</span><input type="number" name="slots" min="1" step="1" value="${esc(form.slots === "" ? "" : form.slots || 1)}"></label>
+        <label class="field"><span>কতজন পাবে</span><input type="number" name="slots" min="1" step="1" value="${esc(form.slots || 1)}"></label>
       </div>
       <label class="field"><span>কবে থেকে গোনা (এর পরের বিক্রিগুলো গোনা হয়)</span><input type="datetime-local" name="since" value="${esc(localInput(new Date(v.since).toISOString()))}"></label>
       <label class="check"><input type="checkbox" name="restart"> এখন থেকে নতুন করে গোনো (আগের বিক্রি ধরবে না)</label>
