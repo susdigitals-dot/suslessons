@@ -134,7 +134,7 @@
   <footer><a href="contact.html">যোগাযোগ</a><a href="refund.html">Refund</a></footer>
 
   <script type="module">
-    import { shopCall as realShopCall, rememberToken, cleanMail } from "./assets/js/shop.js?v=202612281239";
+    import { shopCall as realShopCall, rememberToken, cleanMail } from "./assets/js/shop.js?v=202612311130";
 
     const app = document.getElementById("app");
     const q = new URLSearchParams(location.search);
@@ -335,6 +335,15 @@
     const WA_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M9 8.6c0 3.4 2.9 6.3 6.3 6.3l.9-1.7-2-1.1-.9.9c-1-.4-1.9-1.3-2.3-2.3l.9-.9-1.1-2z" fill="#fff" stroke="none"/></svg>`;
     const FOUND = q.get("found") === "1";   // UTR দিয়ে খুঁজে এসেছে: সব উপায় আগে থেকেই খোলা
 
+    // কৌটো ভরা সংসার: PDF-এর সঙ্গে ফোনের ক্যালকুলেটর
+    const KOUTO = `
+        <div class="step">
+          <h2>ফোনের ক্যালকুলেটর</h2>
+          <p>খুলে ফোনের পাতায় রেখে দাও, তারপর অ্যাপের মতো চলবে।</p>
+          <a class="btn" href="/kouto-hisab/" target="_blank" rel="noopener">কৌটোর হিসেব খোলো</a>
+          <ol style="margin-top:16px">${IS_IOS ? "<li>Safari-র নিচে <b>শেয়ার</b> বোতাম চাপো।</li><li><b>Add to Home Screen</b> চাপো।</li>" : "<li>Chrome-এর ওপরে তিনটে ডট <span class=\"k\">⋮</span> চাপো।</li><li><b>Add to Home screen</b> চাপো।</li>"}</ol>
+        </div>`;
+
     // ── ধাপ ১: বাইরের ব্রাউজারে খোলা → ধাপ ২: ডাউনলোড (না হলে ইমেইল) → ধাপ ৩: WhatsApp ──
     // Instagram / Facebook-এর ভেতরে থাকলে ডাউনলোডের বোতাম দেখায় না; ওখানে ফাইল নামে না।
     // একই লিঙ্ক Chrome / Safari-তে খুললে পাতা নিজে বোঝে, আর ধাপ ২ দেখায়।
@@ -414,7 +423,7 @@
           <div class="started" id="started" hidden><b>ডাউনলোড শুরু হয়েছে।</b> শেষ হলে ফোনের ওপরের নোটিফিকেশনে দেখাবে। ফাইলটা থাকবে ${WHERE}-এ। ${info.name === "থালার হিসেব" ? "ZIP-এ চাপ দিয়ে Extract করো।" : "চাপ দিলেই খুলবে।"}</div>
           ${drive ? `<p class="hint">বোতামে কাজ না হলে <a href="${esc(drive)}" target="_blank" rel="noopener" style="color:var(--maroon);font-weight:700">Google Drive থেকে নাও</a>।</p>` : ""}
           <button class="no" id="noDl">ডাউনলোড করতে পারছি না</button>
-        </div>${help}`;
+        </div>${info.name === "কৌটো ভরা সংসার" ? KOUTO : ""}${help}`;
       wireHelp(token, info);
 
       const box = document.getElementById("files");
@@ -496,7 +505,7 @@
     }
 
     // ── ফাইল পাইনি: UTR নম্বর দিয়ে খোঁজা, না হলে পেমেন্টের স্ক্রিনশট WhatsApp-এ ──
-    const NAMES = { "takar-hatekhori": "টাকার হাতেখড়ি", "chhokka-36": "৩৬-এ ছক্কা", "dujoner-khata": "দুজনের খাতা", "takar-khata": "টাকার খাতা", "thalar-hisab": "থালার হিসেব" };
+    const NAMES = { "kouto-bhora-songsar": "কৌটো ভরা সংসার", "takar-hatekhori": "টাকার হাতেখড়ি", "chhokka-36": "৩৬-এ ছক্কা", "dujoner-khata": "দুজনের খাতা", "takar-khata": "টাকার খাতা", "thalar-hisab": "থালার হিসেব" };
     function showRecover(lead = "") {
       const list = saved(), what = NAMES[q.get("find")] || "";
       app.innerHTML = `<div class="card">

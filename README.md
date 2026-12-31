@@ -14,6 +14,8 @@ A static site (GitHub Pages) with Supabase as the database and admin backend.
 | `bio.html` (served as `/bio`) | Link-in-bio page for Instagram/Facebook. Links and their order come from admin → Bio লিংক (`settings` row `bio`); until something is saved there, the defaults in `assets/js/bio-links.js` show |
 | `dujoner-khata.html` (served as `/dujoner-khata`) | Landing page for দুজনের খাতা (₹20 PDF), **generated** by `C:/shesh_line_template/products/biyer_age/site/make.py`; product `dujoner-khata` in the `shop` function, file `dujoner-khata/Dujoner_Khata.pdf` in R2 |
 | `takar-hatekhori.html` (served as `/takar-hatekhori`) | Landing page for টাকার হাতেখড়ি (₹179, 14 PDFs: 7 colour + 7 B/W), **generated** by `C:/shesh_line_template/products/hatekhori/site/make.py --live`; product `takar-hatekhori` in the `shop` function, files `takar-hatekhori/*.pdf` in R2 |
+| `kouto-bhora-songsar.html` (served as `/kouto-bhora-songsar`) | Landing page for কৌটো ভরা সংসার (₹20, colour + B/W PDF + phone calculator), **generated** by `C:/shesh_line_template/products/kouto/site/make.py --live`; product `kouto-bhora-songsar` in the `shop` function, files `kouto-bhora-songsar/*.pdf` in R2 |
+| `kouto-hisab/` | The phone calculator for buyers of কৌটো ভরা সংসার (`noindex`, works offline), built by `products/kouto/calc.py`; its button is on `thanks.html` |
 | `contact.html` | Contact details + form (messages land in admin → মেসেজ) |
 | `privacy.html`, `terms.html`, `refund.html`, `disclosure.html` | Legal pages; business name/email/address come from admin → সেটিংস |
 | `admin/` | Admin panel for adding/editing stories, slides, books and settings |

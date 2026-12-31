@@ -109,6 +109,17 @@ const PRODUCTS: Record<string, { name: string; price: number; early?: Early; fil
       { name: "১৮ বছরের আমাকে চিঠি (সাদাকালো)", file: "takar-hatekhori/6_Athero_Bochorer_Amake_Chithi_Sada_Kalo.pdf" },
     ],
   },
+  // PDF দুটো R2-তে; সঙ্গে ফোনের ক্যালকুলেটর /kouto-hisab/ (বোতামটা thanks.html-এ)। products/kouto
+  "kouto-bhora-songsar": {
+    name: "কৌটো ভরা সংসার",
+    price: 20,
+    file: "",
+    download: "",
+    books: [
+      { name: "কৌটো ভরা সংসার (রঙিন)", file: "kouto-bhora-songsar/Kouto_Bhora_Songsar.pdf" },
+      { name: "কৌটো ভরা সংসার (সাদাকালো)", file: "kouto-bhora-songsar/Kouto_Bhora_Songsar_Sada_Kalo.pdf" },
+    ],
+  },
   "egiye-thaka": {
     name: "এগিয়ে থাকার খাতা",
     price: 179,
