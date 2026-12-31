@@ -1,6 +1,6 @@
-import { getSettings, sendMessage } from "./data.js?v=202612311204";
-import "./track.js?v=202612311204";
-import { $, esc, chrome, contactWays, toast } from "./ui.js?v=202612311204";
+import { getSettings, sendMessage } from "./data.js?v=202612311231";
+import "./track.js?v=202612311231";
+import { $, esc, chrome, contactWays, toast } from "./ui.js?v=202612311231";
 
 const settings = await getSettings();
 chrome(settings);

@@ -1,10 +1,10 @@
 // sus.lessons admin — গল্প, স্লাইড গল্প, বই আর সেটিংস লেখার জায়গা
-import { CONFIG } from "../assets/js/config.js?v=202612311204";
-import { SEED } from "../assets/js/seed.js?v=202612311204";
-import { live, sb } from "../assets/js/data.js?v=202612311204";
-import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612311204";
-import { COLORS, DEFAULT_BIO, cleanUrl } from "../assets/js/bio-links.js?v=202612311204";
-import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612311204";
+import { CONFIG } from "../assets/js/config.js?v=202612311231";
+import { SEED } from "../assets/js/seed.js?v=202612311231";
+import { live, sb } from "../assets/js/data.js?v=202612311231";
+import { $, $$, esc, avatar, wordmark, toast, KINDS, price } from "../assets/js/ui.js?v=202612311231";
+import { COLORS, DEFAULT_BIO, cleanUrl } from "../assets/js/bio-links.js?v=202612311231";
+import { fit, fromText, plotParts, px, LET, NORTH, area, sides, sideDir } from "../assets/js/plot.js?v=202612311231";
 
 const app = $("#app");
 let user = null;
@@ -912,49 +912,57 @@ async function donationsList() {
 }
 
 // ── সেটিংস ───────────────────────────
-// ── দাম: থালার হিসেবের পুরো দাম আর "প্রথম N জন কম দামে" অফার ───────────────────────────
+// ── দাম: থালার হিসেব আর টাকার খাতার পুরো দাম আর "প্রথম N জন কম দামে" অফার ───────────────────────────
 // settings টেবিলের "price:<slug>" সারিতে থাকে; supabase/functions/shop সেখান থেকেই দাম নেয়
-// (সারি না থাকলে ফাংশনের কোডে লেখা দাম চলে — নিচের PRICE_DEFAULT সেটার সঙ্গে মেলানো)।
-const PRICE_PRODUCT = "thalar-hisab";
-const PRICE_DEFAULT = { full: 349, early: 179, slots: 1, since: "2026-12-08T16:14:00Z" };
+// (সারি না থাকলে ফাংশনের কোডে লেখা দাম চলে — নিচের now সেটার সঙ্গে মেলানো)। first = প্রথমবার ফর্মে যা বসানো থাকে।
+const PRICE_PRODUCTS = {
+  "thalar-hisab": { name: "থালার হিসেব", now: { full: 349, early: 179, slots: 1, since: "2026-12-08T16:14:00Z" } },
+  "takar-khata": { name: "টাকার খাতা", now: { full: 179, early: 0, slots: 0 }, first: { full: 349, early: 179, slots: "" } },
+};
+let priceProduct = "thalar-hisab";
 async function priceForm() {
+  const slug = priceProduct, prod = PRICE_PRODUCTS[slug];
   main().innerHTML = `<div class="skeleton"></div>`;
-  const key = "price:" + PRICE_PRODUCT;
+  const key = "price:" + slug;
   const { data, error } = await sb.from("settings").select("value").eq("key", key).maybeSingle();
   if (error) return fail(error, true);
-  const v = { ...PRICE_DEFAULT, ...(data?.value || {}) };
+  if (slug !== priceProduct) return;   // এর মধ্যে অন্যটায় চাপ পড়েছে
+  const v = { since: new Date().toISOString(), ...prod.now, ...(data?.value || {}) };
+  const form = data ? v : { ...v, ...prod.first };
   const offerOn = Number(v.early) > 0 && Number(v.slots) > 0;
   let sold = 0;
   if (offerOn) {
     const r = await sb.from("orders").select("id", { count: "exact", head: true })
-      .eq("product", PRICE_PRODUCT).eq("status", "paid").eq("amount", Number(v.early)).gte("paid_at", new Date(v.since).toISOString());
+      .eq("product", slug).eq("status", "paid").eq("amount", Number(v.early)).gte("paid_at", new Date(v.since).toISOString());
+    if (slug !== priceProduct) return;
     sold = r.count || 0;
   }
   const left = offerOn ? Math.max(0, v.slots - sold) : 0;
   const now = offerOn && left > 0 ? v.early : v.full;
   main().innerHTML = `
-    <div class="top"><h1>দাম · থালার হিসেব</h1><div class="acts"><button class="btn btn-ghost btn-sm" id="reload">↻ রিফ্রেশ</button></div></div>
+    <div class="top"><h1>দাম · ${prod.name}</h1><div class="acts">${Object.entries(PRICE_PRODUCTS).map(([k, p]) => `<button class="btn btn-sm ${k === slug ? "btn-maroon" : "btn-ghost"}" data-price-of="${k}" aria-pressed="${k === slug}">${p.name}</button>`).join("")}<button class="btn btn-ghost btn-sm" id="reload">↻ রিফ্রেশ</button></div></div>
     <div class="panel">
       <h2>এখন সাইটে দাম: ${price(now)}</h2>
       <p style="margin:0">${offerOn
         ? `অফার: ${price(v.early)}-এ ${num(v.slots)} জন। গোনা শুরু ${esc(showWhen(new Date(v.since).toISOString()))} থেকে — এর মধ্যে ${num(sold)} জন কিনেছে, <b>বাকি ${num(left)} জন</b>। ${left ? `তারপর দাম ${price(v.full)}।` : "অফার শেষ, পুরো দাম চলছে।"}`
         : "কোনো অফার চালু নেই, পুরো দাম চলছে।"}</p>
-      ${data ? "" : `<small style="color:var(--muted)">এখনো এখান থেকে সেভ করা হয়নি — ফাংশনের কোডের দাম চলছে।</small>`}
+      ${data ? "" : `<small style="color:var(--muted)">এখনো এখান থেকে সেভ করা হয়নি — ফাংশনের কোডের দাম চলছে।${prod.first ? " নিচে অফার সাজানো আছে: কতজন পাবে লিখে সেভ করলেই চালু হবে।" : ""}</small>`}
     </div>
     <form class="form" id="f">
-      <label class="field"><span>পুরো দাম (₹)</span><input type="number" name="full" min="1" step="1" required value="${esc(v.full)}"></label>
+      <label class="field"><span>পুরো দাম (₹)</span><input type="number" name="full" min="1" step="1" required value="${esc(form.full)}"></label>
       <h2 style="font-size:1.4rem;margin-top:10px">🎟️ প্রথম কয়েকজন কম দামে</h2>
       <small style="color:var(--muted)">যতজন বলবে, ততজন কেনার পর দাম নিজে থেকেই পুরো দামে চলে যাবে। পাতায় দেখায় "আর মাত্র N জন পাবেন"।</small>
-      <label class="check"><input type="checkbox" name="on" ${offerOn ? "checked" : ""}> অফার চালু রাখো</label>
+      <label class="check"><input type="checkbox" name="on" ${Number(form.early) > 0 ? "checked" : ""}> অফার চালু রাখো</label>
       <div class="grid2">
-        <label class="field"><span>অফারের দাম (₹)</span><input type="number" name="early" min="1" step="1" value="${esc(v.early || 179)}"></label>
-        <label class="field"><span>কতজন পাবে</span><input type="number" name="slots" min="1" step="1" value="${esc(v.slots || 1)}"></label>
+        <label class="field"><span>অফারের দাম (₹)</span><input type="number" name="early" min="1" step="1" value="${esc(form.early || 179)}"></label>
+        <label class="field"><span>কতজন পাবে</span><input type="number" name="slots" min="1" step="1" value="${esc(form.slots === "" ? "" : form.slots || 1)}"></label>
       </div>
       <label class="field"><span>কবে থেকে গোনা (এর পরের বিক্রিগুলো গোনা হয়)</span><input type="datetime-local" name="since" value="${esc(localInput(new Date(v.since).toISOString()))}"></label>
       <label class="check"><input type="checkbox" name="restart"> এখন থেকে নতুন করে গোনো (আগের বিক্রি ধরবে না)</label>
       <div class="savebar"><button class="btn btn-maroon" type="submit">💾 সেভ করো</button></div>
     </form>`;
   $("#reload").onclick = () => priceForm();
+  $$("[data-price-of]").forEach((b) => (b.onclick = () => { priceProduct = b.dataset.priceOf; priceForm(); }));
   const f = $("#f");
   f.onsubmit = async (e) => {
     e.preventDefault();
@@ -970,7 +978,7 @@ async function priceForm() {
     const value = x.on
       ? { full, early, slots, since: since.toISOString() }
       : { full, early: 0, slots: 0, since: (isNaN(since) ? new Date() : since).toISOString() };
-    const { error } = await sb.from("settings").upsert({ key: "price:" + PRICE_PRODUCT, value });
+    const { error } = await sb.from("settings").upsert({ key, value });
     if (error) return fail(error);
     toast("দাম সেভ হয়েছে ✓ সাইটে সঙ্গে সঙ্গে চালু");
     priceForm();

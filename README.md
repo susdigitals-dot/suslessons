@@ -77,6 +77,8 @@ gives each story a random time (2 a day: one 08:00–15:00, one 15:00–22:00 IS
 
 Before each push, run `python tools/bump.py`. It stamps a new `?v=` on every CSS/JS link and import, so visitors get the new files right away instead of a cached copy (GitHub Pages lets browsers cache for 10 minutes).
 
+**Price and offers** (admin → দাম): থালার হিসেব and টাকার খাতা each have a settings row `price:<slug>` = full price, offer price, number of buyers, count start. The `shop` function charges it and moves to the full price by itself; pages show it through `[data-price]`, `[data-early]`, `[data-left]`. To add a product: one line in `PRICE_PRODUCTS` in `admin/admin.js`, plus those attributes on its page.
+
 ## Product files: Cloudflare R2 (since 21 Dec 2026)
 Paid PDFs/ZIP are served from the R2 bucket `sus-products` by the Worker `sus-files` (https://sus-files.sus-digitals.workers.dev, code in [`cloudflare/files-worker.js`](cloudflare/files-worker.js), binding `FILES`), because Supabase Storage downloads went over the free egress limit. The `shop` function's `link` action returns `<worker>/<file>?t=<order token>`; the Worker asks `shop` (`check` action) whether that order is paid and owns the file, then streams it from R2. No secret keys. A new or changed product file must be uploaded to R2 with the same path as in `PRODUCTS`. Set `FILES_BASE = ""` in the function to fall back to Supabase signed links (the `products` bucket still has the files).
 

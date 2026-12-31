@@ -1,6 +1,6 @@
 // বিক্রি — Razorpay পপআপ খোলে, পেমেন্টের পর supabase/functions/shop দিয়ে যাচাই করে thanks.html-এ পাঠায়।
 // পাতায় যেকোনো <a data-buy="thalar-hisab"> চাপলেই কাজ করে (পরে তৈরি হওয়া বোতামেও)।
-import { CONFIG } from "./config.js?v=202612311204";
+import { CONFIG } from "./config.js?v=202612311231";
 
 const FN = `${CONFIG.supabaseUrl}/functions/v1/shop`;
 
@@ -51,7 +51,7 @@ function loadCheckout() {
 }
 
 // ── এখনকার দাম পাতায় বসানো ───────────────────────────
-// [data-price] → ₹দাম, [data-save] → কতো % কম, [data-perday] → রোজ কতো টাকা, #earlyNote → "আর মাত্র N জন"
+// [data-price] → ₹দাম, [data-save] → কতো % কম, [data-perday] → রোজ কতো টাকা, #earlyNote আর [data-early] → "আর মাত্র N জন"
 // পাতায় শুধু দেখানো হয়; আসল দাম shop function নিজে কষে।
 const bnNum = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
 export function applyPrice(p, worth = 2000) {
@@ -59,8 +59,7 @@ export function applyPrice(p, worth = 2000) {
   document.querySelectorAll("[data-price]").forEach((el) => (el.textContent = `₹${p.price}`));
   document.querySelectorAll("[data-save]").forEach((el) => (el.textContent = `${bnNum(Math.round((1 - p.price / worth) * 100))}% কম`));
   document.querySelectorAll("[data-perday]").forEach((el) => (el.textContent = `রোজ ${bnNum(Math.round(p.price / 30))} টাকার মতো`));
-  const note = document.getElementById("earlyNote");
-  if (note) {
+  for (const note of document.querySelectorAll("#earlyNote,[data-early]")) {
     if (p.left > 0 && p.early) {
       note.innerHTML = `<b>₹${p.early}-এ আর মাত্র ${bnNum(p.left)} জন পাবেন।</b> তারপর দাম ₹${p.full}।`;
       note.hidden = false;
