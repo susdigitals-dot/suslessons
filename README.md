@@ -16,6 +16,7 @@ A static site (GitHub Pages) with Supabase as the database and admin backend.
 | `takar-hatekhori.html` (served as `/takar-hatekhori`) | Landing page for টাকার হাতেখড়ি (₹179, 14 PDFs: 7 colour + 7 B/W), **generated** by `C:/shesh_line_template/products/hatekhori/site/make.py --live`; product `takar-hatekhori` in the `shop` function, files `takar-hatekhori/*.pdf` in R2 |
 | `kouto-bhora-songsar.html` (served as `/kouto-bhora-songsar`) | Landing page for কৌটো ভরা সংসার (₹20, colour + B/W PDF + phone calculator), **generated** by `C:/shesh_line_template/products/kouto/site/make.py --live`; product `kouto-bhora-songsar` in the `shop` function, files `kouto-bhora-songsar/*.pdf` in R2 |
 | `kouto-hisab/` | The phone calculator for buyers of কৌটো ভরা সংসার (`noindex`, works offline), built by `products/kouto/calc.py`; its button is on `thanks.html` |
+| `pathshala/` (served as `/pathshala/`) | পাঠশালা: web app for students, teachers and parents (`noindex`, works offline), built by `C:/shesh_line_template/products/prompt_expert/build_app.py`; copy its `out/app` here. Payment is off: all tools are free, 63 prompts stay locked until the ₹30 subscription starts |
 | `contact.html` | Contact details + form (messages land in admin → মেসেজ) |
 | `privacy.html`, `terms.html`, `refund.html`, `disclosure.html` | Legal pages; business name/email/address come from admin → সেটিংস |
 | `admin/` | Admin panel for adding/editing stories, slides, books and settings |
